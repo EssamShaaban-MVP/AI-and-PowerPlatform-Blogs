@@ -15,7 +15,7 @@ export interface Index {
   expertise: { title: string; summary: string; items: string[] }[];
   technologies: string[];
   projects: { title: string; type: string; description: string; tags: string[] }[];
-  certifications: { code: string; title: string; level: string; status: string; earned: string; expires: string | null }[];
+  certifications: { code: string; title: string; prefix: string; level: string; status: string; earned: string; expires: string | null }[];
   links: { linkedin?: string; email?: string; mvp?: string; transcript?: string; github?: string; rss: string; newsletter?: string };
 }
 

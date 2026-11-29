@@ -105,16 +105,16 @@ async function ask(s: State, raw: string) {
   s.input.value = '';
   addUser(s, q);
   s.log.setAttribute('aria-busy', 'true');
-  let wait: HTMLElement | null = null;
-  const timer = window.setTimeout(() => { wait = el('div', 'as-msg as-bot as-wait', 'Searching…'); s.log.append(wait); scroll(s); }, 250);
+  const waitRef: { el: HTMLElement | null } = { el: null };
+  const timer = window.setTimeout(() => { waitRef.el = el('div', 'as-msg as-bot as-wait', 'Searching…'); s.log.append(waitRef.el); scroll(s); }, 250);
   try {
     const reply = await s.provider.respond(q, context(s));
-    window.clearTimeout(timer); wait?.remove();
+    window.clearTimeout(timer); waitRef.el?.remove();
     s.lastIntent = reply.intent;
     track('assistant_question', { intent: reply.intent, results: reply.matched, length: lengthBucket(q.length) });
     addBot(s, reply);
   } catch {
-    window.clearTimeout(timer); wait?.remove();
+    window.clearTimeout(timer); waitRef.el?.remove();
     addBot(s, { intent: 'error', matched: 0, text: 'Sorry, something went wrong. Please try again, or use the site navigation.', suggestions: contextualSuggestions(context(s)) });
   } finally {
     s.busy = false;

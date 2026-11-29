@@ -46,7 +46,7 @@ export async function GET() {
     expertise: areas.map(a => ({ title: a.title, summary: a.summary, items: a.capabilities.map(c => c[0]) })),
     technologies: tech.map(t => t[0]),
     projects: projects.map(p => ({ title: p.title, type: p.type, description: p.description, tags: [...p.tags] })),
-    certifications: certifications.map(c => ({ code: c.code, title: c.title, level: c.level, status: c.status, earned: c.earned, expires: c.expires })),
+    certifications: certifications.map(c => ({ code: c.code, title: c.title, prefix: 'prefix' in c ? (c as { prefix: string }).prefix : 'Microsoft Certified:', level: c.level, status: c.status, earned: c.earned, expires: c.expires })),
     links: {
       linkedin: opt(site.links.linkedin),
       email: opt(site.links.email),

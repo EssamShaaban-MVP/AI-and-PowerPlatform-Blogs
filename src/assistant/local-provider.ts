@@ -27,7 +27,7 @@ const RX = {
   speaking: /\b(speak(er|ers|ing)?|spoke|sessions?|talks?|conferences?|events?|meetups?|user groups?|webinars?|presentations?|organi[sz]\w*)\b/i,
   mvp: /\b(mvp|most valuable)\b/i,
   cert: /\b(certif\w*|credentials?|exams?|badges?|transcript|qualifications?)\b/i,
-  certCode: /\b(ab|ai|pl|az|dp|sc|md|ms)-?(\d{3})\b/i,
+  certCode: /\b(ab|ai|pl|az|dp|sc|md|ms|gh)-?(\d{3})\b/i,
   profile: /\b(who is|who's|about (essam|him|the author|the owner|you)|bio|biography|background|experience|career|what (does|do) (he|essam|you) do|introduc\w*|professional|job|position|title|role)\b/i,
   expertise: /\b(expertise|skills?|specialt\w*|specializ\w*|specialis\w*|technolog\w*|tech stack|stack|capabilit\w*|good at|strengths?|focus(es)? on|work with)\b/i,
   projects: /\b(projects?|portfolio|case stud\w*|solution themes?|work samples?|what has (he|essam) built)\b/i,
@@ -155,7 +155,7 @@ export class LocalProvider implements ResponseProvider {
     const c = idx.certifications.find(x => x.code.toLowerCase().replace('-', '') === code.toLowerCase().replace('-', ''));
     if (!c) return undefined;
     const status = c.status === 'active' ? 'currently active' : 'no longer active';
-    return { intent: 'certification', matched: 1, suggestions: contextualSuggestions(ctx), text: `${c.code}: Microsoft Certified ${c.title} (${c.level}). Earned ${c.earned}${c.expires ? `, valid until ${c.expires}` : ''}. This certification is ${status}.`, links: [pageLink(idx, 'Credentials')!, ...ext('Verify on Microsoft Learn', idx.links.transcript)] };
+    return { intent: 'certification', matched: 1, suggestions: contextualSuggestions(ctx), text: `${c.code}: ${c.prefix ? c.prefix + ' ' : ''}${c.title} (${c.level}). Earned ${c.earned}${c.expires ? `, valid until ${c.expires}` : ''}. This certification is ${status}.`, links: [pageLink(idx, 'Credentials')!, ...ext('Verify on Microsoft Learn', idx.links.transcript)] };
   }
 
   private certifications(q: string, ctx: Context, related: Article[]): Reply {
@@ -163,7 +163,7 @@ export class LocalProvider implements ResponseProvider {
     const active = certs.filter(c => c.status === 'active');
     const onlyActive = /\bactive|current|valid\b/i.test(q);
     const shown = onlyActive ? active : certs;
-    const text = `${idx.profile.name} has earned ${certs.length} Microsoft certification${certs.length === 1 ? '' : 's'}, ${active.length} currently active.\n${shown.map(c => `${c.code}: ${c.title}${c.status === 'active' ? '' : ' (expired)'}`).join('\n')}`;
+    const text = `${idx.profile.name} has earned ${certs.length} certification${certs.length === 1 ? '' : 's'}, ${active.length} currently active.\n${shown.map(c => `${c.code}: ${c.title}${c.status === 'active' ? '' : ' (expired)'}`).join('\n')}`;
     return { intent: 'certifications', matched: shown.length, suggestions: contextualSuggestions(ctx), text, links: [pageLink(idx, 'Credentials')!, ...ext('Verify on Microsoft Learn', idx.links.transcript)], articles: related.filter(a => /certif|credential|learning/i.test(a.title + a.tags.join(' '))).slice(0, 1) };
   }
 
