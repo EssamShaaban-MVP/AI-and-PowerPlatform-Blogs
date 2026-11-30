@@ -42,7 +42,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const Ctx: Ctor | undefined = window.AudioContext || (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
   let ctx: AudioContext | undefined;
   // Message tone: three quick rising plucks (like a phone's incoming-message alert), ~0.6 s in total.
+  let rung = false;   // a blocked resume() can settle later, alongside the first-interaction fallback: ring only once
   const ring = (c: AudioContext) => {
+    if (rung || bubble.hidden) return;
+    rung = true;
     const t0 = c.currentTime + 0.02;
     const out = c.createGain(); out.gain.value = 0.55; out.connect(c.destination);
     const notes: [number, number][] = [[1046.5, 0], [1318.5, 0.11], [1568, 0.22]];   // C6, E6, G6
@@ -91,8 +94,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   (bubble.querySelector('.assistant-bubble-close') as HTMLElement).addEventListener('click', () => hideBubble());
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bubble.hidden) hideBubble(); });
 
-  // A small greeting appears shortly after each page load and hides itself after a while; nothing is stored.
+  // The greeting (and its chime) appears once, on the visitor's first page; localStorage remembers it across pages and
+  // visits. If storage is blocked we cannot remember, so the greeting is skipped rather than repeated on every page.
+  const GREETED = 'assistant-greeted';
+  const claimGreeting = () => {
+    try {
+      if (localStorage.getItem(GREETED)) return false;
+      localStorage.setItem(GREETED, '1');
+      return true;
+    } catch { return false; }
+  };
   window.setTimeout(() => {
+    if (!claimGreeting()) return;
     if (btn.getAttribute('aria-expanded') === 'true') return;
     bubble.hidden = false;
     root.classList.add('is-greeting');
