@@ -4,7 +4,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import BlogCard from '../components/BlogCard.astro';
 import KpiStrip from '../components/KpiStrip.astro';
 import { person, homeUrl, websiteId } from '../lib/seo';
-import { site, mvp, certifications } from '../data/site';
+import { site, mvp, certifications, skillBadges } from '../data/site';
 import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
@@ -29,6 +29,7 @@ const tags = [...new Set(posts.flatMap(p => p.data.tags))].sort((a, b) => a.loca
       <ul class="hx-certs" aria-label="Microsoft certifications">
         <li><a class="hx-cert hx-cert-mvp" href={site.links.mvp} target="_blank" rel="noopener" title={`Microsoft MVP, ${mvp.category}`}><img src={url(mvp.badgeSmall)} alt="" width="22" height="22" /><span>MVP</span></a></li>
         {certifications.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={c.title}><img src={url(`/badges/${c.badge}.svg`)} alt="" width="22" height="22" loading="lazy" /><span>{c.code}</span></a></li>)}
+        {skillBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={`${b.title} (${b.level}), verified on Credly`}><img src={url(`/badges/${b.imageSmall}`)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
       </ul>
       <div class="hx-kpis" id="impact"><KpiStrip articles={posts.length} /></div>
     </div>

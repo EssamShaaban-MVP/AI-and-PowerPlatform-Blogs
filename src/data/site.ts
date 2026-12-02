@@ -46,6 +46,13 @@ export const certifications = [
   { code: 'PL-900', title: 'Power Platform Fundamentals', level: 'Fundamentals', type: 'fundamentals', category: 'Power Platform', earned: 'Feb 17, 2022', expires: null, status: 'active', badge: 'microsoft-certified-fundamentals-badge', verifyUrl: '' },
 ];
 
+// Skill badges (not exam certifications), each verified on Credly. Kept separate so certification counts stay accurate.
+//   image – file in public/badges/ (official Credly artwork); imageSmall – 110px copy for the home page chip
+//   short – label on the home page chip
+export const skillBadges = [
+  { title: 'Lead the conversation: Enable AI-driven transformation with Agentic AI in Azure AI Foundry', short: 'Agentic AI', level: 'Proficient', issuer: 'Microsoft', earned: 'Dec 1, 2026', image: 'credly-agentic-ai-foundry.png', imageSmall: 'credly-agentic-ai-foundry-110.png', verifyUrl: 'https://www.credly.com/badges/8e465e39-fce3-4f63-81a2-3a627ea303c8/public_url' },
+];
+
 // Public-safe summaries. Replace with approved case studies before publication.
 export const projects = [
   { number: '01', type: 'Agentic AI / Architecture', title: 'Enterprise AI Solution Assessment', description: 'Evaluating agent frameworks, data access patterns and governance tradeoffs to choose the right technology for each business scenario.', tags: ['Microsoft Foundry', 'Copilot Studio', 'Architecture'], icon: 'sparkles' },
