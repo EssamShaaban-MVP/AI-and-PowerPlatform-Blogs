@@ -36,8 +36,7 @@ const current = Astro.url.pathname.replace(base.replace(/\/$/, ''), '') || '/';
 // Articles ('/#writing') is a section of the home page: it is current on article pages (/blog/...); on the home page
 // the scroll tracking script below switches between Home and Articles.
 const isCurrent = (path: string) => path === '/' ? current === '/' : path === '/#writing' ? current.startsWith('/blog/') : current.startsWith(path);
-const contactHref = contact ? '#contact' : href('/#contact');
-// Every page carries the WebSite entity; pages add their own entities through `jsonLd`.
+const contactHref = contact ? '#contact' : href('/#contact');// Every page carries the WebSite entity; pages add their own entities through `jsonLd`.
 const ld = JSON.stringify(graph(website, ...jsonLd)).replace(/</g, '\\u003c');
 const verify = site.seo ?? {};
 ---
@@ -79,6 +78,50 @@ const verify = site.seo ?? {};
 <meta name="twitter:image:alt" content={imageAlt} />
 <script type="application/ld+json" set:html={ld} />
 <script is:inline>document.documentElement.classList.add('js');</script>
+<script is:inline>
+// Scroll reveals, part 1: tag elements while the page is still being read in, so they start hidden on the very first
+// frame (no flash of content that then disappears). Part 2, the script at the end of <body>, reveals them on scroll.
+// Each kind gets its own entrance (styles: .rv in pages.css).
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var types = [
+    ['headline', '.page-heading h1, .section-heading h2, .hx-copy h1, .contact-copy h2, .cg-group-head h2'],
+    ['text', '.page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .hx-intro, .contact-copy .eyebrow, .contact-copy p, .cg-group-head > span, .about-quote, .about-copy > *, .tech-strip-title'],
+    ['badge', '.hx-certs > li, .kpis > li, .cg-stats > li, .tech-strip li'],
+    ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cg-card, .cert-featured, .contact-ways > li'],
+    ['image', '.hx-visual, .about-robot'],
+    ['block', '.blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cred-stats, .mvp-pointer, .cert-disclaimer']
+  ];
+  var all = types.map(function (t) { return t[1]; }).join(', ');
+  var first = 0;
+  function tag(el) {
+    if (el.dataset.rv) return;
+    for (var i = 0; i < types.length; i++) if (el.matches(types[i][1])) {
+      el.dataset.rv = types[i][0];
+      // The first section (hero / page heading) is on screen at load: it animates with pure CSS from the first frame
+      // instead of waiting for the reveal script, so the main content appears as early as possible.
+      if (el.closest('main > section:first-child')) { el.classList.add('rv-now'); el.style.setProperty('--rv-delay', Math.min(first++, 6) * 90 + 'ms'); }
+      else el.classList.add('rv');
+      return;
+    }
+  }
+  var mo = new MutationObserver(function (list) {
+    list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { tag(n); n.querySelectorAll(all).forEach(tag); } }); });
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function () {
+    mo.disconnect();
+    document.querySelectorAll(all).forEach(tag);
+  });
+  // Cards keep their own hover lift: once their entrance has played, drop the animation.
+  document.addEventListener('animationend', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('rv-now') && (t.dataset.rv === 'card' || t.dataset.rv === 'block')) t.classList.remove('rv-now');
+  });
+  // Safety net: if the reveal script never runs, show everything rather than leave it hidden.
+  setTimeout(function () { if (!window.__rvReady) document.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); }); }, 3000);
+})();
+</script>
 <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
 </head>
 <body>
@@ -86,7 +129,7 @@ const verify = site.seo ?? {};
 <div class="site-shell" id="top">
   <div class="header-bar"><header class="header container">
     <a class="brand" href={href('/')} aria-label="Essam Shaaban home"><BrandRobot /><span class="brand-text"><span class="brand-name">Essam Shaaban</span><span class="brand-role">Sr Software Engineer</span></span></a>
-    <nav class="desktop-nav" aria-label="Primary navigation">{links.map(([name,path]) => <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}</nav>
+    <nav class="desktop-nav" aria-label="Primary navigation"><span class="nav-pill" aria-hidden="true"></span>{links.map(([name,path]) => <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}</nav>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
   </header>
   <nav id="mobile-menu" class="mobile-nav container" aria-label="Mobile navigation" hidden>{links.map(([name,path]) => <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}<a href={contactHref}>Contact</a></nav></div>
@@ -104,6 +147,41 @@ const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const nav = document.querySelector<HTMLElement>('#mobile-menu');
 button?.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); if(nav) nav.hidden = !open; });
 nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.hidden = true; button?.setAttribute('aria-expanded', 'false'); }));
+
+// Scroll-aware header: compact glass bar once the page scrolls, and a pill that slides to the selected menu tab
+// (it follows aria-current, so it also moves when the home page switches between Home and Articles).
+const headerBar = document.querySelector<HTMLElement>('.header-bar');
+const deskNav = document.querySelector<HTMLElement>('.desktop-nav');
+const pill = deskNav?.querySelector<HTMLElement>('.nav-pill');
+if (headerBar) {
+  let scrolled = false, queued = false;
+  const onScroll = () => {
+    queued = false;
+    const y = scrollY;
+    // Hysteresis (on after 40px, off below 4px) so the bar never flickers around the threshold.
+    if (!scrolled && y > 40) { scrolled = true; headerBar.classList.add('is-scrolled'); }
+    else if (scrolled && y < 4) { scrolled = false; headerBar.classList.remove('is-scrolled'); }
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+}
+if (deskNav && pill) {
+  let placed = false;
+  const movePill = () => {
+    const a = deskNav.querySelector<HTMLAnchorElement>('a[aria-current=page]');
+    if (!a || !a.offsetWidth) { pill.classList.remove('is-on'); return; }
+    if (!placed) pill.style.transition = 'none';   // first placement: appear in place, don't slide in from the left
+    pill.style.width = `${a.offsetWidth}px`;
+    pill.style.height = `${a.offsetHeight}px`;
+    pill.style.transform = `translate(${a.offsetLeft}px, -50%)`;   // vertical centring is CSS (top:50%), so it stays right while the bar resizes
+    pill.classList.add('is-on');
+    if (!placed) { pill.getBoundingClientRect(); pill.style.transition = ''; placed = true; }
+  };
+  new MutationObserver(movePill).observe(deskNav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+  addEventListener('resize', movePill);
+  document.fonts?.ready.then(movePill);
+  movePill();
+}
 
 // Home page: highlight "Articles" in the menu while the articles section is on screen, "Home" otherwise.
 const writing = document.getElementById('writing');
@@ -125,10 +203,37 @@ if (writing) {
   addEventListener('scrollend', () => { lockUntil = 0; update(); });
   update();
 }
-const targets = document.querySelectorAll<HTMLElement>('.section-heading, .about-grid > *, .bcard, .expertise-card, .project-card, .cert-featured, .credential-mini, .explore-card, .info-card, .about-band, .recognition-banner, .cert-actions, .blog-card, .center-action, .cert-group-title, .cert-card, .cert-disclaimer, .contact-inner, .cg-group-head, .cg-card');
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { const t = e.target as HTMLElement; t.classList.add('in'); io.unobserve(t); setTimeout(() => { t.style.transitionDelay = ''; }, 1200); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  targets.forEach(el => { const sibs = el.parentElement ? Array.from(el.parentElement.children) : []; el.style.transitionDelay = `${Math.min(sibs.indexOf(el), 4) * 70}ms`; el.classList.add('reveal'); io.observe(el); });
+// Scroll reveals, part 2 (part 1, in <head>, tagged the elements with .rv / data-rv as the page loaded): each element
+// eases in once as it reaches the screen. Elements that come into view together and share a parent follow one another
+// (90ms apart, up to 6 steps), so a heading leads its text and a row of cards arrives in sequence; something arriving
+// on its own starts at once. Hidden elements (e.g. articles on other pager pages) reveal when they are shown.
+(window as unknown as { __rvReady: boolean }).__rvReady = true;
+// Anything already on screen (beyond the first section, which part 1 handled) starts straight away with the CSS
+// animations, like the first section: the content the visitor sees first never waits for a scroll event, and the
+// browser counts it as shown as soon as it appears.
+{
+  let step = 1;   // its own short cascade, starting just after the first section's
+  const onScreen = [...document.querySelectorAll<HTMLElement>('.rv')].filter(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0; });
+  onScreen.forEach(el => { el.classList.replace('rv', 'rv-now'); el.style.setProperty('--rv-delay', `${Math.min(step++, 6) * 90}ms`); });
+}
+const revealing = document.querySelectorAll<HTMLElement>('.rv');
+if (revealing.length) {
+  const io = new IntersectionObserver(entries => {
+    const batch = new Map<Element | null, number>();   // per parent: how many have started in this batch
+    entries.filter(e => e.isIntersecting).map(e => e.target as HTMLElement)
+      .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)   // in reading order
+      .forEach(t => {
+        io.unobserve(t);
+        const step = batch.get(t.parentElement) ?? 0;
+        batch.set(t.parentElement, step + 1);
+        const delay = Math.min(step, 6) * 90;
+        t.style.setProperty('--rv-delay', `${delay}ms`);
+        t.classList.add('in');
+        // Once it has arrived, drop the reveal styles so the element's own hover transitions and transforms apply again.
+        setTimeout(() => { t.classList.remove('rv', 'in'); t.removeAttribute('data-rv'); t.style.removeProperty('--rv-delay'); }, delay + 1100);
+      });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+  revealing.forEach(el => io.observe(el));
 }
 </script>
 <Assistant />

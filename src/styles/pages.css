@@ -323,3 +323,62 @@
   .hx-copy{padding:64px 0 24px}
   .hx-visual{margin-bottom:28px}
 }
+
+/* Scroll-aware header: compact frosted bar after scrolling, sliding pill on the selected tab */
+.header-bar{transition:background-color .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}
+.header-bar .header{transition:height .35s var(--ease)}
+.header-bar .brand{transform-origin:left center;transition:transform .35s var(--ease)}
+.header-bar.is-scrolled{background:rgba(7,13,26,.72);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom-color:rgba(76,184,255,.16);box-shadow:0 12px 32px -20px rgba(0,0,0,.95)}
+@media(min-width:821px){
+  /* 76px -> 64px; the bottom margin keeps the page below from jumping up when the bar shrinks */
+  .header-bar.is-scrolled{margin-bottom:12px}
+  .header-bar.is-scrolled .header{height:64px}
+  .header-bar.is-scrolled .brand{transform:scale(.86)}
+}
+@media(min-width:1121px){.desktop-nav{gap:2px}}
+.desktop-nav{position:relative}
+.desktop-nav a{position:relative;z-index:1;padding:8px 13px;border-radius:999px;transition:color .25s,background-color .25s}
+.desktop-nav a:after{display:none}
+.desktop-nav a:hover{color:var(--c-ffffff);background:rgba(255,255,255,.05)}
+.header-bar .desktop-nav a[aria-current=page]{color:var(--c-ffffff);background:transparent;padding:8px 13px;box-shadow:none}
+.nav-pill{position:absolute;left:0;top:50%;width:0;height:0;border-radius:999px;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(76,184,255,.2),rgba(76,184,255,.08));border:1px solid rgba(76,184,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 20px -8px rgba(76,184,255,.6);transition:transform .45s var(--ease),width .45s var(--ease),height .45s var(--ease),opacity .25s}
+.nav-pill.is-on{opacity:1}
+/* Without JavaScript there is no pill: give the selected tab the same look directly */
+html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);box-shadow:inset 0 0 0 1px rgba(76,184,255,.38)}
+
+
+/* Scroll reveals (classes set by the script in Base.astro): each element eases in once, styled by its kind.
+   Long "expo" easing gives the quick start and soft landing; badges overshoot slightly for a small pop. */
+:root{--ease-expo:cubic-bezier(.16,1,.3,1);--ease-quart:cubic-bezier(.25,1,.5,1);--ease-spring:cubic-bezier(.175,.885,.32,1.275)}
+.rv{opacity:0;will-change:opacity,transform}
+.rv[data-rv=headline]{transform:translateY(40px);transition:opacity .7s var(--ease-expo) var(--rv-delay,0ms),transform .9s var(--ease-expo) var(--rv-delay,0ms)}
+.rv[data-rv=text]{transform:translateY(24px);transition:opacity .6s var(--ease-quart) var(--rv-delay,0ms),transform .7s var(--ease-quart) var(--rv-delay,0ms)}
+.rv[data-rv=card]{transform:translateY(32px);transition:opacity .6s var(--ease-quart) var(--rv-delay,0ms),transform .8s var(--ease-expo) var(--rv-delay,0ms)}
+.rv[data-rv=badge]{transform:translateY(16px) scale(.9);transition:opacity .5s var(--ease-quart) var(--rv-delay,0ms),transform .6s var(--ease-spring) var(--rv-delay,0ms)}
+.rv[data-rv=image]{transform:translateY(20px) scale(.95);transition:opacity .8s var(--ease-quart) var(--rv-delay,0ms),transform 1s var(--ease-expo) var(--rv-delay,0ms)}
+.rv[data-rv=block]{transform:translateY(24px);transition:opacity .6s var(--ease-quart) var(--rv-delay,0ms),transform .7s var(--ease-expo) var(--rv-delay,0ms)}
+.rv.in{opacity:1;transform:none}
+/* First section (on screen at load): the same entrances as CSS animations that start on the very first frame */
+.rv-now{animation-fill-mode:both;animation-delay:var(--rv-delay,0ms)}
+.rv-now[data-rv=headline]{animation-name:rv-headline;animation-duration:.9s;animation-timing-function:var(--ease-expo)}
+.rv-now[data-rv=text]{animation-name:rv-text;animation-duration:.7s;animation-timing-function:var(--ease-quart)}
+.rv-now[data-rv=card],.rv-now[data-rv=block]{animation-name:rv-card;animation-duration:.8s;animation-timing-function:var(--ease-expo)}
+.rv-now[data-rv=badge]{animation-name:rv-badge;animation-duration:.6s;animation-timing-function:var(--ease-spring)}
+.rv-now[data-rv=image]{animation-name:rv-image;animation-duration:1s;animation-timing-function:var(--ease-expo)}
+@keyframes rv-headline{from{opacity:0;transform:translateY(40px)}}
+@keyframes rv-text{from{opacity:0;transform:translateY(24px)}}
+@keyframes rv-card{from{opacity:0;transform:translateY(32px)}}
+@keyframes rv-badge{from{opacity:0;transform:translateY(16px) scale(.9)}}
+@keyframes rv-image{from{opacity:0;transform:translateY(20px) scale(.95)}}
+
+/* Page-to-page transitions (browsers with cross-document View Transitions; others simply load the page).
+   The header and the assistant stay put while the page content fades up and out, and the new page rises in. */
+@view-transition{navigation:auto}
+.header-bar{view-transition-name:site-header}
+.assistant{view-transition-name:assistant}
+::view-transition-old(root){animation:vt-page-out .3s var(--ease-quart) both}
+::view-transition-new(root){animation:vt-page-in .6s var(--ease-expo) .05s both}
+::view-transition-group(site-header){animation-duration:.45s;animation-timing-function:var(--ease-expo)}
+@keyframes vt-page-out{to{opacity:0;transform:translateY(-16px)}}
+@keyframes vt-page-in{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

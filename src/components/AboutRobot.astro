@@ -74,10 +74,13 @@ const team = [
     const hits = [...host.querySelectorAll<HTMLButtonElement>('.rb-hit')];
     let started = false, visible = false;
 
+    // The 3D library is large and its first setup is CPU-heavy, so start only once the robot is actually on screen
+    // and the browser is idle: it never competes with the page's first load.
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible && !started) { started = true; init().catch(() => { host.hidden = true; }); }
-    }, { rootMargin: '300px 0px' });
+      if (visible && !started) { started = true; idle(() => init().catch(() => { host.hidden = true; })); }
+    }, { rootMargin: '0px', threshold: 0.15 });
     io.observe(host);
 
     async function init() {

@@ -13,6 +13,10 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, 
 const PAGE = 6;
 const categories = [...new Set(posts.map(p => p.data.category))].sort();
 const tags = [...new Set(posts.flatMap(p => p.data.tags))].sort((a, b) => a.localeCompare(b));
+// Hero chip order (MVP first, skill badges last). Certifications not listed here follow in their data order.
+const heroOrder = ['AB-100', 'AI-103', 'GH-300', 'AB-410', 'PL-100', 'AI-900', 'PL-900', 'AB-730', 'AB-731'];
+const rank = (code: string) => { const i = heroOrder.indexOf(code); return i === -1 ? heroOrder.length : i; };
+const heroCerts = [...certifications].sort((a, b) => rank(a.code) - rank(b.code));
 ---
 <Base
   title="Essam Shaaban | Microsoft MVP · Power Platform & Agentic AI"
@@ -28,7 +32,7 @@ const tags = [...new Set(posts.flatMap(p => p.data.tags))].sort((a, b) => a.loca
       <p class="hx-intro">Microsoft MVP and Senior Software Engineer focused on building secure, scalable business applications and exploring enterprise Agentic AI architectures across Microsoft Power Platform, Microsoft Foundry, and connected data platforms.</p>
       <ul class="hx-certs" aria-label="Microsoft certifications">
         <li><a class="hx-cert hx-cert-mvp" href={site.links.mvp} target="_blank" rel="noopener" title={`Microsoft MVP, ${mvp.category}`}><img src={url(mvp.badgeSmall)} alt="" width="22" height="22" /><span>MVP</span></a></li>
-        {certifications.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={c.title}><img src={url(`/badges/${c.badge}.svg`)} alt="" width="22" height="22" loading="lazy" /><span>{c.code}</span></a></li>)}
+        {heroCerts.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={c.title}><img src={url(`/badges/${c.badge}.svg`)} alt="" width="22" height="22" loading="lazy" /><span>{c.code}</span></a></li>)}
         {skillBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={`${b.title} (${b.level}), verified on Credly`}><img src={url(`/badges/${b.imageSmall}`)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
       </ul>
       <div class="hx-kpis" id="impact"><KpiStrip articles={posts.length} /></div>

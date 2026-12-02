@@ -9,10 +9,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/generate-thumbs.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "og": "node scripts/generate-og.mjs"
+    "og": "node scripts/generate-og.mjs",
+    "thumbs": "node scripts/generate-thumbs.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

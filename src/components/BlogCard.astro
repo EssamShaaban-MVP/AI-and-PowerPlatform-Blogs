@@ -1,9 +1,15 @@
 ---
 // Article card: cover image, category, date, title, excerpt and tags. Used on the Home page, the Blog index
 // (where the data-* attributes drive the client-side filters) and in "More articles" on each post.
-import { coverSrc, postUrl } from '../data/blog';
+import fs from 'node:fs';
+import path from 'node:path';
+import { coverSrc, postUrl, withBase } from '../data/blog';
 interface Props { post: any; headingLevel?: 2 | 3; eager?: boolean; tags?: boolean }
 const { post, headingLevel = 3, eager = false, tags = true } = Astro.props;
+// Cards use the small thumbnail from `npm run thumbs` (public/thumbs/); the full-size cover is the fallback.
+const cover = post.data.cover ?? `/og/blog/${post.id}.jpg`;
+const thumb = `/thumbs${cover.replace(/\.[a-z0-9]+$/i, '.webp')}`;
+const cardImg = fs.existsSync(path.join(process.cwd(), 'public', thumb)) ? withBase(thumb) : coverSrc(post);
 const d = post.data;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const date = d.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -18,7 +24,7 @@ const date = d.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric'
   data-search={`${d.title} ${d.description} ${d.category} ${d.tags.join(' ')}`.toLowerCase()}
 >
   <div class="bcard-media">
-    <img src={coverSrc(post)} alt="" width="1200" height="630" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    <img src={cardImg} alt="" width="1200" height="630" loading={eager ? 'eager' : 'lazy'} decoding="async" />
     <time class="bcard-date" datetime={d.date.toISOString().slice(0, 10)}>{date}</time>
   </div>
   <div class="bcard-body">
