@@ -42,7 +42,7 @@ export async function GET() {
       minutes: p.data.readingMinutes ?? 5,
       url: url(`/blog/${p.id}/`),
     })),
-    pages: pages.map(p => ({ name: p.name, url: url(p.path), summary: p.summary, keywords: [...p.keywords] })),
+    pages: pages.filter(p => !p.soon).map(p => ({ name: p.name, url: url(p.path), summary: p.summary, keywords: [...p.keywords] })),
     expertise: areas.map(a => ({ title: a.title, summary: a.summary, items: a.capabilities.map(c => c[0]) })),
     technologies: tech.map(t => t[0]),
     projects: projects.map(p => ({ title: p.title, type: p.type, description: p.description, tags: [...p.tags] })),

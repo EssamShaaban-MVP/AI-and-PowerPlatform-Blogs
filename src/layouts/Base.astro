@@ -29,7 +29,7 @@ const {
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base.replace(/\/$/, '')}${path}`;
-const links = pages.map(p => [p.name, p.path] as [string, string]);
+const links = pages.map(p => [p.name, p.path, !!p.soon] as [string, string, boolean]);
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = abs(image);
 const current = Astro.url.pathname.replace(base.replace(/\/$/, ''), '') || '/';
@@ -85,12 +85,12 @@ const verify = site.seo ?? {};
 (function () {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var types = [
-    ['headline', '.page-heading h1, .section-heading h2, .hx-copy h1, .contact-copy h2, .cg-group-head h2'],
-    ['text', '.page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .hx-intro, .contact-copy .eyebrow, .contact-copy p, .cg-group-head > span, .about-quote, .about-copy > *, .tech-strip-title'],
-    ['badge', '.hx-certs > li, .kpis > li, .cg-stats > li, .tech-strip li'],
+    ['headline', '.page-heading h1, .ab-hero h1, .section-heading h2, .hx-copy h1, .contact-copy h2, .cg-group-head h2'],
+    ['text', '.page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .hx-intro, .contact-copy .eyebrow, .contact-copy p, .cg-group-head > span, .about-quote, .about-copy > *, .tech-strip-title, .ab-hero-copy > .eyebrow, .ab-lead, .ab-quote, .ab-story-copy > *'],
+    ['badge', '.ab-facts > li, .ag-roles > li, .hx-certs > li, .kpis > li, .cg-stats > li, .tech-strip li'],
     ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cg-card, .cert-featured, .contact-ways > li'],
-    ['image', '.hx-visual, .about-robot'],
-    ['block', '.blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cred-stats, .mvp-pointer, .cert-disclaimer']
+    ['image', '.hx-visual, .agent-stage'],
+    ['block', '.ab-actions, .blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cred-stats, .mvp-pointer, .cert-disclaimer']
   ];
   var all = types.map(function (t) { return t[1]; }).join(', ');
   var first = 0;
@@ -129,10 +129,10 @@ const verify = site.seo ?? {};
 <div class="site-shell" id="top">
   <div class="header-bar"><header class="header container">
     <a class="brand" href={href('/')} aria-label="Essam Shaaban home"><BrandRobot /><span class="brand-text"><span class="brand-name">Essam Shaaban</span><span class="brand-role">Sr Software Engineer</span></span></a>
-    <nav class="desktop-nav" aria-label="Primary navigation"><span class="nav-pill" aria-hidden="true"></span>{links.map(([name,path]) => <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}</nav>
+    <nav class="desktop-nav" aria-label="Primary navigation"><span class="nav-pill" aria-hidden="true"></span>{links.map(([name,path,soon]) => soon ? <span class="nav-soon" aria-disabled="true" title="Coming soon">{name}<small>Soon</small></span> : <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}</nav>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
   </header>
-  <nav id="mobile-menu" class="mobile-nav container" aria-label="Mobile navigation" hidden>{links.map(([name,path]) => <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}<a href={contactHref}>Contact</a></nav></div>
+  <nav id="mobile-menu" class="mobile-nav container" aria-label="Mobile navigation" hidden>{links.map(([name,path,soon]) => soon ? <span class="nav-soon" aria-disabled="true">{name}<small>Soon</small></span> : <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}>{name}</a>)}<a href={contactHref}>Contact</a></nav></div>
   <main id="main" tabindex="-1"><slot /></main>
   <footer class="footer">
     {contact && <ContactCta />}

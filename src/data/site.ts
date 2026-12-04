@@ -49,8 +49,12 @@ export const certifications = [
 // Skill badges (not exam certifications), each verified on Credly. Kept separate so certification counts stay accurate.
 //   image – file in public/badges/ (official Credly artwork); imageSmall – 110px copy for the home page chip
 //   short – label on the home page chip
-export const skillBadges = [
-  { title: 'Lead the conversation: Enable AI-driven transformation with Agentic AI in Azure AI Foundry', short: 'Agentic AI', level: 'Proficient', issuer: 'Microsoft', earned: 'Dec 1, 2026', image: 'credly-agentic-ai-foundry.png', imageSmall: 'credly-agentic-ai-foundry-110.png', verifyUrl: 'https://www.credly.com/badges/8e465e39-fce3-4f63-81a2-3a627ea303c8/public_url' },
+//   expires – optional, only when Credly lists one
+//   afterMvp – optional: show this chip right after MVP on the home page (others follow the certifications, in this order)
+export const skillBadges: { title: string; short: string; level: string; issuer: string; earned: string; expires?: string; image: string; imageSmall: string; verifyUrl: string; afterMvp?: boolean }[] = [
+  { title: 'Frontier Transformation Engineer', short: 'Frontier Engineer', level: 'Advanced', issuer: 'Microsoft', earned: 'Dec 3, 2026', expires: 'Dec 3, 2027', image: 'credly-frontier-transformation-engineer.png', imageSmall: 'credly-frontier-transformation-engineer-110.png', verifyUrl: 'https://www.credly.com/badges/37630f08-d834-4f9e-8404-be3402536ebb/public_url', afterMvp: true },
+  { title: 'Enable AI-driven transformation with Agentic AI in Azure AI Foundry – Titan', short: 'Titan', level: 'Intermediate', issuer: 'Microsoft', earned: 'Dec 3, 2026', image: 'credly-agentic-ai-foundry-titan.png', imageSmall: 'credly-agentic-ai-foundry-titan-110.png', verifyUrl: 'https://www.credly.com/badges/accf444a-6fb2-473c-8a67-c9f4be3528ed/public_url' },
+  { title: 'Lead the conversation: Enable AI-driven transformation with Agentic AI in Azure AI Foundry', short: 'Proficient', level: 'Proficient', issuer: 'Microsoft', earned: 'Dec 1, 2026', image: 'credly-agentic-ai-foundry.png', imageSmall: 'credly-agentic-ai-foundry-110.png', verifyUrl: 'https://www.credly.com/badges/8e465e39-fce3-4f63-81a2-3a627ea303c8/public_url' },
 ];
 
 // Public-safe summaries. Replace with approved case studies before publication.

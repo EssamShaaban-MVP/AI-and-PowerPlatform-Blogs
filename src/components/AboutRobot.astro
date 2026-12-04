@@ -1,23 +1,196 @@
 ---
-// Decorative 3D robot team (Three.js / WebGL) in the About section.
-// - Three modern robots pass a glowing data cube along: dispenser → Bolt → Nova → Pixel → live dashboard monitor.
+// Decorative 3D robot team (Three.js / WebGL) in the About section, demonstrating 20 orchestration and agentic
+// workflow patterns. Each pattern has its own 3D choreography and its own workflow diagram (inline SVG); both run on
+// one timeline, so the diagram's moving tokens always show what the robots are doing.
+// - Patterns 1–5 are the Microsoft Agent Framework orchestrations. The others are broader architectures, reasoning
+//   patterns, coordination mechanisms, execution models and governance approaches (each carries a type badge).
+// - A family switcher groups the 20 tabs; tabs keep the 1–20 order and arrow keys move across every tab.
 // - The monitor shows a canvas-rendered dashboard (simulated demo data) that updates with every delivery.
-// - Hover, tap or keyboard-focus a robot: the team stops, looks at you, and that robot shares a tip or a joke
-//   (shuffled deck: every interaction shows a different line until all have been seen).
-// - Three.js is loaded lazily when the section approaches the viewport; rendering pauses off-screen.
-// - prefers-reduced-motion: a still scene (tips/jokes still work); hidden if WebGL is unavailable.
+// - Hover, tap or keyboard-focus a robot: the team stops, looks at you, and that robot shares a tip or a joke.
+// - Three.js is loaded lazily just before the stage scrolls into view; the render loop stops completely off-screen.
+// - Performance: standard materials, shared low-poly geometry, 60 fps cap, adaptive pixel ratio, shaders compiled
+//   before the first frame. prefers-reduced-motion: a still frame per pattern. Hidden if WebGL is unavailable.
 const team = [
-  { name: 'Bolt', role: 'Data dispatcher' },
-  { name: 'Nova', role: 'Orchestrator' },
-  { name: 'Pixel', role: 'Deployer' },
+  { name: 'Bolt', color: '#7fdcff' },
+  { name: 'Nova', color: '#c4b5ff' },
+  { name: 'Pixel', color: '#7ff0e2' },
 ];
+const groups = [
+  { label: 'Microsoft Agent Framework', range: '1–5' },
+  { label: 'Architectures', range: '6–11' },
+  { label: 'Quality & reasoning loops', range: '12–15' },
+  { label: 'Collective decisions', range: '16–17' },
+  { label: 'Production patterns', range: '18–20' },
+];
+type R = [string, string] | null;
+type P = { id: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: [R, R, R] };
+const MAF = 'Microsoft Agent Framework orchestration';
+// Text only: the choreography and the diagrams live in the script below (same order, same ids).
+const patterns: P[] = [
+  { id: 'sequential', tab: 'Sequential', group: 0, kind: MAF, title: 'Sequential orchestration',
+    desc: 'Agents run in a predefined order. Each agent finishes, then passes its output to the next one.',
+    use: 'Pipelines where every step depends on the previous one.',
+    flow: 'Input, then Agent A, then Agent B, then Agent C, then Output.',
+    roles: [['Ingest', 'Pulls a batch of raw, mixed records.'], ['Clean', 'Validates and cleans the batch.'], ['Format', 'Formats and publishes the result.']] },
+  { id: 'concurrent', tab: 'Concurrent', group: 0, kind: MAF, title: 'Concurrent (parallel) orchestration',
+    desc: 'Several agents work on the same input at the same time, independently. Their results are aggregated into one output.',
+    use: 'Independent analyses, multiple viewpoints and faster results.',
+    flow: 'Input splits to Agents A, B and C in parallel; their results are aggregated into one output.',
+    roles: [['Quality check', 'Scores completeness and accuracy.'], ['Anomaly scan', 'Looks for outliers and suspicious values.'], ['Trend analysis', 'Finds patterns over time.']] },
+  { id: 'groupchat', tab: 'Group chat', group: 0, kind: MAF, title: 'Group chat orchestration',
+    desc: 'Agents collaborate in one shared conversation. A chat manager decides who speaks next, until the group converges on a final response.',
+    use: 'Reviews and decisions that benefit from several viewpoints.',
+    flow: 'Input goes to a shared conversation; agents exchange messages through it under a chat manager; then a final response.',
+    roles: [['Reviewer', 'Challenges the draft in the thread.'], ['Chat manager', 'Picks the next speaker and closes the chat.'], ['Contributor', 'Fills gaps and confirms the answer.']] },
+  { id: 'handoff', tab: 'Handoff', group: 0, kind: MAF, title: 'Handoff orchestration',
+    desc: 'An agent transfers responsibility, together with the conversation context, to the specialist best suited to continue. Specialists can hand off again.',
+    use: 'Support desks and tasks whose right owner only becomes clear as you go.',
+    flow: 'Input, then a triage agent, then the selected specialist, with an additional handoff if required, then Output.',
+    roles: [['Triage', 'Decides who should own the request.'], ['Data specialist', 'Owns data issues; hands off reporting work.'], ['Reporting specialist', 'Owns reporting requests.']] },
+  { id: 'magentic', tab: 'Magentic', group: 0, kind: MAF, title: 'Magentic orchestration',
+    desc: 'A manager plans the work in a task ledger, delegates to specialists, evaluates progress and re-plans until the objective is achieved.',
+    use: 'Open-ended problems where the steps are not known in advance.',
+    flow: 'Objective, then a manager writes a plan, delegates to specialists, evaluates progress and re-plans if needed, then Output.',
+    roles: [['Researcher', 'Gathers data when the manager asks.'], ['Manager', 'Plans, delegates, evaluates and re-plans.'], ['Builder', 'Builds the report from validated data.']] },
+
+  { id: 'single', tab: 'Single agent', group: 1, kind: 'Agentic architecture', title: 'Single-agent orchestration',
+    desc: 'One agent reasons, chooses tools, retrieves knowledge and completes the task on its own. Tools are capabilities, not agents.',
+    use: 'Focused tasks that one well-equipped agent can handle.',
+    flow: 'Input, then one AI agent that calls tools and knowledge sources back and forth, then Output.',
+    roles: [null, ['AI agent', 'Reasons, calls tools and answers.'], null] },
+  { id: 'supervisor', tab: 'Supervisor', group: 1, kind: 'Agentic architecture', title: 'Supervisor orchestration',
+    desc: 'A central supervisor delegates sub-tasks to specialised workers, collects their results and consolidates the answer.',
+    use: 'Tasks that split cleanly into specialist sub-tasks.',
+    flow: 'Input, then a supervisor delegates to worker agents, results return to the supervisor, then Output.',
+    roles: [['Research worker', 'Executes the research sub-task.'], ['Supervisor', 'Delegates, collects and consolidates.'], ['Writing worker', 'Executes the writing sub-task.']] },
+  { id: 'hierarchical', tab: 'Hierarchical', group: 1, kind: 'Agentic architecture', title: 'Hierarchical orchestration',
+    desc: 'Supervisors are layered: a root supervisor delegates to team leads, who delegate to their own workers. Results roll back up the tree.',
+    use: 'Large problems that map onto teams or departments.',
+    flow: 'Root supervisor, then department supervisors, then worker agents; results return up through the hierarchy, then Output.',
+    roles: [['Data team lead', 'Supervises the ingest and quality workers.'], ['Root supervisor', 'Splits the goal and aggregates the result.'], ['Reporting team lead', 'Supervises the chart and writer workers.']] },
+  { id: 'router', tab: 'Router', group: 1, kind: 'Agentic architecture', title: 'Router orchestration',
+    desc: 'A router classifies each request once and sends it down the single best path. Ownership is decided up front, not transferred later.',
+    use: 'High-volume requests with clear categories.',
+    flow: 'Input, then a router selects exactly one of Agent A, B or C, then Output.',
+    roles: [['Billing agent', 'Handles billing requests.'], ['Tech-support agent', 'Handles technical requests.'], ['Sales agent', 'Handles sales requests.']] },
+  { id: 'swarm', tab: 'Swarm', group: 1, kind: 'Agentic architecture', title: 'Swarm orchestration',
+    desc: 'Peer agents communicate directly and delegate work to each other dynamically. There is no permanent central supervisor.',
+    use: 'Exploratory work where the best next agent changes as the task evolves.',
+    flow: 'Input enters a network of peer agents that talk to each other directly and collaborate, then Output.',
+    roles: [['Research peer', 'Starts tasks and answers fact checks.'], ['Analyst peer', 'Analyses and delegates onward.'], ['Writer peer', 'Writes up and can finish the task.']] },
+  { id: 'planner', tab: 'Planner–executor', group: 1, kind: 'Agentic architecture', title: 'Planner–executor orchestration',
+    desc: 'A planner writes the execution plan and an executor carries it out, asking the planner to re-plan when a step fails.',
+    use: 'Multi-step tasks where conditions can change mid-run.',
+    flow: 'Input, then a planner writes an execution plan, then an executor runs it, then Output; the executor returns to the planner when re-planning is needed.',
+    roles: [null, ['Planner', 'Writes and revises the execution plan.'], ['Executor', 'Runs each step and reports failures.']] },
+
+  { id: 'evaluator', tab: 'Evaluator–optimizer', group: 2, kind: 'Reasoning & quality pattern', title: 'Evaluator–optimizer orchestration',
+    desc: 'A generator produces a result and an evaluator scores it. Feedback loops back to the generator until the quality bar is met.',
+    use: 'Content and code where quality can be measured.',
+    flow: 'Input, then a generator, then an evaluator and a quality check: pass goes to the output, fail sends feedback to the generator and repeats.',
+    roles: [null, ['Generator', 'Drafts, then improves from feedback.'], ['Evaluator', 'Scores each version against criteria.']] },
+  { id: 'makerchecker', tab: 'Maker–checker', group: 2, kind: 'Reasoning & quality pattern', title: 'Maker–checker orchestration',
+    desc: 'A maker creates a deliverable or proposes an action; an independent checker validates it against set rules: approve, send back for rework, or reject.',
+    use: 'Regulated work that needs independent, four-eyes control.',
+    flow: 'Input, then a maker agent, then a checker agent validates: approved goes to output, rework returns to the maker, rejected terminates.',
+    roles: [['Maker', 'Prepares the payment request.'], null, ['Checker', 'Independently validates it against the rules.']] },
+  { id: 'reflection', tab: 'Reflection', group: 2, kind: 'Reasoning & quality pattern', title: 'Reflection pattern',
+    desc: 'One agent critiques its own draft, finds weaknesses and refines it before answering. Generation, review and refinement stay inside the same agent.',
+    use: 'Better answers without adding more agents.',
+    flow: 'Input, then one agent generates, reviews itself and refines, repeating review and refinement if needed, then Output.',
+    roles: [null, ['Self-reflecting agent', 'Generates, reviews its own work and refines it.'], null] },
+  { id: 'react', tab: 'ReAct', group: 2, kind: 'Reasoning & quality pattern', title: 'ReAct (reasoning and acting) pattern',
+    desc: 'An agent loops through reasoning, acting with a tool and observing the result, deciding each next step until the task is complete.',
+    use: 'Tool-heavy tasks where each step depends on what was just learned.',
+    flow: 'Input, then reason, act using tools, observe the result and check if the task is complete: if not, reason again; if yes, Output.',
+    roles: [null, ['ReAct agent', 'Thinks, calls a tool, observes, repeats.'], null] },
+
+  { id: 'consensus', tab: 'Consensus', group: 3, kind: 'Coordination mechanism', title: 'Consensus orchestration',
+    desc: 'Agents produce recommendations independently; a voting or agreement mechanism consolidates them into one decision.',
+    use: 'High-stakes decisions where you want to reduce single-model errors.',
+    flow: 'Input goes to Agents A, B and C independently; their recommendations go to a consensus mechanism, then a final decision.',
+    roles: [['Voter', 'Recommends option A.'], ['Voter', 'Recommends option B.'], ['Voter', 'Recommends option A.']] },
+  { id: 'debate', tab: 'Debate', group: 3, kind: 'Coordination mechanism', title: 'Debate orchestration',
+    desc: 'Agents argue opposing positions and rebut each other; a judge weighs the arguments and decides.',
+    use: 'Decisions with real trade-offs, and stress-testing conclusions.',
+    flow: 'Input, then Agent A and Agent B exchange arguments both ways, then a judge agent, then a final decision.',
+    roles: [['Argues for', 'Makes the case to build.'], ['Judge', 'Weighs both sides and decides.'], ['Argues against', 'Makes the case to buy.']] },
+
+  { id: 'event', tab: 'Event-driven', group: 4, kind: 'Execution model', title: 'Event-driven orchestration',
+    desc: 'Business events, messages or schedules trigger subscribed agents through an event bus. Agents run asynchronously, each on its own clock.',
+    use: 'Reacting to system changes in real time, at scale.',
+    flow: 'Business events go to an event bus or message queue, which triggers the subscribed agents asynchronously, producing actions or results.',
+    roles: [['Order agent', 'Subscribed to order events.'], ['Report agent', 'Subscribed to the nightly schedule.'], ['Notification agent', 'Also subscribed to order events.']] },
+  { id: 'human', tab: 'Human in the loop', group: 4, kind: 'Governance approach', title: 'Human-in-the-loop (HITL)',
+    desc: 'A person reviews, approves or adds input before a consequential action runs. The workflow pauses until the decision arrives.',
+    use: 'Payments, publishing and any action that needs accountability. Can be added to any pattern.',
+    flow: 'Input, then an AI agent, then human review: approved executes the action, revision returns to the agent, rejected terminates.',
+    roles: [null, ['AI agent', 'Proposes the action and revises it when asked.'], ['Action executor', 'Runs the action only after approval.']] },
+  { id: 'hybrid', tab: 'Hybrid', group: 4, kind: 'Composite architecture', title: 'Hybrid orchestration',
+    desc: 'Several patterns combined in one architecture: supervisor delegation, parallel specialists, aggregation, evaluation and human approval.',
+    use: 'Complex business processes with quality and governance requirements.',
+    flow: 'Input, then a supervisor, then parallel specialist agents, then aggregated results, then an evaluator, then human approval, then Output.',
+    roles: [['Research specialist', 'Works in parallel with Pixel.'], ['Supervisor & evaluator', 'Delegates, then evaluates the merged result.'], ['Analysis specialist', 'Works in parallel with Bolt.']] },
+];
+const first = patterns[0];
 ---
-<div class="about-robot" data-team={JSON.stringify(team)}>
-  <canvas aria-hidden="true"></canvas>
-  {team.map((r, i) => (
-    <button class="rb-hit" type="button" data-index={i} aria-label={`Ask ${r.name} the robot for a tip or a joke`}></button>
-  ))}
-  <div class="rb-bubble" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
+<div class="agent-stage" data-patterns={JSON.stringify(patterns)}>
+  <div class="ag-bar">
+    <span class="ag-live"><i aria-hidden="true"></i>Live demo</span>
+    <div class="ag-groups" role="group" aria-label="Pattern families">
+      {groups.map((g, gi) => (
+        <button class="ag-group" type="button" aria-pressed={gi === 0 ? 'true' : 'false'} data-group={gi}>{g.label}<span class="ag-group-range">{g.range}</span></button>
+      ))}
+    </div>
+  </div>
+  <div class="ag-tabsrow">
+    <div class="ag-tabs" role="tablist" aria-label="Orchestration and agentic workflow patterns">
+      {patterns.map((p, i) => (
+        <button class="ag-tab" type="button" role="tab" id={`ag-tab-${p.id}`} aria-controls="ag-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-group={p.group} hidden={p.group !== 0}><span class="ag-tab-n" aria-hidden="true">{i + 1}</span>{p.tab}</button>
+      ))}
+    </div>
+  </div>
+  <div class="ag-panel" id="ag-panel" role="tabpanel" aria-labelledby={`ag-tab-${first.id}`}>
+    <div class="about-robot" data-team={JSON.stringify(team.map(({ name }) => ({ name })))}>
+      <canvas aria-hidden="true"></canvas>
+      {team.map((r, i) => (
+        <button class="rb-hit" type="button" data-index={i} aria-label={`Ask ${r.name} the robot for a tip or a joke`}></button>
+      ))}
+      <div class="rb-bubble" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
+      <div class="rb-talk" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+      <div class="ag-labels" aria-hidden="true"></div>
+      <p class="ag-caption" aria-hidden="true"></p>
+      <span class="ag-hint" aria-hidden="true">Hover or tap a robot</span>
+    </div>
+    <div class="ag-approve" role="group" aria-labelledby="ag-approve-title" hidden>
+      <span class="ag-approve-title" id="ag-approve-title"><i aria-hidden="true"></i>Approval needed</span>
+      <p class="ag-approve-text"></p>
+      <div class="ag-approve-actions">
+        <button type="button" class="ag-btn ag-btn-ok" data-decision="ok">Approve</button>
+        <button type="button" class="ag-btn" data-decision="no">Request changes</button>
+        <button type="button" class="ag-btn ag-btn-stop" data-decision="stop">Reject</button>
+      </div>
+      <span class="ag-approve-timer" aria-hidden="true"></span>
+    </div>
+    <div class="ag-ledger" aria-hidden="true" hidden><span class="ag-ledger-title"></span><ol></ol></div>
+    <div class="ag-legend">
+      <div class="ag-about">
+        <span class:list={['ag-kind', { 'is-maf': first.kind === MAF }]}>{first.kind}</span>
+        <h3 class="ag-ptitle">{first.title}</h3>
+        <p class="ag-pdesc">{first.desc}</p>
+        <p class="ag-use"><strong>Good for:</strong> <span>{first.use}</span></p>
+      </div>
+      <figure class="ag-flow">
+        <figcaption class="ag-flow-cap">Workflow</figcaption>
+        <div class="ag-flow-scroll"><svg class="ag-diagram" role="img" aria-label={`Workflow: ${first.flow}`}></svg></div>
+      </figure>
+      <ol class="ag-roles">
+        {team.map((r, i) => (
+          <li style={`--dot:${r.color}`} hidden={!first.roles[i]}><span class="ag-step" aria-hidden="true">{r.name[0]}</span><div><strong>{r.name} · <span class="ag-role">{first.roles[i]?.[0]}</span></strong><p class="ag-role-text">{first.roles[i]?.[1]}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -68,20 +241,227 @@ const team = [
 
   const host = document.querySelector<HTMLElement>('.about-robot');
   if (host) {
-    const team: { name: string; role: string }[] = JSON.parse(host.dataset.team || '[]');
+    const team: { name: string }[] = JSON.parse(host.dataset.team || '[]');
+    const stage = host.closest<HTMLElement>('.agent-stage')!;
+    type PText = { id: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: ([string, string] | null)[] };
+    const ptext: PText[] = JSON.parse(stage.dataset.patterns || '[]');
+    const tabs = [...stage.querySelectorAll<HTMLButtonElement>('.ag-tab')];
+    const groupBtns = [...stage.querySelectorAll<HTMLButtonElement>('.ag-group')];
+    const panel = stage.querySelector<HTMLElement>('.ag-panel')!;
+    const caption = host.querySelector<HTMLElement>('.ag-caption')!;
+    const talkEl = host.querySelector<HTMLElement>('.rb-talk')!;
+    const labelsEl = host.querySelector<HTMLElement>('.ag-labels')!;
+    const ledgerEl = stage.querySelector<HTMLElement>('.ag-ledger')!;
+    const approveEl = stage.querySelector<HTMLElement>('.ag-approve')!;
+    const approveTimer = approveEl.querySelector<HTMLElement>('.ag-approve-timer')!;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- Workflow diagrams (inline SVG, same visual language as the Expertise illustrations) ----
+    // Node kinds: io (input/output), a0/a1/a2 (Bolt/Nova/Pixel), agent (other agents), tool, hub (bus, ledger,
+    // aggregator, conversation), dec (decision), human, end (terminate), event. Edge kinds: flow (one-way),
+    // bi (information exchanged both ways), cond (conditional route), async (subscription), fb (feedback loop),
+    // yes (pass/approved exit), stop (reject/terminate).
+    type NK = 'io' | 'a0' | 'a1' | 'a2' | 'agent' | 'tool' | 'hub' | 'dec' | 'human' | 'end' | 'event';
+    type EK = 'flow' | 'bi' | 'cond' | 'async' | 'fb' | 'yes' | 'stop';
+    type DN = { id: string; x: number; y: number; t: string; k: NK };
+    type DE = { id: string; a: string; b: string; k: EK; label?: string; bend: number };
+    type DG = { w: number; h: number; nodes: DN[]; edges: DE[]; box?: [number, number, number, number, string] };
+    const N = (id: string, x: number, y: number, t: string, k: NK): DN => ({ id, x, y, t, k });
+    const E = (id: string, a: string, b: string, k: EK = 'flow', label?: string, bend = 0): DE => ({ id, a, b, k, label, bend });
+    const DIAGRAMS: DG[] = [
+      { w: 700, h: 130, nodes: [N('in', 55, 65, 'Input', 'io'), N('b', 200, 65, 'Bolt · Ingest', 'a0'), N('n', 355, 65, 'Nova · Clean', 'a1'), N('p', 510, 65, 'Pixel · Format', 'a2'), N('out', 645, 65, 'Output', 'io')],
+        edges: [E('e1', 'in', 'b'), E('e2', 'b', 'n'), E('e3', 'n', 'p'), E('e4', 'p', 'out')] },
+      { w: 700, h: 190, nodes: [N('in', 55, 95, 'Input', 'io'), N('b', 260, 35, 'Bolt · Quality check', 'a0'), N('n', 260, 95, 'Nova · Anomaly scan', 'a1'), N('p', 260, 155, 'Pixel · Trend analysis', 'a2'), N('agg', 470, 95, 'Aggregate results', 'hub'), N('out', 630, 95, 'Output', 'io')],
+        edges: [E('s0', 'in', 'b'), E('s1', 'in', 'n'), E('s2', 'in', 'p'), E('m0', 'b', 'agg'), E('m1', 'n', 'agg'), E('m2', 'p', 'agg'), E('o', 'agg', 'out')] },
+      { w: 700, h: 185, nodes: [N('in', 55, 140, 'Input', 'io'), N('chat', 350, 140, 'Shared conversation', 'hub'), N('b', 185, 40, 'Bolt · Reviewer', 'a0'), N('n', 350, 40, 'Nova · Chat manager', 'a1'), N('p', 520, 40, 'Pixel · Contributor', 'a2'), N('out', 630, 140, 'Final response', 'io')],
+        edges: [E('i', 'in', 'chat'), E('cb', 'chat', 'b', 'bi'), E('cn', 'chat', 'n', 'bi', 'moderates'), E('cp', 'chat', 'p', 'bi'), E('o', 'chat', 'out')] },
+      { w: 700, h: 200, nodes: [N('in', 55, 100, 'Input', 'io'), N('b', 195, 100, 'Bolt · Triage', 'a0'), N('n', 420, 40, 'Nova · Data specialist', 'a1'), N('p', 420, 160, 'Pixel · Reporting specialist', 'a2'), N('out', 640, 100, 'Output', 'io')],
+        edges: [E('e0', 'in', 'b'), E('h1', 'b', 'n', 'flow', 'hand off'), E('h2', 'b', 'p', 'flow', 'hand off'), E('h3', 'n', 'p', 'flow', 'hand off again'), E('o1', 'n', 'out'), E('o2', 'p', 'out')] },
+      { w: 700, h: 215, nodes: [N('obj', 55, 120, 'Objective', 'io'), N('mgr', 200, 120, 'Nova · Manager', 'a1'), N('led', 200, 35, 'Task ledger', 'hub'), N('b', 395, 60, 'Bolt · Research', 'a0'), N('p', 395, 180, 'Pixel · Build', 'a2'), N('dec', 540, 120, 'Goal met?', 'dec'), N('out', 662, 120, 'Output', 'io')],
+        edges: [E('o0', 'obj', 'mgr'), E('pl', 'mgr', 'led', 'bi', 'plan'), E('db', 'mgr', 'b', 'bi', 'delegate'), E('dp', 'mgr', 'p', 'bi', 'delegate'), E('ev', 'mgr', 'dec', 'flow', 'evaluate'), E('rp', 'dec', 'led', 'fb', 'no · re-plan', 110), E('ok', 'dec', 'out', 'yes', 'yes')] },
+
+      { w: 700, h: 205, nodes: [N('in', 55, 110, 'Input', 'io'), N('ag', 300, 110, 'Nova · AI agent', 'a1'), N('t1', 175, 32, 'Web search', 'tool'), N('t2', 430, 32, 'Knowledge base', 'tool'), N('t3', 300, 185, 'CRM API', 'tool'), N('out', 640, 110, 'Output', 'io')],
+        edges: [E('i', 'in', 'ag'), E('k1', 'ag', 't1', 'bi'), E('k2', 'ag', 't2', 'bi'), E('k3', 'ag', 't3', 'bi'), E('o', 'ag', 'out')] },
+      { w: 700, h: 200, nodes: [N('in', 55, 100, 'Input', 'io'), N('sup', 225, 100, 'Nova · Supervisor', 'a1'), N('w1', 470, 40, 'Bolt · Research worker', 'a0'), N('w2', 470, 160, 'Pixel · Writing worker', 'a2'), N('out', 655, 100, 'Output', 'io')],
+        edges: [E('i', 'in', 'sup'), E('d1', 'sup', 'w1', 'bi', 'task ⇄ result'), E('d2', 'sup', 'w2', 'bi', 'task ⇄ result'), E('o', 'sup', 'out')] },
+      { w: 700, h: 215, nodes: [N('in', 60, 32, 'Input', 'io'), N('root', 300, 32, 'Nova · Root supervisor', 'a1'), N('out', 560, 32, 'Output', 'io'), N('l1', 175, 108, 'Bolt · Data lead', 'a0'), N('l2', 440, 108, 'Pixel · Reporting lead', 'a2'), N('w1', 80, 185, 'Ingest worker', 'agent'), N('w2', 235, 185, 'Quality worker', 'agent'), N('w3', 380, 185, 'Chart worker', 'agent'), N('w4', 530, 185, 'Writer worker', 'agent')],
+        edges: [E('i', 'in', 'root'), E('r1', 'root', 'l1', 'bi'), E('r2', 'root', 'l2', 'bi'), E('a1', 'l1', 'w1', 'bi'), E('a2', 'l1', 'w2', 'bi'), E('a3', 'l2', 'w3', 'bi'), E('a4', 'l2', 'w4', 'bi'), E('o', 'root', 'out')] },
+      { w: 700, h: 200, nodes: [N('in', 55, 100, 'Input', 'io'), N('rt', 200, 100, 'Router', 'dec'), N('b', 425, 40, 'Bolt · Billing agent', 'a0'), N('n', 425, 100, 'Nova · Tech support', 'a1'), N('p', 425, 160, 'Pixel · Sales agent', 'a2'), N('out', 640, 100, 'Output', 'io')],
+        edges: [E('i', 'in', 'rt'), E('rb', 'rt', 'b', 'cond', 'billing'), E('rn', 'rt', 'n', 'cond', 'technical'), E('rp', 'rt', 'p', 'cond', 'sales'), E('ob', 'b', 'out'), E('on', 'n', 'out'), E('op', 'p', 'out')] },
+      { w: 700, h: 205, nodes: [N('in', 55, 105, 'Input', 'io'), N('b', 215, 45, 'Bolt · Research peer', 'a0'), N('n', 480, 45, 'Nova · Analyst peer', 'a1'), N('p', 345, 165, 'Pixel · Writer peer', 'a2'), N('out', 640, 140, 'Output', 'io')],
+        edges: [E('i', 'in', 'b'), E('bn', 'b', 'n', 'bi'), E('bp', 'b', 'p', 'bi'), E('np', 'n', 'p', 'bi'), E('on', 'n', 'out'), E('op', 'p', 'out')] },
+      { w: 700, h: 170, nodes: [N('in', 55, 70, 'Input', 'io'), N('pl', 195, 70, 'Nova · Planner', 'a1'), N('plan', 355, 70, 'Execution plan', 'hub'), N('ex', 515, 70, 'Pixel · Executor', 'a2'), N('out', 645, 70, 'Output', 'io')],
+        edges: [E('i', 'in', 'pl'), E('mk', 'pl', 'plan', 'flow', 'writes'), E('rd', 'plan', 'ex', 'flow', 'runs'), E('o', 'ex', 'out'), E('fb', 'ex', 'pl', 'fb', 're-plan request', -75)] },
+
+      { w: 720, h: 175, nodes: [N('in', 55, 70, 'Input', 'io'), N('gen', 182, 70, 'Nova · Generator', 'a1'), N('ev', 345, 70, 'Pixel · Evaluator', 'a2'), N('dec', 505, 70, 'Quality OK?', 'dec'), N('out', 662, 70, 'Final output', 'io')],
+        edges: [E('i', 'in', 'gen'), E('g', 'gen', 'ev'), E('c', 'ev', 'dec', 'flow', 'score'), E('pass', 'dec', 'out', 'yes', 'pass'), E('fail', 'dec', 'gen', 'fb', 'fail · feedback', -80)] },
+      { w: 710, h: 205, nodes: [N('in', 55, 70, 'Input', 'io'), N('mk', 185, 70, 'Bolt · Maker', 'a0'), N('ck', 345, 70, 'Pixel · Checker', 'a2'), N('dec', 495, 70, 'Meets rules?', 'dec'), N('out', 660, 70, 'Output', 'io'), N('end', 495, 175, 'Terminate', 'end')],
+        edges: [E('i', 'in', 'mk'), E('sub', 'mk', 'ck', 'flow', 'submits'), E('v', 'ck', 'dec'), E('ok', 'dec', 'out', 'yes', 'approved'), E('rw', 'dec', 'mk', 'fb', 'rework', 70), E('rj', 'dec', 'end', 'stop', 'rejected')] },
+      { w: 700, h: 175, box: [135, 22, 440, 132, 'Nova · one agent'], nodes: [N('in', 55, 95, 'Input', 'io'), N('gen', 215, 95, 'Generate', 'a1'), N('rev', 355, 95, 'Self-review', 'a1'), N('ref', 495, 95, 'Refine', 'a1'), N('out', 640, 95, 'Output', 'io')],
+        edges: [E('i', 'in', 'gen'), E('g1', 'gen', 'rev'), E('g2', 'rev', 'ref'), E('rp', 'ref', 'rev', 'fb', 'repeat if needed', 50), E('o', 'ref', 'out')] },
+      { w: 720, h: 225, nodes: [N('in', 50, 120, 'Input', 'io'), N('rs', 170, 120, 'Reason', 'a1'), N('act', 320, 120, 'Act · use tool', 'a1'), N('tool', 320, 35, 'Sales API', 'tool'), N('obs', 470, 120, 'Observe', 'a1'), N('dec', 605, 120, 'Done?', 'dec'), N('out', 605, 200, 'Output', 'io')],
+        edges: [E('i', 'in', 'rs'), E('ra', 'rs', 'act'), E('at', 'act', 'tool', 'bi'), E('ao', 'act', 'obs'), E('od', 'obs', 'dec'), E('no', 'dec', 'rs', 'fb', 'no · reason again', -90), E('yes', 'dec', 'out', 'yes', 'yes')] },
+
+      { w: 700, h: 195, nodes: [N('in', 55, 97, 'Input', 'io'), N('b', 255, 35, 'Bolt · Voter', 'a0'), N('n', 255, 97, 'Nova · Voter', 'a1'), N('p', 255, 160, 'Pixel · Voter', 'a2'), N('vote', 460, 97, 'Majority vote', 'hub'), N('out', 630, 97, 'Final decision', 'io')],
+        edges: [E('s0', 'in', 'b'), E('s1', 'in', 'n'), E('s2', 'in', 'p'), E('v0', 'b', 'vote', 'flow', 'A'), E('v1', 'n', 'vote', 'flow', 'B'), E('v2', 'p', 'vote', 'flow', 'A'), E('o', 'vote', 'out')] },
+      { w: 700, h: 200, nodes: [N('in', 55, 50, 'Input', 'io'), N('b', 205, 50, 'Bolt · For', 'a0'), N('p', 495, 50, 'Pixel · Against', 'a2'), N('jd', 350, 150, 'Nova · Judge', 'a1'), N('out', 560, 150, 'Final decision', 'io')],
+        edges: [E('i', 'in', 'b'), E('ab', 'b', 'p', 'bi', 'argue ⇄ rebut'), E('jb', 'b', 'jd'), E('jp', 'p', 'jd'), E('o', 'jd', 'out')] },
+
+      { w: 710, h: 215, nodes: [N('ev1', 85, 45, 'Order created', 'event'), N('ev2', 85, 170, 'Nightly schedule', 'event'), N('bus', 265, 107, 'Event bus', 'hub'), N('b', 460, 40, 'Bolt · Order agent', 'a0'), N('n', 460, 107, 'Nova · Report agent', 'a1'), N('p', 460, 175, 'Pixel · Notify agent', 'a2'), N('out', 640, 107, 'Actions & results', 'io')],
+        edges: [E('e1', 'ev1', 'bus'), E('e2', 'ev2', 'bus'), E('sb', 'bus', 'b', 'async', 'orders'), E('sn', 'bus', 'n', 'async', 'schedule'), E('sp', 'bus', 'p', 'async', 'orders'), E('ob', 'b', 'out'), E('on', 'n', 'out'), E('op', 'p', 'out')] },
+      { w: 720, h: 205, nodes: [N('in', 50, 75, 'Input', 'io'), N('ag', 178, 75, 'Nova · AI agent', 'a1'), N('hr', 340, 75, 'Human review', 'human'), N('ex', 528, 75, 'Pixel · Execute action', 'a2'), N('out', 680, 75, 'Output', 'io'), N('end', 340, 175, 'Terminate', 'end')],
+        edges: [E('i', 'in', 'ag'), E('sub', 'ag', 'hr', 'flow', 'proposes'), E('ok', 'hr', 'ex', 'yes', 'approved'), E('rv', 'hr', 'ag', 'fb', 'revise', 55), E('rj', 'hr', 'end', 'stop', 'rejected'), E('o', 'ex', 'out')] },
+      { w: 820, h: 215, nodes: [N('in', 40, 105, 'Input', 'io'), N('sup', 165, 105, 'Nova · Supervisor', 'a1'), N('b', 320, 45, 'Bolt · Research', 'a0'), N('p', 320, 165, 'Pixel · Analysis', 'a2'), N('agg', 455, 105, 'Aggregate', 'hub'), N('ev', 590, 105, 'Nova · Evaluator', 'a1'), N('hr', 755, 105, 'Human approval', 'human'), N('out', 755, 190, 'Output', 'io')],
+        edges: [E('i', 'in', 'sup'), E('d1', 'sup', 'b'), E('d2', 'sup', 'p'), E('m1', 'b', 'agg'), E('m2', 'p', 'agg'), E('e', 'agg', 'ev'), E('pass', 'ev', 'hr', 'yes', 'pass'), E('rw', 'hr', 'ev', 'fb', 'changes', -62), E('o', 'hr', 'out', 'yes', 'approved')] },
+    ];
+
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const svg = stage.querySelector<SVGSVGElement>('.ag-diagram')!;
+    const mk = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
+      const el = document.createElementNS(SVGNS, tag);
+      for (const k in attrs) el.setAttribute(k, String(attrs[k]));
+      parent?.appendChild(el);
+      return el as SVGGraphicsElement;
+    };
+    type DEdge = { el: SVGPathElement; len: number; g: SVGGElement; a: string; b: string; k: EK };
+    const dEdges = new Map<string, DEdge>();
+    const dNodes = new Map<string, SVGGElement>();
+    let tokenLayer: SVGGElement | null = null;
+    let tokens: SVGCircleElement[] = [];
+    let curDg: string[] = [];
+    const nodeSize = (n: DN) => (n.k === 'dec' ? { w: n.t.length * 6.6 + 44, h: 44, dec: true } : { w: Math.max(56, n.t.length * 6.4 + 24), h: 30, dec: false });
+    function renderDiagram(i: number) {
+      const D = DIAGRAMS[i];
+      svg.replaceChildren(); dEdges.clear(); dNodes.clear(); tokens = []; curDg = [];
+      svg.setAttribute('viewBox', `0 0 ${D.w} ${D.h}`);
+      svg.style.setProperty('--dw', `${D.w}px`);
+      svg.setAttribute('aria-label', `Workflow: ${ptext[i].flow}`);
+      const defs = mk('defs', {}, svg);
+      ([['flow', '#5cc4ff'], ['fb', '#ffc857'], ['yes', '#3ddc97'], ['stop', '#ff6b6b']] as const).forEach(([id, col]) => {
+        const m = mk('marker', { id: `ag-m-${id}`, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+        mk('path', { d: 'M1 1 L9 5 L1 9 z', fill: col }, m);
+      });
+      if (D.box) {
+        const [x, y, w, h, t] = D.box;
+        mk('rect', { x, y, width: w, height: h, rx: 14, class: 'ag-d-box' }, svg);
+        mk('text', { x: x + 14, y: y + 17, class: 'ag-d-boxlabel' }, svg).textContent = t;
+      }
+      const edgeLayer = mk('g', { class: 'ag-d-edges' }, svg), nodeLayer = mk('g', { class: 'ag-d-nodes' }, svg), labelLayer = mk('g', { class: 'ag-d-elabels' }, svg);
+      tokenLayer = mk('g', { class: 'ag-d-tokens' }, svg) as SVGGElement;
+      const size = new Map<string, { w: number; h: number; dec: boolean }>();
+      D.nodes.forEach(n => {
+        const g = mk('g', { class: `ag-d-node k-${n.k}`, transform: `translate(${n.x} ${n.y})` }, nodeLayer) as SVGGElement;
+        const text = mk('text', { y: 4 }, g) as SVGTextElement; text.textContent = n.t;
+        const est = nodeSize(n), measured = text.getComputedTextLength();
+        const s = measured ? (est.dec ? { ...est, w: measured + 46 } : { ...est, w: Math.max(56, measured + 26) }) : est;
+        size.set(n.id, s);
+        g.insertBefore(s.dec ? mk('polygon', { points: `0 ${-s.h / 2} ${s.w / 2} 0 0 ${s.h / 2} ${-s.w / 2} 0` }) : mk('rect', { x: -s.w / 2, y: -s.h / 2, width: s.w, height: s.h, rx: ['io', 'hub', 'end', 'event'].includes(n.k) ? s.h / 2 : 8 }), text);
+        dNodes.set(n.id, g);
+      });
+      const byId = new Map(D.nodes.map(n => [n.id, n]));
+      const inside = (n: DN, x: number, y: number) => {
+        const s = size.get(n.id)!, dx = Math.abs(x - n.x), dy = Math.abs(y - n.y);
+        return s.dec ? dx / (s.w / 2 + 4) + dy / (s.h / 2 + 4) <= 1 : dx <= s.w / 2 + 4 && dy <= s.h / 2 + 4;
+      };
+      D.edges.forEach(e => {
+        const A = byId.get(e.a)!, B = byId.get(e.b)!;
+        const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1;
+        const cx = (A.x + B.x) / 2 - (dy / L) * e.bend, cy = (A.y + B.y) / 2 + (dx / L) * e.bend;     // quadratic control point
+        const bez = (t: number): [number, number] => { const u = 1 - t; return [u * u * A.x + 2 * u * t * cx + t * t * B.x, u * u * A.y + 2 * u * t * cy + t * t * B.y]; };
+        const exit = (n: DN, lo: number, hi: number) => {                       // bisect where the curve crosses the node outline
+          for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (inside(n, ...bez(m))) lo = m; else hi = m; }
+          return hi;
+        };
+        const t0 = exit(A, 0, 0.5), t1 = exit(B, 1, 0.5);
+        const seg = Array.from({ length: 41 }, (_, k) => bez(t0 + (t1 - t0) * (k / 40)));
+        const g = mk('g', { class: `ag-d-edge k-${e.k}` }, edgeLayer) as SVGGElement;
+        const marker = e.k === 'fb' || e.k === 'yes' || e.k === 'stop' ? e.k : 'flow';
+        const attrs: Record<string, string> = { d: 'M' + seg.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L'), 'marker-end': `url(#ag-m-${marker})` };
+        if (e.k === 'bi') attrs['marker-start'] = `url(#ag-m-${marker})`;
+        const path = mk('path', attrs, g) as SVGPathElement;
+        if (e.label) {
+          const m = seg[20];
+          mk('text', { x: m[0].toFixed(1), y: (m[1] - 7).toFixed(1), class: `ag-d-elabel k-${e.k}` }, labelLayer).textContent = e.label;
+        }
+        dEdges.set(e.id, { el: path, len: path.getTotalLength(), g, a: e.a, b: e.b, k: e.k });
+      });
+    }
+    // Highlight what a step does: the edges it travels (kept lit for the rest of the cycle, so the path taken stays
+    // visible), the nodes it activates, and one moving token per edge (all at once for parallel steps).
+    const diagramReset = () => { svg.querySelectorAll('.lit, .seen, .on').forEach(el => el.classList.remove('lit', 'seen', 'on')); };
+    const diagramEnter = (dg: string[] = [], hl: string[] = []) => {
+      dNodes.forEach(g => g.classList.remove('on'));
+      dEdges.forEach(e => e.g.classList.remove('on'));
+      const on = new Set(hl);
+      curDg = dg.filter(raw => dEdges.has(raw.replace(/^-/, '')));
+      curDg.forEach(raw => { const e = dEdges.get(raw.replace(/^-/, ''))!; e.g.classList.add('lit', 'on'); on.add(raw.startsWith('-') ? e.a : e.b); });
+      on.forEach(id => dNodes.get(id)?.classList.add('on', 'seen'));
+      while (tokens.length < curDg.length && tokenLayer) tokens.push(mk('circle', { r: 4.5 }, tokenLayer) as SVGCircleElement);
+      tokens.forEach((t, k) => {
+        t.style.display = k < curDg.length ? '' : 'none';
+        if (k < curDg.length) t.setAttribute('class', `ag-d-token k-${dEdges.get(curDg[k].replace(/^-/, ''))!.k}`);
+      });
+    };
+    const diagramFrame = (k: number) => {
+      curDg.forEach((raw, i) => {
+        const e = dEdges.get(raw.replace(/^-/, ''))!;
+        const p = e.el.getPointAtLength(e.len * (raw.startsWith('-') ? 1 - k : k));
+        tokens[i].setAttribute('cx', p.x.toFixed(1)); tokens[i].setAttribute('cy', p.y.toFixed(1));
+      });
+    };
+    renderDiagram(0);
+    document.fonts?.ready.then(() => renderDiagram(current));
+
+    // ---- Families and tabs ----
+    let current = 0;
+    let applyPattern = (_i: number) => {};                                         // set once the 3D scene is ready
+    const center = (el: HTMLElement) => { const strip = el.parentElement!; strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); };
+    // Update the legend and diagram right away (works before/without the 3D scene), then restart the choreography.
+    const selectTab = (i: number, focus = false) => {
+      if (i === current) return;
+      current = i;
+      const pt = ptext[i];
+      groupBtns.forEach((b, g) => b.setAttribute('aria-pressed', String(g === pt.group)));
+      tabs.forEach((b, k) => { const on = k === i; b.hidden = ptext[k].group !== pt.group; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      if (focus) tabs[i].focus({ preventScroll: true });
+      center(tabs[i]); center(groupBtns[pt.group]);
+      panel.setAttribute('aria-labelledby', tabs[i].id);
+      const kind = stage.querySelector<HTMLElement>('.ag-kind')!;
+      kind.textContent = pt.kind; kind.classList.toggle('is-maf', pt.group === 0);
+      stage.querySelector('.ag-ptitle')!.textContent = pt.title;
+      stage.querySelector('.ag-pdesc')!.textContent = pt.desc;
+      stage.querySelector('.ag-use span')!.textContent = pt.use;
+      stage.querySelectorAll<HTMLElement>('.ag-roles > li').forEach((li, k) => {
+        const r = pt.roles[k]; li.hidden = !r; if (!r) return;
+        li.querySelector('.ag-role')!.textContent = r[0]; li.querySelector('.ag-role-text')!.textContent = r[1];
+      });
+      renderDiagram(i);
+      applyPattern(i);
+    };
+    groupBtns.forEach((b, g) => b.addEventListener('click', () => selectTab(ptext.findIndex(p => p.group === g))));
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => selectTab(i));
+      b.addEventListener('keydown', e => {
+        const n = tabs.length, keys: Record<string, number> = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 };
+        if (e.key in keys) { e.preventDefault(); selectTab(keys[e.key], true); }
+      });
+    });
     const bubble = host.querySelector<HTMLElement>('.rb-bubble')!;
     const hits = [...host.querySelectorAll<HTMLButtonElement>('.rb-hit')];
     let started = false, visible = false;
+    let kick = () => {};                                                          // (re)starts the render loop once ready
+    const fail = () => { const sec = host.closest<HTMLElement>('section') ?? host; sec.hidden = true; };
 
-    // The 3D library is large and its first setup is CPU-heavy, so start only once the robot is actually on screen
+    // The 3D library is large and its first setup is CPU-heavy, so start only as the stage approaches the screen
     // and the browser is idle: it never competes with the page's first load.
-    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 120));
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible && !started) { started = true; idle(() => init().catch(() => { host.hidden = true; })); }
-    }, { rootMargin: '0px', threshold: 0.15 });
+      if (visible && !started) { started = true; idle(() => init().catch(fail)); }
+      kick();
+    }, { rootMargin: '250px 0px' });
     io.observe(host);
+    document.addEventListener('visibilitychange', () => kick());
 
     async function init() {
       const THREE = await import('three');
@@ -91,28 +471,31 @@ const team = [
 
       let renderer: T.WebGLRenderer;
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); }
-      catch { host!.hidden = true; return; }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      catch { fail(); return; }
+      let dpr = Math.min(window.devicePixelRatio, 1.5);
+      renderer.setPixelRatio(dpr);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.95;
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // studio reflections
+      const room = new RoomEnvironment();
+      scene.environment = pmrem.fromScene(room, 0.04).texture;                 // studio reflections
+      pmrem.dispose(); (room as unknown as { dispose?: () => void }).dispose?.();
 
       const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
-      camera.position.set(0, 2.7, 12.5);
-      camera.lookAt(0, 1.55, 0);
+      camera.position.set(0, 2.9, 12.5);
+      camera.lookAt(0, 2.05, 0);                                                  // leaves headroom for the speech bubble
       scene.add(new THREE.HemisphereLight(0xe6f1ff, 0x22324f, 0.6));
       const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(3.5, 6, 6); scene.add(key);
       const rim = new THREE.DirectionalLight(0x4cc8ff, 0.9); rim.position.set(-5, 3, -4); scene.add(rim);
 
-      // Shared materials: pearl clear-coat shell, graphite metal, dark glass, brushed aluminium
-      const shell = new THREE.MeshPhysicalMaterial({ color: 0xeef2f7, roughness: 0.38, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.3, envMapIntensity: 0.7 });
-      const graphite = new THREE.MeshPhysicalMaterial({ color: 0x1c2532, roughness: 0.32, metalness: 0.75, clearcoat: 0.4, clearcoatRoughness: 0.3 });
-      const glass = new THREE.MeshPhysicalMaterial({ color: 0x050b16, roughness: 0.04, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 });
-      const alu = new THREE.MeshPhysicalMaterial({ color: 0xc9d2dd, roughness: 0.28, metalness: 1 });
+      // Shared materials: pearl shell, graphite metal, dark glass, brushed aluminium (standard PBR: no clear-coat pass)
+      const shell = new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.38, metalness: 0, envMapIntensity: 0.7 });
+      const graphite = new THREE.MeshStandardMaterial({ color: 0x1c2532, roughness: 0.32, metalness: 0.75 });
+      const glass = new THREE.MeshStandardMaterial({ color: 0x050b16, roughness: 0.04, metalness: 0.2 });
+      const alu = new THREE.MeshStandardMaterial({ color: 0xc9d2dd, roughness: 0.28, metalness: 1 });
 
       // Soft contact shadow texture
       const sc = document.createElement('canvas'); sc.width = sc.height = 128;
@@ -175,14 +558,17 @@ const team = [
         yaw: number; nextBlink: number; holding: number;
         hands: T.Group[]; reach: number; recoil: number; throwT: number;
       };
-      const chrome = new THREE.MeshPhysicalMaterial({ color: 0x9aa7b8, roughness: 0.18, metalness: 1, clearcoat: 0.6 });
-      const darkJoint = new THREE.MeshPhysicalMaterial({ color: 0x1a2230, roughness: 0.4, metalness: 0.35, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.6 });
-      const cap = (r: number, l: number) => new THREE.CapsuleGeometry(r, l, 8, 18);
-      const ball = (r: number) => new THREE.SphereGeometry(r, 24, 18);
+      const chrome = new THREE.MeshStandardMaterial({ color: 0x9aa7b8, roughness: 0.18, metalness: 1 });
+      const darkJoint = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.4, metalness: 0.35, envMapIntensity: 0.6 });
+      // Geometry is shared between the three robots (one GPU upload per shape instead of three).
+      const geoCache = new Map<string, T.BufferGeometry>();
+      const memo = <G extends T.BufferGeometry>(key: string, make: () => G): G => { let g = geoCache.get(key); if (!g) { g = make(); geoCache.set(key, g); } return g as G; };
+      const cap = (r: number, l: number) => memo(`cap${r}/${l}`, () => new THREE.CapsuleGeometry(r, l, 6, 14));
+      const ball = (r: number) => memo(`ball${r}`, () => new THREE.SphereGeometry(r, 20, 14));
       // short, round egg body (lathe)
       const torsoGeo = new THREE.LatheGeometry([
         [0, 0], [0.22, 0.01], [0.33, 0.08], [0.41, 0.25], [0.43, 0.46], [0.41, 0.66], [0.34, 0.84], [0.22, 0.96], [0.1, 1.0], [0, 1.0],
-      ].map(([x, y]) => new THREE.Vector2(x, y)), 48);
+      ].map(([x, y]) => new THREE.Vector2(x, y)), 32);
 
       type Look = 'antenna' | 'cat' | 'headset';
       function makeRobot(accentHex: number, accentCss: string, look: Look): Robot {
@@ -192,30 +578,30 @@ const team = [
 
         // body: small glossy egg, dark belly band with a glowing light, glowing chest chevron
         const torso = new THREE.Mesh(torsoGeo, shell); torso.scale.set(0.9, 0.85, 0.82); torso.position.y = 0.58; body.add(torso);
-        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.05, 12, 56), darkJoint); belt.rotation.x = Math.PI / 2; belt.scale.set(1, 0.82, 1); belt.position.y = 0.8; body.add(belt);
+        const belt = new THREE.Mesh(memo('belt', () => new THREE.TorusGeometry(0.355, 0.05, 10, 40)), darkJoint); belt.rotation.x = Math.PI / 2; belt.scale.set(1, 0.82, 1); belt.position.y = 0.8; body.add(belt);
         const beltLight = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.035, 0.04, 2, 0.017), accent); beltLight.position.set(0, 0.8, 0.325); body.add(beltLight);
         [-1, 1].forEach(sd => { const v = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.035, 0.03, 2, 0.015), accent); v.position.set(sd * 0.05, 1.14, 0.3); v.rotation.set(-0.35, 0, sd * 0.55); body.add(v); });
         const pelvis = new THREE.Mesh(ball(0.26), shell); pelvis.scale.set(1.1, 0.55, 0.9); pelvis.position.y = 0.6; body.add(pelvis);
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.12, 28), darkJoint); collar.position.y = 1.46; body.add(collar);
+        const collar = new THREE.Mesh(memo('collar', () => new THREE.CylinderGeometry(0.16, 0.2, 0.12, 24)), darkJoint); collar.position.y = 1.46; body.add(collar);
 
         // head: big squircle helmet with a dark wrap-around screen
         const head = new THREE.Group(); head.position.y = 1.5; body.add(head);
         const HC = 0.78;                                                         // helmet centre above the neck
-        const skull = new THREE.Mesh(squircle(new THREE.SphereGeometry(1, 72, 56)), shell); skull.position.y = HC; head.add(skull);
+        const skull = new THREE.Mesh(memo('skull', () => squircle(new THREE.SphereGeometry(1, 48, 36))), shell); skull.position.y = HC; head.add(skull);
         const seg = (r: number, w: number, h: number, mat: T.Material) => {
-          const m = new THREE.Mesh(squircle(new THREE.SphereGeometry(r, 72, 44, Math.PI / 2 - w / 2, w, Math.PI / 2 - h * 0.52, h)), mat);
+          const m = new THREE.Mesh(memo(`seg${r}/${w}/${h}`, () => squircle(new THREE.SphereGeometry(r, 48, 30, Math.PI / 2 - w / 2, w, Math.PI / 2 - h * 0.52, h))), mat);
           m.position.y = HC; return m;
         };
-        head.add(seg(1.006, 2.08, 1.36, new THREE.MeshPhysicalMaterial({ color: 0x1a2230, roughness: 0.3, metalness: 0.4, clearcoat: 0.8, alphaMap: rimMask, alphaTest: 0.5 }))); // screen bezel
+        head.add(seg(1.006, 2.08, 1.36, new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.3, metalness: 0.4, alphaMap: rimMask, alphaTest: 0.5 }))); // screen bezel
         const face = makeFace(accentCss);
-        const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x03060c, roughness: 0.3, metalness: 0.1, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.3, emissive: 0xffffff, emissiveMap: face.tex, emissiveIntensity: 2.6, alphaMap: visorMask, alphaTest: 0.5 });
+        const visorMat = new THREE.MeshStandardMaterial({ color: 0x03060c, roughness: 0.3, metalness: 0.1, envMapIntensity: 0.3, emissive: 0xffffff, emissiveMap: face.tex, emissiveIntensity: 2.6, alphaMap: visorMask, alphaTest: 0.5 });
         head.add(seg(1.012, 1.96, 1.24, visorMat));                              // glossy black screen with glowing eyes
         // headphone ear pods: dark housing, white cap, glowing ring
         [-1, 1].forEach(sd => {
           const pod = new THREE.Group(); pod.position.set(sd * 0.9, HC - 0.02, -0.02); pod.rotation.z = Math.PI / 2; head.add(pod);
-          pod.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.16, 44), darkJoint));
-          const capM = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 44), shell); capM.position.y = -sd * 0.1; pod.add(capM);
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.016, 8, 44), accent); ring.rotation.x = Math.PI / 2; ring.position.y = -sd * 0.085; pod.add(ring);
+          pod.add(new THREE.Mesh(memo('pod', () => new THREE.CylinderGeometry(0.28, 0.3, 0.16, 32)), darkJoint));
+          const capM = new THREE.Mesh(memo('podcap', () => new THREE.CylinderGeometry(0.2, 0.22, 0.08, 32)), shell); capM.position.y = -sd * 0.1; pod.add(capM);
+          const ring = new THREE.Mesh(memo('podring', () => new THREE.TorusGeometry(0.245, 0.016, 6, 32)), accent); ring.rotation.x = Math.PI / 2; ring.position.y = -sd * 0.085; pod.add(ring);
         });
         // personality: Bolt has antennas, Nova cat ears, Pixel a headset band
         if (look === 'antenna') {
@@ -245,9 +631,9 @@ const team = [
           const elbow = new THREE.Group(); elbow.position.y = -0.28; sh.add(elbow); elbows.push(elbow);
           elbow.add(new THREE.Mesh(ball(0.085), darkJoint));
           const fore = new THREE.Mesh(cap(0.115, 0.12), shell); fore.position.y = -0.14; elbow.add(fore);
-          const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 8, 28), accent); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.26; elbow.add(cuff);
+          const cuff = new THREE.Mesh(memo('cuff', () => new THREE.TorusGeometry(0.1, 0.016, 6, 24)), accent); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.26; elbow.add(cuff);
           const hand = new THREE.Group(); hand.position.y = -0.36; elbow.add(hand); hands.push(hand);
-          hand.add(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.17, 0.15, 3, 0.065), darkJoint));
+          hand.add(new THREE.Mesh(memo('hand', () => new RoundedBoxGeometry(0.19, 0.17, 0.15, 3, 0.065)), darkJoint));
           const thumb = new THREE.Mesh(cap(0.035, 0.05), darkJoint); thumb.position.set(-sd * 0.1, 0.0, 0.04); thumb.rotation.z = sd * 0.7; hand.add(thumb);
           return sh;
         });
@@ -260,9 +646,9 @@ const team = [
           const thigh = new THREE.Mesh(cap(0.105, 0.06), shell); thigh.position.y = -0.1; hip.add(thigh);
           const knee = new THREE.Group(); knee.position.y = -0.22; hip.add(knee); knees.push(knee);
           knee.add(new THREE.Mesh(ball(0.085), darkJoint));
-          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.14, 28), shell); shin.position.y = -0.08; knee.add(shin);
-          const boot = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.2, 0.44, 4, 0.09), shell); boot.position.set(0, -0.22, 0.05); knee.add(boot);
-          const sole = new THREE.Mesh(new RoundedBoxGeometry(0.33, 0.05, 0.45, 3, 0.022), darkJoint); sole.position.set(0, -0.305, 0.05); knee.add(sole);
+          const shin = new THREE.Mesh(memo('shin', () => new THREE.CylinderGeometry(0.11, 0.14, 0.14, 24)), shell); shin.position.y = -0.08; knee.add(shin);
+          const boot = new THREE.Mesh(memo('boot', () => new RoundedBoxGeometry(0.32, 0.2, 0.44, 3, 0.09)), shell); boot.position.set(0, -0.22, 0.05); knee.add(boot);
+          const sole = new THREE.Mesh(memo('sole', () => new RoundedBoxGeometry(0.33, 0.05, 0.45, 2, 0.022)), darkJoint); sole.position.set(0, -0.305, 0.05); knee.add(sole);
           return hip;
         });
 
@@ -306,7 +692,7 @@ const team = [
       const tangles: T.Mesh[] = [];
       [0xff7a59, 0xffc857, 0xff5c8a, 0xa38aff, 0x4cc8ff].forEach(col => {
         const pts = Array.from({ length: 9 }, () => new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(0.3 + Math.random() * 0.38));
-        const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.011, 6, true),
+        const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 110, 0.011, 5, true),
           new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, toneMapped: false }));
         line.rotation.set(Math.random() * 3, Math.random() * 3, 0); chaos.add(line); tangles.push(line);
       });
@@ -336,16 +722,18 @@ const team = [
       const base = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.05, 0.5, 4, 0.025), alu); base.position.set(0, 0.03, 0); monitor.add(base);
       monitor.add(contactShadow(2.6, 1.2));
       const DW = 1024, DH = 640;
-      const dc = document.createElement('canvas'); dc.width = DW; dc.height = DH;
-      const d = dc.getContext('2d')!;
+      const DS = 0.75;                                                            // texture scale (logical 1024×640 layout)
+      const dc = document.createElement('canvas'); dc.width = DW * DS; dc.height = DH * DS;
+      const d = dc.getContext('2d')!; d.scale(DS, DS);
       const dashTex = new THREE.CanvasTexture(dc); dashTex.colorSpace = THREE.SRGBColorSpace; dashTex.anisotropy = 4;
       const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: dashTex, toneMapped: false }));
       screenMesh.position.set(0, 1.75, 0.045); monitor.add(screenMesh);
-      const glare = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.05, metalness: 0, clearcoat: 1 }));
+      const glare = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.05, metalness: 0 }));
       glare.position.set(0, 1.75, 0.05); monitor.add(glare);
       monitor.rotation.y = -0.38; pedestal.rotation.y = 0.3;
 
       const font = (w: number, s: number) => `${w} ${s}px 'Urbanist Variable', 'Segoe UI', system-ui, sans-serif`;
+      const dashCfg = { title: 'Clean data pipeline', kpi: 'Clean records', mult: 1250, names: ['Bolt · ingest', 'Nova · clean', 'Pixel · publish'] };
       const dash = { quality: 61.4, packets: 0, perRobot: [0, 0, 0], history: Array.from({ length: 28 }, (_, i) => 3 + Math.sin(i / 3) * 1.5 + Math.random()), bucket: 0, log: [] as string[], latency: 142 };
       const clock = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
       const card = (x: number, y: number, w: number, h: number) => { d.fillStyle = '#10223d'; d.strokeStyle = '#1f3d63'; d.lineWidth = 2; d.beginPath(); d.roundRect(x, y, w, h, 16); d.fill(); d.stroke(); };
@@ -354,13 +742,13 @@ const team = [
         d.fillStyle = bg; d.fillRect(0, 0, DW, DH);
         d.textBaseline = 'middle'; d.textAlign = 'left';
         // header
-        d.fillStyle = '#e8f2ff'; d.font = font(700, 34); d.fillText('Clean data pipeline', 36, 44);
-        d.fillStyle = '#7f97b1'; d.font = font(600, 18); d.fillText('DEMO · SIMULATED', 352, 46);
+        d.fillStyle = '#e8f2ff'; d.font = font(700, 34); d.fillText(dashCfg.title, 36, 44); const titleW = d.measureText(dashCfg.title).width;
+        d.fillStyle = '#7f97b1'; d.font = font(600, 18); d.fillText('DEMO · SIMULATED', 52 + titleW, 46);
         d.fillStyle = '#0f3b2f'; d.beginPath(); d.roundRect(DW - 250, 26, 92, 36, 18); d.fill();
         d.fillStyle = '#3ddc97'; d.beginPath(); d.arc(DW - 230, 44, 6, 0, Math.PI * 2); d.fill(); d.font = font(700, 18); d.fillText('LIVE', DW - 216, 45);
         d.fillStyle = '#a9bace'; d.font = font(600, 20); d.fillText(clock(), DW - 140, 45);
         // KPI cards
-        const kpis: [string, string, string][] = [['Clean records', (dash.packets * 1250).toLocaleString('en-US'), '#7fdcff'], ['Data quality', `${dash.quality.toFixed(1)}%`, '#3ddc97'], ['Avg latency', `${dash.latency} ms`, '#c4b5ff']];
+        const kpis: [string, string, string][] = [[dashCfg.kpi, (dash.packets * dashCfg.mult).toLocaleString('en-US'), '#7fdcff'], ['Data quality', `${dash.quality.toFixed(1)}%`, '#3ddc97'], ['Avg latency', `${dash.latency} ms`, '#c4b5ff']];
         kpis.forEach(([label, value, color], i) => {
           const x = 36 + i * 326; card(x, 86, 302, 118);
           d.fillStyle = '#8fb0cc'; d.font = font(600, 18); d.fillText(label, x + 22, 116);
@@ -379,10 +767,10 @@ const team = [
         // per-robot bars
         card(660, 226, 328, 250);
         d.fillStyle = '#e8f2ff'; d.font = font(700, 20); d.fillText('By robot', 682, 256);
-        const names = ['Bolt · ingest', 'Nova · clean', 'Pixel · publish'], colors = ['#7fdcff', '#c4b5ff', '#7ff0e2'], bmax = Math.max(1, ...dash.perRobot);
+        const names = dashCfg.names, colors = ['#7fdcff', '#c4b5ff', '#7ff0e2'], bmax = Math.max(1, ...dash.perRobot);
         names.forEach((n, i) => {
           const y = 300 + i * 56;
-          d.fillStyle = '#a9bace'; d.font = font(600, 18); d.fillText(n, 682, y);
+          d.fillStyle = '#a9bace'; d.font = font(600, 17); d.fillText(n, 682, y);
           d.fillStyle = '#1a3150'; d.beginPath(); d.roundRect(682, y + 14, 280, 14, 7); d.fill();
           d.fillStyle = colors[i]; d.beginPath(); d.roundRect(682, y + 14, Math.max(14, 280 * (dash.perRobot[i] / bmax)), 14, 7); d.fill();
           d.fillStyle = '#e8f2ff'; d.font = font(700, 18); d.textAlign = 'right'; d.fillText(String(dash.perRobot[i]), 962, y); d.textAlign = 'left';
@@ -390,7 +778,7 @@ const team = [
         // activity log
         card(36, 494, 952, 118);
         d.fillStyle = '#e8f2ff'; d.font = font(700, 20); d.fillText('Activity', 58, 522);
-        const entries = dash.log.length ? dash.log : ['Waiting for the first batch…'];
+        const entries = dash.log.length ? dash.log : ['Waiting for the first result…'];
         entries.slice(0, 3).forEach((e, i) => {
           const y = 556 + i * 26;
           d.fillStyle = dash.log.length ? '#3ddc97' : '#7f97b1'; d.font = font(700, 18); d.fillText(dash.log.length ? '✓' : '•', 58, y);
@@ -402,7 +790,7 @@ const team = [
       document.fonts?.ready.then(drawDashboard);
       let dashTimer = 0;
 
-      // The data cube
+      // Data cubes: a small pool, because the parallel pattern fans one request out to three agents at once
       const cubeTex = (clean: boolean) => {
         const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!;
         if (clean) {
@@ -418,14 +806,19 @@ const team = [
         const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
       };
       const rawTex = cubeTex(false), cleanTex = cubeTex(true);
-      const cubeMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: rawTex, emissive: 0xffffff, emissiveMap: rawTex, emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.05, clearcoat: 1 });
-      const cube = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.38, 0.38, 4, 0.08), cubeMat);
-      world.add(cube);
-      let isClean = false;
-      const setClean = (c: boolean) => { if (c === isClean) return; isClean = c; cubeMat.map = cubeMat.emissiveMap = c ? cleanTex : rawTex; cubeMat.emissiveIntensity = c ? 1.3 : 0.9; };
-      // Nova's cleaning scanner: a glowing ring sweeping over the cube
-      const scanMat = new THREE.MeshBasicMaterial({ color: 0xc4b5ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-      const scanner = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.018, 8, 48), scanMat); scanner.rotation.x = Math.PI / 2; world.add(scanner);
+      const cubeGeo = new RoundedBoxGeometry(0.38, 0.38, 0.38, 4, 0.08);
+      const scanGeo = new THREE.TorusGeometry(0.34, 0.018, 8, 48);
+      const ROBOT_HEX = [0x7fdcff, 0xc4b5ff, 0x7ff0e2];
+      type Cube = { mesh: T.Mesh; mat: T.MeshStandardMaterial; clean: boolean; flying: boolean; scan: T.Mesh; scanMat: T.MeshBasicMaterial };
+      const cubes: Cube[] = [0, 1, 2].map(() => {
+        const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: rawTex, emissive: 0xffffff, emissiveMap: rawTex, emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.05 });
+        const mesh = new THREE.Mesh(cubeGeo, mat); mesh.visible = false; world.add(mesh);
+        // the working agent's scanner: a glowing ring sweeping over the cube
+        const scanMat = new THREE.MeshBasicMaterial({ color: 0xc4b5ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+        const scan = new THREE.Mesh(scanGeo, scanMat); scan.rotation.x = Math.PI / 2; scan.visible = false; world.add(scan);
+        return { mesh, mat, clean: false, flying: false, scan, scanMat };
+      });
+      const setClean = (cb: Cube, c: boolean) => { if (c === cb.clean) return; cb.clean = c; cb.mat.map = cb.mat.emissiveMap = c ? cleanTex : rawTex; cb.mat.emissiveIntensity = c ? 1.3 : 0.9; };
 
       // ---- Layout (responsive) ----
       let spacing = 3.1;
@@ -436,11 +829,14 @@ const team = [
         const visibleW = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
         spacing = Math.min(3.1, (visibleW - 0.4) / 5.4);
         const s = Math.min(1, spacing / 3.1);
+        // keep the (smaller) team vertically centred on narrow screens instead of sinking to the bottom
+        const ty = 0.35 + 1.7 * s;
+        camera.position.y = ty + 0.85; camera.lookAt(0, ty, 0);
         robots.forEach((r, i) => { r.root.position.x = (i - 1) * spacing; r.root.scale.setScalar(s * 1.15); });
         pedestal.position.x = -spacing * 2.0; pedestal.scale.setScalar(s);
         monitor.position.x = spacing * 2.15;
         world.position.x = -spacing * 0.12; monitor.scale.setScalar(s * 1.35);
-        cube.scale.setScalar(s * 1.15);
+        cubes.forEach(cb => cb.mesh.scale.setScalar(s * 1.15));
         placeHits();
       };
       const proj = new THREE.Vector3();
@@ -499,16 +895,424 @@ const team = [
         b.addEventListener('click', () => select(i));
       });
 
-      // ---- Work cycle ----
-      type Seg = { kind: 'spawn' | 'pick' | 'hold' | 'toss' | 'deliver'; from?: number; to?: number; dur: number };
-      const SEGS: Seg[] = [
-        { kind: 'spawn', dur: 0.5 }, { kind: 'pick', to: 0, dur: 0.55 }, { kind: 'hold', from: 0, dur: 0.4 },
-        { kind: 'toss', from: 0, to: 1, dur: 0.75 }, { kind: 'hold', from: 1, dur: 1.1 },
-        { kind: 'toss', from: 1, to: 2, dur: 0.75 }, { kind: 'hold', from: 2, dur: 0.35 }, { kind: 'deliver', from: 2, dur: 0.65 },
+      // ---- Orchestration patterns: choreography ----
+      // A pattern is a list of timed steps. Each step moves cubes between anchors: the input/source ('src'), a robot's
+      // hands (0 Bolt, 1 Nova, 2 Pixel), a hub above Nova ('mid': shared conversation, vote, tools, aggregator), an
+      // aggregator near the monitor ('agg') or the dashboard ('screen'). `dg` names the diagram edges the step travels
+      // ('-id' = against the arrow of a two-way edge) and `hl` the diagram nodes it activates, so the diagram's tokens
+      // always show what the robots are doing.
+      type Anchor = 'src' | 'screen' | 'mid' | 'agg' | number;
+      type Act = { c: number; spawn?: boolean; where?: Anchor; picker?: number; from?: Anchor; to?: Anchor; at?: number; sit?: Anchor;
+        scan?: boolean; keep?: boolean; tint?: 'pass' | 'fail'; sweep?: boolean; drop?: boolean; clean?: boolean; face?: Anchor };
+      type Step = { d: number; acts: Act[]; say?: string; talk?: number; ledger?: string; out?: boolean; term?: boolean; gate?: boolean; route?: number; dg?: string[]; hl?: string[] };
+      type Gate = { text: string; reject: boolean; rework: () => Step[]; stop: () => Step[] };
+      type HubKey = 'src' | 'screen' | 'mid' | 'agg';
+      type Pattern = { cubes: number; dash: string; kpi: string; mult: number; hide?: number[]; labels: Partial<Record<HubKey, string>>;
+        ledger?: { title: string; items: string[] }; gate?: Gate; workers: (cycle: number) => number[]; log: (n: number, cycle: number) => string; steps: (cycle: number) => Step[] };
+      const spawn = (c = 0, where: Anchor = 'src'): Act => ({ c, spawn: true, where });
+      const mv = (c: number, from: Anchor, to: Anchor): Act => ({ c, from, to });
+      const hold = (c: number, at: number, o: Partial<Act> = {}): Act => ({ c, at, ...o });
+      const work = (c: number, at: number, o: Partial<Act> = {}): Act => hold(c, at, { scan: true, ...o });
+      const sit = (c: number, where: Anchor, o: Partial<Act> = {}): Act => ({ c, sit: where, ...o });
+      const S = (d: number, acts: Act[], o: Partial<Step> = {}): Step => ({ d, acts, ...o });
+      const NAMES = ['Bolt', 'Nova', 'Pixel'];
+      let revisions = 0;                                                         // human-in-the-loop: change requests this cycle
+      const handoffPath = (c: number) => [[1, 2], [2], [1]][c % 3];             // specialists chosen per request
+      const routeTo = (c: number) => [1, 2, 0][c % 3];                          // router decision per request
+      const ROUTES = ['billing', 'technical', 'sales'];
+      const ASKS = ['“I was charged twice.”', '“My app won’t sync.”', '“Can I upgrade my plan?”'];
+
+      const PATTERNS: Pattern[] = [
+        { // 1 · Sequential: fixed order, each agent starts when the previous one finishes
+          cubes: 1, dash: 'Sequential pipeline', kpi: 'Clean records', mult: 1250, labels: { src: 'Input', screen: 'Output' },
+          workers: () => [0, 1, 2], log: n => `Batch #${n} · Bolt → Nova → Pixel, in order`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Input: raw records arrive.', hl: ['in'] }),
+            S(0.55, [mv(0, 'src', 0)], { say: 'Agent A (Bolt) starts first.', dg: ['e1'] }),
+            S(0.6, [work(0, 0, { keep: true })], { say: 'Bolt ingests the batch.', hl: ['b'] }),
+            S(0.75, [mv(0, 0, 1)], { say: 'Done: Bolt passes its output to Nova.', dg: ['e2'] }),
+            S(1.0, [work(0, 1)], { say: 'Agent B (Nova) cleans and validates it.', hl: ['n'] }),
+            S(0.75, [mv(0, 1, 2)], { say: 'Done: Nova passes its output to Pixel.', dg: ['e3'] }),
+            S(0.6, [work(0, 2)], { say: 'Agent C (Pixel) formats it.', hl: ['p'] }),
+            S(0.65, [mv(0, 2, 'screen')], { say: 'Output: published to the dashboard.', dg: ['e4'], out: true }),
+          ],
+        },
+        { // 2 · Concurrent: split, run all branches at once, aggregate
+          cubes: 3, dash: 'Parallel analysis', kpi: 'Results merged', mult: 1, labels: { src: 'Input', agg: 'Aggregate', screen: 'Output' },
+          workers: () => [0, 1, 2], log: n => `Request #${n} · 3 analyses ran in parallel, then merged`,
+          steps: () => [
+            S(0.6, [spawn(0), spawn(1), spawn(2)], { say: 'Input: one request is split into three copies.', hl: ['in'] }),
+            S(0.85, [mv(0, 'src', 0), mv(1, 'src', 1), mv(2, 'src', 2)], { say: 'All three agents receive it at the same time.', dg: ['s0', 's1', 's2'] }),
+            S(1.5, [work(0, 0), work(1, 1), work(2, 2)], { say: 'They work in parallel, independently.', hl: ['b', 'n', 'p'] }),
+            S(0.8, [mv(0, 0, 'agg'), mv(1, 1, 'agg'), mv(2, 2, 'agg')], { say: 'Every result flows into the aggregator…', dg: ['m0', 'm1', 'm2'] }),
+            S(0.6, [sit(0, 'agg', { clean: true })], { say: '…which merges them into one answer.', hl: ['agg'] }),
+            S(0.6, [mv(0, 'agg', 'screen')], { say: 'Output: one unified result.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 3 · Group chat: agents talk through one shared conversation; the manager picks who speaks
+          cubes: 1, dash: 'Group chat', kpi: 'Answers agreed', mult: 1, labels: { src: 'Input', mid: 'Shared conversation', screen: 'Final response' },
+          workers: () => [0, 1, 2], log: n => `Thread #${n} · 3 agents, 1 shared conversation, consensus reached`,
+          steps: () => [
+            S(0.45, [spawn()], { say: 'A question enters the group chat.', hl: ['in'] }),
+            S(0.7, [mv(0, 'src', 'mid')], { say: 'It is posted to the shared conversation.', dg: ['i'] }),
+            S(0.85, [sit(0, 'mid')], { talk: 1, say: 'Nova (chat manager): “Bolt, review this first.”', dg: ['-cn'] }),
+            S(0.6, [mv(0, 'mid', 0)], { dg: ['cb'] }),
+            S(0.9, [hold(0, 0)], { talk: 0, say: 'Bolt: “Some records are missing.”', hl: ['b'] }),
+            S(0.6, [mv(0, 0, 'mid')], { say: 'Bolt replies in the thread.', dg: ['-cb'] }),
+            S(0.85, [sit(0, 'mid')], { talk: 1, say: 'Nova: “Pixel, can you fill the gaps?”', dg: ['-cn'] }),
+            S(0.6, [mv(0, 'mid', 2)], { dg: ['cp'] }),
+            S(0.9, [work(0, 2)], { talk: 2, say: 'Pixel: “Added them. Complete now.”', hl: ['p'] }),
+            S(0.6, [mv(0, 2, 'mid')], { dg: ['-cp'] }),
+            S(0.8, [sit(0, 'mid', { clean: true })], { talk: 1, say: 'Nova sees agreement and closes the chat.', dg: ['-cn'], hl: ['chat'] }),
+            S(0.65, [mv(0, 'mid', 'screen')], { say: 'Final response delivered.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 4 · Handoff: one owner at a time; specialists can hand off again
+          cubes: 1, dash: 'Request handoffs', kpi: 'Requests resolved', mult: 1, labels: { src: 'Input', screen: 'Output' },
+          workers: c => [0, ...handoffPath(c)],
+          log: (n, c) => `Request #${n} · ${['Bolt', ...handoffPath(c).map(i => NAMES[i])].join(' → ')}`,
+          steps: c => {
+            const path = handoffPath(c), first = path[0];
+            const st: Step[] = [
+              S(0.5, [spawn()], { say: 'A new request arrives.', hl: ['in'] }),
+              S(0.55, [mv(0, 'src', 0)], { say: 'Bolt (triage) takes ownership.', dg: ['e0'] }),
+              S(1.2, [hold(0, 0, { sweep: true })], { say: 'Triage: who should own this?', hl: ['b'] }),
+              S(0.85, [mv(0, 0, first)], { say: `Hands off to ${NAMES[first]}, with the full context.`, dg: [first === 1 ? 'h1' : 'h2'] }),
+            ];
+            if (path.length > 1) st.push(
+              S(1.0, [work(0, 1, { keep: true })], { say: 'Nova owns it now… but it also needs a report.', hl: ['n'] }),
+              S(0.85, [mv(0, 1, 2)], { say: 'Nova hands off again, to Pixel.', dg: ['h3'] }),
+            );
+            const last = path[path.length - 1];
+            st.push(
+              S(1.0, [work(0, last)], { say: `${NAMES[last]} owns it and finishes the job.`, hl: [last === 1 ? 'n' : 'p'] }),
+              S(0.65, [mv(0, last, 'screen')], { say: 'Resolved. Only the selected path ran.', dg: [last === 1 ? 'o1' : 'o2'], out: true }),
+            );
+            return st;
+          },
+        },
+        { // 5 · Magentic: manager plans in a ledger, delegates, evaluates progress, re-plans
+          cubes: 1, dash: 'Magentic plan', kpi: 'Goals met', mult: 1, labels: { src: 'Objective', screen: 'Output' },
+          ledger: { title: 'Task ledger', items: ['Gather the data · Bolt', 'Validate quality · Nova', 'Re-fetch missing rows · Bolt', 'Build the report · Pixel'] },
+          workers: () => [0, 1, 2], log: n => `Goal #${n} · 4 tasks, 1 re-plan, objective met`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Objective: a validated sales report.', hl: ['obj'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'The objective goes to Nova, the manager.', dg: ['o0'] }),
+            S(1.2, [hold(0, 1)], { talk: 1, ledger: 'pp-p', say: 'Nova plans the work in a task ledger.', dg: ['pl'] }),
+            S(0.7, [mv(0, 1, 0)], { ledger: 'ap-p', say: 'Task 1 → Bolt: gather the data.', dg: ['db'] }),
+            S(0.6, [work(0, 0, { keep: true })], { hl: ['b'] }),
+            S(0.7, [mv(0, 0, 1)], { ledger: 'dp-p', say: 'Bolt reports back to the manager.', dg: ['-db'] }),
+            S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { ledger: 'da-p', say: 'Nova evaluates progress: 3 rows are missing.', dg: ['ev'] }),
+            S(0.8, [hold(0, 1)], { talk: 1, ledger: 'ddap', say: 'Re-plan: a new task is added to the ledger.', dg: ['rp'] }),
+            S(0.7, [mv(0, 1, 0)], { say: 'Bolt re-fetches the missing rows…', dg: ['db'] }),
+            S(0.45, [work(0, 0, { keep: true })], { hl: ['b'] }),
+            S(0.7, [mv(0, 0, 1)], { ledger: 'dddp', say: '…and reports back.', dg: ['-db'] }),
+            S(0.7, [mv(0, 1, 2)], { ledger: 'ddda', say: 'Task 4 → Pixel: build the report.', dg: ['dp'] }),
+            S(0.6, [work(0, 2)], { hl: ['p'] }),
+            S(0.7, [mv(0, 2, 1)], { say: 'Pixel returns the report to the manager.', dg: ['-dp'] }),
+            S(0.9, [work(0, 1, { tint: 'pass' })], { ledger: 'dddd', say: 'Nova evaluates again: the goal is met.', dg: ['ev'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: the final answer is delivered.', dg: ['ok'], out: true }),
+          ],
+        },
+
+        { // 6 · Single agent: one agent, several tools (tools are not agents)
+          cubes: 1, dash: 'Single agent', kpi: 'Requests answered', mult: 1, hide: [0, 2], labels: { src: 'Input', mid: 'Tools & knowledge', screen: 'Output' },
+          workers: () => [1], log: n => `Request #${n} · 1 agent, 2 tool calls`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Input: “Where is my order, and can I return it?”', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'One agent takes the whole task.', dg: ['i'] }),
+            S(0.8, [hold(0, 1)], { talk: 1, say: 'Nova reasons: “I need the order first.”', hl: ['ag'] }),
+            S(0.55, [mv(0, 1, 'mid')], { say: 'It calls the CRM API tool…', dg: ['k3'] }),
+            S(0.55, [mv(0, 'mid', 1)], { say: '…and gets the order details back.', dg: ['-k3'] }),
+            S(0.55, [mv(0, 1, 'mid')], { say: 'It searches the knowledge base for the returns policy…', dg: ['k2'] }),
+            S(0.55, [mv(0, 'mid', 1)], { say: '…and reads the result.', dg: ['-k2'] }),
+            S(0.9, [work(0, 1)], { say: 'Nova combines what it found into one answer.', hl: ['ag'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: one agent, many tools.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 7 · Supervisor: delegate to workers, results return to the supervisor
+          cubes: 2, dash: 'Supervisor', kpi: 'Tasks consolidated', mult: 1, labels: { src: 'Input', screen: 'Output' },
+          workers: () => [0, 1, 2], log: n => `Task #${n} · supervisor → 2 workers → supervisor`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'A request arrives.', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'The supervisor (Nova) receives it.', dg: ['i'] }),
+            S(0.7, [hold(0, 1), spawn(1, 1)], { talk: 1, say: 'Nova splits it into two sub-tasks.', hl: ['sup'] }),
+            S(0.8, [mv(0, 1, 0), mv(1, 1, 2)], { say: 'It delegates one to each worker.', dg: ['d1', 'd2'] }),
+            S(1.2, [work(0, 0), work(1, 2)], { say: 'The workers execute their sub-tasks.', hl: ['w1', 'w2'] }),
+            S(0.8, [mv(0, 0, 1), mv(1, 2, 1)], { say: 'Results return to the supervisor.', dg: ['-d1', '-d2'] }),
+            S(0.9, [work(0, 1)], { say: 'Nova consolidates both results.', hl: ['sup'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: one consolidated answer.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 8 · Hierarchical: root → team leads → workers, results roll back up
+          cubes: 2, dash: 'Hierarchy', kpi: 'Goals completed', mult: 1, labels: { src: 'Input', screen: 'Output' },
+          workers: () => [0, 1, 2], log: n => `Goal #${n} · root → 2 leads → 4 workers → root`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'A large goal arrives.', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'The root supervisor (Nova) receives it.', dg: ['i'] }),
+            S(0.7, [hold(0, 1), spawn(1, 1)], { talk: 1, say: 'Nova splits it between two team leads.', hl: ['root'] }),
+            S(0.8, [mv(0, 1, 0), mv(1, 1, 2)], { say: 'Delegation flows down to the leads…', dg: ['r1', 'r2'] }),
+            S(1.0, [work(0, 0, { keep: true }), work(1, 2, { keep: true })], { say: '…who delegate to their own workers.', dg: ['a1', 'a2', 'a3', 'a4'] }),
+            S(1.0, [work(0, 0), work(1, 2)], { say: 'Workers report back to their leads.', dg: ['-a1', '-a2', '-a3', '-a4'] }),
+            S(0.8, [mv(0, 0, 1), mv(1, 2, 1)], { say: 'Each lead rolls its results up to the root.', dg: ['-r1', '-r2'] }),
+            S(0.9, [work(0, 1)], { say: 'Nova aggregates the final result.', hl: ['root'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output, after results climbed the tree.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 9 · Router: classify once, run exactly one path
+          cubes: 1, dash: 'Request router', kpi: 'Requests routed', mult: 1, labels: { src: 'Router', screen: 'Output' },
+          workers: c => [routeTo(c)], log: (n, c) => `Request #${n} · routed once to ${NAMES[routeTo(c)]} (${ROUTES[routeTo(c)]})`,
+          steps: c => {
+            const t = routeTo(c), node = ['b', 'n', 'p'][t], edge = ['rb', 'rn', 'rp'][t];
+            return [
+              S(0.5, [spawn()], { say: `Input: ${ASKS[t]}`, hl: ['in'] }),
+              S(1.0, [sit(0, 'src')], { route: t, say: 'The router classifies the request once…', dg: ['i'] }),
+              S(0.8, [mv(0, 'src', t)], { say: `…and sends it down one path: ${ROUTES[t]}.`, dg: [edge] }),
+              S(1.0, [work(0, t)], { say: `${NAMES[t]} handles it end to end. The other paths stay idle.`, hl: [node] }),
+              S(0.65, [mv(0, t, 'screen')], { say: 'Output.', dg: [['ob', 'on', 'op'][t]], out: true }),
+            ];
+          },
+        },
+        { // 10 · Swarm: peers delegate to each other directly, no central supervisor
+          cubes: 1, dash: 'Agent swarm', kpi: 'Tasks completed', mult: 1, labels: { src: 'Input', screen: 'Output' },
+          workers: () => [0, 1, 2], log: (n, c) => `Task #${n} · peer-to-peer, finished by ${c % 2 ? 'Nova' : 'Pixel'}`,
+          steps: c => c % 2 === 0 ? [
+            S(0.5, [spawn()], { say: 'A task enters the swarm. No supervisor assigns it.', hl: ['in'] }),
+            S(0.55, [mv(0, 'src', 0)], { say: 'Bolt picks it up.', dg: ['i'] }),
+            S(0.6, [work(0, 0, { keep: true })], { hl: ['b'] }),
+            S(0.75, [mv(0, 0, 1)], { say: 'Bolt asks Nova directly, peer to peer.', dg: ['bn'] }),
+            S(0.6, [work(0, 1, { keep: true })], { hl: ['n'] }),
+            S(0.75, [mv(0, 1, 2)], { say: 'Nova delegates the write-up to Pixel.', dg: ['np'] }),
+            S(0.5, [hold(0, 2)], { talk: 2, say: 'Pixel: “Bolt, can you confirm one fact?”', hl: ['p'] }),
+            S(0.8, [mv(0, 2, 0)], { dg: ['-bp'] }),
+            S(0.4, [hold(0, 0)], { talk: 0, say: 'Bolt: “Confirmed.”', hl: ['b'] }),
+            S(0.8, [mv(0, 0, 2)], { dg: ['bp'] }),
+            S(0.6, [work(0, 2)], { say: 'Pixel finishes. Whoever completes it delivers.', hl: ['p'] }),
+            S(0.65, [mv(0, 2, 'screen')], { say: 'Output from the swarm.', dg: ['op'], out: true }),
+          ] : [
+            S(0.5, [spawn()], { say: 'A new task enters the swarm.', hl: ['in'] }),
+            S(0.55, [mv(0, 'src', 0)], { say: 'Bolt picks it up again.', dg: ['i'] }),
+            S(0.8, [mv(0, 0, 2)], { say: 'This time Bolt hands it straight to Pixel.', dg: ['bp'] }),
+            S(0.6, [work(0, 2, { keep: true })], { hl: ['p'] }),
+            S(0.75, [mv(0, 2, 1)], { say: 'Pixel passes it to Nova to analyse.', dg: ['-np'] }),
+            S(0.8, [work(0, 1)], { say: 'Nova completes it.', hl: ['n'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: a different path, no central control.', dg: ['on'], out: true }),
+          ],
+        },
+        { // 11 · Planner–executor: separate planning from execution, with a re-plan loop
+          cubes: 1, dash: 'Plan & execute', kpi: 'Plans completed', mult: 1, hide: [0], labels: { src: 'Input', screen: 'Output' },
+          ledger: { title: 'Execution plan', items: ['Fetch data · primary source', 'Fetch data · backup source', 'Build the summary', 'Publish the report'] },
+          workers: () => [1, 2], log: n => `Plan #${n} · 1 failed step, re-planned, completed`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'A goal arrives.', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'The planner (Nova) receives it.', dg: ['i'] }),
+            S(1.1, [hold(0, 1)], { talk: 1, ledger: 'p-pp', say: 'Nova writes an execution plan. It does not execute.', dg: ['mk'] }),
+            S(0.75, [mv(0, 1, 2)], { ledger: 'a-pp', say: 'The executor (Pixel) runs step 1.', dg: ['rd'] }),
+            S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { ledger: 'x-pp', say: 'Step 1 fails: the primary source is down.', hl: ['ex'] }),
+            S(0.8, [mv(0, 2, 1)], { say: 'Pixel asks the planner to re-plan.', dg: ['fb'] }),
+            S(1.0, [hold(0, 1)], { talk: 1, ledger: 'xppp', say: 'Nova revises the plan: use the backup source.', dg: ['mk'] }),
+            S(0.75, [mv(0, 1, 2)], { ledger: 'xapp', say: 'Pixel executes the new plan…', dg: ['rd'] }),
+            S(0.7, [work(0, 2, { keep: true })], { ledger: 'xdap', hl: ['ex'] }),
+            S(0.7, [work(0, 2)], { ledger: 'xdda', say: '…one step at a time.', hl: ['ex'] }),
+            S(0.65, [mv(0, 2, 'screen')], { ledger: 'xddd', say: 'Output: plan completed.', dg: ['o'], out: true }),
+          ],
+        },
+
+        { // 12 · Evaluator–optimizer: generate, score, feed back until it passes
+          cubes: 1, dash: 'Evaluate & improve', kpi: 'Results passed', mult: 1, hide: [0], labels: { src: 'Input', screen: 'Final output' },
+          workers: () => [1, 2], log: (n, c) => `Draft #${n} · passed after ${c % 2 ? 2 : 1} feedback round${c % 2 ? 's' : ''}`,
+          steps: c => {
+            const rounds = c % 2 ? 2 : 1, scores = [54, 71];
+            const st: Step[] = [
+              S(0.5, [spawn()], { say: 'Input: write a product summary.', hl: ['in'] }),
+              S(0.6, [mv(0, 'src', 1)], { dg: ['i'] }),
+              S(0.9, [work(0, 1, { keep: true })], { say: 'The generator (Nova) drafts a result.', hl: ['gen'] }),
+            ];
+            for (let r = 0; r < rounds; r++) st.push(
+              S(0.75, [mv(0, 1, 2)], { say: 'The evaluator (Pixel) scores it…', dg: ['g'] }),
+              S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { say: `Score ${scores[r]}/100: fail. Feedback: ${r ? 'tighten the wording.' : 'add the key numbers.'}`, dg: ['c'] }),
+              S(0.8, [mv(0, 2, 1)], { say: 'The feedback goes back to the generator.', dg: ['fail'] }),
+              S(0.9, [work(0, 1, { keep: true })], { say: 'Nova improves the draft.', hl: ['gen'] }),
+            );
+            st.push(
+              S(0.75, [mv(0, 1, 2)], { say: 'Scored again…', dg: ['g'] }),
+              S(1.0, [work(0, 2, { tint: 'pass' })], { say: 'Score 92/100: pass. The loop exits.', dg: ['c'] }),
+              S(0.65, [mv(0, 2, 'screen')], { say: 'Final output.', dg: ['pass'], out: true }),
+            );
+            return st;
+          },
+        },
+        { // 13 · Maker–checker: independent verification with approve / rework / reject
+          cubes: 1, dash: 'Maker–checker', kpi: 'Approved', mult: 1, hide: [1], labels: { src: 'Input', screen: 'Output' },
+          workers: () => [0, 2], log: n => `Payment #${n} · approved after 1 rework`,
+          steps: c => {
+            const st: Step[] = [
+              S(0.5, [spawn()], { say: 'Input: a payment request.', hl: ['in'] }),
+              S(0.6, [mv(0, 'src', 0)], { dg: ['i'] }),
+              S(0.9, [work(0, 0, { keep: true })], { say: 'The maker (Bolt) prepares the payment.', hl: ['mk'] }),
+              S(0.95, [mv(0, 0, 2)], { say: 'Bolt submits it to an independent checker.', dg: ['sub'] }),
+            ];
+            if (c % 2 === 0) st.push(
+              S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { say: 'Pixel validates the rules: a document is missing.', dg: ['v'] }),
+              S(0.95, [mv(0, 2, 0)], { say: 'Rework required: back to the maker.', dg: ['rw'] }),
+              S(0.9, [work(0, 0, { keep: true })], { say: 'Bolt adds the missing document.', hl: ['mk'] }),
+              S(0.95, [mv(0, 0, 2)], { say: 'Resubmitted.', dg: ['sub'] }),
+              S(1.0, [work(0, 2, { tint: 'pass' })], { say: 'Every rule passes: approved.', dg: ['v'] }),
+              S(0.65, [mv(0, 2, 'screen')], { say: 'Output: an approved payment.', dg: ['ok'], out: true }),
+            );
+            else st.push(
+              S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { say: 'Pixel validates: the payee is on a blocked list.', dg: ['v'] }),
+              S(1.0, [hold(0, 2, { drop: true })], { say: 'Rejected: the request is terminated.', dg: ['rj'], term: true }),
+            );
+            return st;
+          },
+        },
+        { // 14 · Reflection: one agent generates, reviews itself, refines
+          cubes: 1, dash: 'Self-reflection', kpi: 'Answers refined', mult: 1, hide: [0, 2], labels: { src: 'Input', screen: 'Output' },
+          workers: () => [1], log: n => `Answer #${n} · 2 self-reviews, 1 refinement`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Input: explain the outage to a customer.', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'One agent does all the work.', dg: ['i'] }),
+            S(0.9, [work(0, 1, { keep: true })], { say: 'Nova generates a first draft.', hl: ['gen'] }),
+            S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { talk: 1, say: 'Self-review: “Too technical for a customer.”', dg: ['g1'] }),
+            S(0.9, [work(0, 1, { keep: true })], { say: 'Nova refines its own draft.', dg: ['g2'] }),
+            S(1.0, [work(0, 1, { tint: 'pass' })], { talk: 1, say: 'Reviews it again: clear and accurate now.', dg: ['rp'] }),
+            S(0.5, [hold(0, 1)], { say: 'Final polish.', dg: ['g2'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: improved by the same agent, no reviewer agent.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 15 · ReAct: reason → act with a tool → observe → done?
+          cubes: 1, dash: 'ReAct loop', kpi: 'Goals solved', mult: 1, hide: [0, 2], labels: { src: 'Input', mid: 'Tool', screen: 'Output' },
+          workers: () => [1], log: n => `Goal #${n} · 2 reason–act–observe loops`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Goal: “Why did sales drop last month?”', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { dg: ['i'] }),
+            S(0.9, [hold(0, 1)], { talk: 1, say: 'Reason: “Check last month’s sales first.”', hl: ['rs'] }),
+            S(0.6, [mv(0, 1, 'mid')], { say: 'Act: call the sales API.', dg: ['ra', 'at'] }),
+            S(0.6, [mv(0, 'mid', 1)], { say: 'Observe: sales fell 12%.', dg: ['-at', 'ao'] }),
+            S(0.9, [work(0, 1, { keep: true, tint: 'fail' })], { say: 'Done? Not yet: the cause is unclear.', dg: ['od'] }),
+            S(0.9, [hold(0, 1)], { talk: 1, say: 'Reason again: “Compare refunds.”', dg: ['no'] }),
+            S(0.6, [mv(0, 1, 'mid')], { say: 'Act: query refunds.', dg: ['ra', 'at'] }),
+            S(0.6, [mv(0, 'mid', 1)], { say: 'Observe: refunds doubled.', dg: ['-at', 'ao'] }),
+            S(0.9, [work(0, 1, { tint: 'pass' })], { say: 'Done? Yes: refunds explain the drop.', dg: ['od'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output.', dg: ['yes'], out: true }),
+          ],
+        },
+
+        { // 16 · Consensus: independent recommendations → vote
+          cubes: 3, dash: 'Consensus vote', kpi: 'Decisions', mult: 1, labels: { src: 'Input', mid: 'Vote', screen: 'Final decision' },
+          workers: () => [0, 1, 2], log: n => `Decision #${n} · votes A, B, A → majority A`,
+          steps: () => [
+            S(0.6, [spawn(0), spawn(1), spawn(2)], { say: 'The same question goes to three agents.', hl: ['in'] }),
+            S(0.85, [mv(0, 'src', 0), mv(1, 'src', 1), mv(2, 'src', 2)], { dg: ['s0', 's1', 's2'] }),
+            S(1.4, [work(0, 0), work(1, 1, { keep: true }), work(2, 2)], { say: 'Each decides independently, without seeing the others.', hl: ['b', 'n', 'p'] }),
+            S(0.8, [mv(0, 0, 'mid'), mv(1, 1, 'mid'), mv(2, 2, 'mid')], { say: 'Recommendations go to the vote: A, B, A.', dg: ['v0', 'v1', 'v2'] }),
+            S(0.9, [sit(0, 'mid'), sit(1, 'mid'), sit(2, 'mid')], { say: 'The consensus mechanism counts the votes…', hl: ['vote'] }),
+            S(0.6, [sit(0, 'mid', { clean: true })], { say: '…2 of 3 agree: option A wins.', hl: ['vote'] }),
+            S(0.65, [mv(0, 'mid', 'screen')], { say: 'Final decision.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 17 · Debate: two agents argue both ways, a judge decides
+          cubes: 2, dash: 'Debate', kpi: 'Decisions', mult: 1, labels: { src: 'Input', screen: 'Final decision' },
+          workers: () => [0, 1, 2], log: n => `Debate #${n} · 2 rounds, judged by Nova`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Topic: build or buy the CRM?', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 0)], { dg: ['i'] }),
+            S(0.8, [hold(0, 0)], { talk: 0, say: 'Bolt argues for building.', hl: ['b'] }),
+            S(0.85, [mv(0, 0, 2)], { say: 'Argument →', dg: ['ab'] }),
+            S(0.8, [hold(0, 2)], { talk: 2, say: 'Pixel rebuts: buying ships faster.', hl: ['p'] }),
+            S(0.85, [mv(0, 2, 0)], { say: '← Rebuttal', dg: ['-ab'] }),
+            S(0.8, [hold(0, 0)], { talk: 0, say: 'Bolt counters with long-term cost.', hl: ['b'] }),
+            S(0.5, [hold(0, 0), spawn(1, 2)], { say: 'Both close their case.', hl: ['b', 'p'] }),
+            S(0.8, [mv(0, 0, 1), mv(1, 2, 1)], { say: 'Both arguments go to the judge.', dg: ['jb', 'jp'] }),
+            S(1.1, [work(0, 1)], { talk: 1, say: 'Nova (judge) weighs both sides.', hl: ['jd'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Decision: buy now, revisit in a year.', dg: ['o'], out: true }),
+          ],
+        },
+
+        { // 18 · Event-driven: events on a bus trigger subscribed agents, asynchronously
+          cubes: 3, dash: 'Event stream', kpi: 'Events handled', mult: 1, labels: { src: 'Event bus', screen: 'Actions & results' },
+          workers: () => [0, 1, 2], log: n => `Events #${n} · 2 events, 3 subscribers, async`,
+          steps: () => [
+            S(0.55, [spawn(0), spawn(1)], { say: 'Event: “order created” is published to the bus.', dg: ['e1'] }),
+            S(0.8, [mv(0, 'src', 0), mv(1, 'src', 2)], { say: 'Every agent subscribed to orders is triggered.', dg: ['sb', 'sp'] }),
+            S(0.8, [work(0, 0), work(1, 2), spawn(2)], { say: 'Meanwhile, the nightly schedule fires a new event.', dg: ['e2'], hl: ['b', 'p'] }),
+            S(0.8, [work(0, 0), mv(1, 2, 'screen'), mv(2, 'src', 1)], { say: 'Pixel finishes first; Nova picks up the schedule event.', dg: ['op', 'sn'] }),
+            S(0.8, [mv(0, 0, 'screen'), work(2, 1)], { say: 'Each agent runs on its own clock, asynchronously.', dg: ['ob'], hl: ['n'] }),
+            S(0.7, [mv(2, 1, 'screen')], { say: 'Actions and results land as they complete.', dg: ['on'], out: true }),
+            S(0.5, [], { say: 'Waiting for the next event…' }),
+          ],
+        },
+        { // 19 · Human in the loop: pause for a person before a consequential action
+          cubes: 1, dash: 'Human approvals', kpi: 'Actions approved', mult: 1, hide: [0], labels: { src: 'Input', screen: 'Output' },
+          gate: {
+            text: 'Nova proposes refunding $240 to the customer.', reject: true,
+            rework: () => [
+              S(0.5, [hold(0, 1)], { say: 'Revision required: back to the agent.', dg: ['rv'] }),
+              S(1.0, [work(0, 1)], { say: 'Nova revises the proposal.', hl: ['ag'] }),
+              S(0.6, [hold(0, 1)], { gate: true, say: 'Paused: waiting for human review.', dg: ['sub'] }),
+            ],
+            stop: () => [S(1.0, [hold(0, 1, { drop: true })], { say: 'Rejected: the action is cancelled.', dg: ['rj'], term: true })],
+          },
+          workers: () => [1, 2], log: n => `Refund #${n} · approved by a human${revisions ? ` after ${revisions} revision${revisions > 1 ? 's' : ''}` : ''}, then executed`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'Input: a refund request.', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { dg: ['i'] }),
+            S(1.0, [work(0, 1)], { say: 'Nova drafts the action: refund $240.', hl: ['ag'] }),
+            S(0.6, [hold(0, 1)], { gate: true, say: 'Paused: waiting for human review.', dg: ['sub'] }),
+            S(0.8, [mv(0, 1, 2)], { say: 'Approved: Pixel executes the refund.', dg: ['ok'] }),
+            S(0.7, [work(0, 2)], { hl: ['ex'] }),
+            S(0.65, [mv(0, 2, 'screen')], { say: 'Output: the action ran only after approval.', dg: ['o'], out: true }),
+          ],
+        },
+        { // 20 · Hybrid: supervisor + parallel specialists + aggregation + evaluation + human approval
+          cubes: 2, dash: 'Hybrid workflow', kpi: 'Analyses published', mult: 1, labels: { src: 'Input', mid: 'Aggregate', screen: 'Output' },
+          gate: {
+            text: 'Publish the combined market analysis?', reject: false,
+            rework: () => [
+              S(0.5, [hold(0, 1)], { say: 'Changes requested: back to the evaluator.', dg: ['rw'] }),
+              S(1.0, [work(0, 1, { tint: 'pass' })], { say: 'Nova reworks and re-evaluates.', hl: ['ev'] }),
+              S(0.6, [hold(0, 1)], { gate: true, say: 'Paused: human approval required.', dg: ['pass'] }),
+            ],
+            stop: () => [],
+          },
+          workers: () => [0, 1, 2], log: n => `Analysis #${n} · supervisor, 2 parallel specialists, evaluated, human-approved`,
+          steps: () => [
+            S(0.5, [spawn()], { say: 'A complex request arrives.', hl: ['in'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'Supervisor: Nova splits the work.', dg: ['i'] }),
+            S(0.5, [hold(0, 1), spawn(1, 1)], { hl: ['sup'] }),
+            S(0.8, [mv(0, 1, 0), mv(1, 1, 2)], { say: 'Parallel: two specialists start at the same time.', dg: ['d1', 'd2'] }),
+            S(1.2, [work(0, 0), work(1, 2)], { hl: ['b', 'p'] }),
+            S(0.8, [mv(0, 0, 'mid'), mv(1, 2, 'mid')], { say: 'Aggregate: both results are merged.', dg: ['m1', 'm2'] }),
+            S(0.5, [sit(0, 'mid', { clean: true })], { hl: ['agg'] }),
+            S(0.6, [mv(0, 'mid', 1)], { say: 'Evaluate: Nova checks the merged result.', dg: ['e'] }),
+            S(0.9, [work(0, 1, { tint: 'pass' })], { hl: ['ev'] }),
+            S(0.6, [hold(0, 1)], { gate: true, say: 'Human approval: paused for a person.', dg: ['pass'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Approved and published: five patterns, one workflow.', dg: ['o'], out: true }),
+          ],
+        },
       ];
-      let seg = 0, segT = 0, t = 0, cubeFlying = false;
-      const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+      if (import.meta.env.DEV) {                                                 // catch diagram ids that do not exist
+        PATTERNS.forEach((pat, i) => {
+          const D = DIAGRAMS[i], ids = new Set([...D.nodes.map(n => n.id), ...D.edges.map(e => e.id)]);
+          const all = [0, 1, 2, 3].flatMap(c => pat.steps(c)).concat(pat.gate ? [...pat.gate.rework(), ...pat.gate.stop()] : []);
+          all.forEach(st => [...(st.dg ?? []), ...(st.hl ?? [])].forEach(id => { if (!ids.has(id.replace(/^-/, ''))) console.warn(`[agents] pattern ${i + 1}: unknown diagram id "${id}"`); }));
+        });
+      }
+      // Work out where each agent should face while holding a cube (towards its next hand-off) and who picks a new one up.
+      const withFaces = (list: Step[]) => {
+        list.forEach((st, i) => st.acts.forEach(a => {
+          const later = list.slice(i + 1).flatMap(x => x.acts).filter(b => b.c === a.c);
+          if (a.at !== undefined && a.face === undefined) { const nx = later.find(b => b.from === a.at); if (nx) a.face = nx.to; }
+          if (a.spawn) { const nx = later.find(b => b.from === a.where); if (nx && typeof nx.to === 'number') a.picker = nx.to; }
+        }));
+        return list;
+      };
+
+      let P = current, cycle = 0, steps: Step[] = [], si = 0, segT = 0, t = 0, talker = -1;
+      const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3();
       const handTmp = new THREE.Vector3();
+      const unit = () => robots[0].root.scale.x / 1.15;                          // layout scale (1 on wide screens)
       const gripPos = (i: number, out: T.Vector3) => {
         const r = robots[i];
         r.hands[0].getWorldPosition(out); r.hands[1].getWorldPosition(handTmp);
@@ -517,71 +1321,201 @@ const team = [
       };
       const pedTop = (out: T.Vector3) => out.set(pedestal.position.x, CL * pedestal.scale.y, pedestal.position.z);
       const screenSlot = (out: T.Vector3) => { screenMesh.getWorldPosition(out); return world.worldToLocal(out); };
-      const arc = (a: T.Vector3, b: T.Vector3, k: number, h: number) => cube.position.lerpVectors(a, b, k).setY(cube.position.y + Math.sin(Math.PI * k) * h);
+      const midPos = (out: T.Vector3) => out.set(robots[1].root.position.x, 4.05 * unit(), 0);
+      const aggPos = (out: T.Vector3) => out.set((robots[2].root.position.x + monitor.position.x) / 2, 2.95 * unit(), 0);
+      const fan = (c: number, out: T.Vector3) => { const n = PATTERNS[P].cubes; out.x += (c - (n - 1) / 2) * 0.42 * robots[0].root.scale.x; return out; };
+      const anchorPos = (a: Anchor, c: number, out: T.Vector3) =>
+        a === 'src' ? fan(c, pedTop(out)) : a === 'screen' ? fan(c, screenSlot(out)) : a === 'mid' ? fan(c, midPos(out)) : a === 'agg' ? aggPos(out) : gripPos(a, out);
+      const anchorX = (a: Anchor) => (a === 'src' ? pedestal.position.x : a === 'screen' ? monitor.position.x : a === 'mid' ? robots[1].root.position.x : a === 'agg' ? aggPos(tmpC).x : robots[a].root.position.x);
+      const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+      const yawTo = (r: number, a: Anchor) => (a === 'mid' && r === 1 ? 0 : clamp((anchorX(a) - robots[r].root.position.x) / spacing * 0.6, -0.8, 0.8));
+      const arcHeight = (a: Act, sc: number) => {
+        if (a.from === 'mid' || a.to === 'mid' || a.from === 'agg' || a.to === 'agg') return 0.35 * sc;
+        const n = Math.max(1, Math.abs(anchorX(a.to!) - anchorX(a.from!)) / spacing);
+        return (a.from === 'src' ? 0.5 + 0.35 * (n - 1) : a.to === 'screen' ? 0.6 + 0.3 * (n - 1) : 1.2 + 0.3 * (n - 1)) * sc;
+      };
+      const arcTo = (out: T.Vector3, a: T.Vector3, b: T.Vector3, k: number, h: number) => out.lerpVectors(a, b, k).setY(out.y + Math.sin(Math.PI * k) * h);
       const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
       const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-      const yawTargets = [0.55, 0, -0.55];
+      const REST = [0.25, 0, -0.25];                                             // idle: turned slightly towards each other
+      const TINT = { pass: 0x3ddc97, fail: 0xff6b6b };
+      const setRoute = (r: number) => {                                          // router: the source glows in the chosen agent's colour
+        const col = r < 0 ? RAW : ROBOT_HEX[r];
+        (platGlow.material as T.MeshStandardMaterial).color.setHex(col); (platGlow.material as T.MeshStandardMaterial).emissive.setHex(col);
+        beamMat.color.setHex(col);
+      };
+
+      // Hubs above the stage (shared conversation, vote, tools, aggregator) and labels for every labelled anchor.
+      const hubMat = new THREE.MeshBasicMaterial({ color: 0x7fdcff, transparent: true, opacity: 0.9, toneMapped: false });
+      const hubs = { mid: new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.024, 8, 48), hubMat), agg: new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.024, 8, 48), hubMat) };
+      Object.values(hubs).forEach(h => { h.visible = false; world.add(h); });
+      const labelEls = new Map<HubKey, HTMLElement>();
+      const labelPos = (k: HubKey, out: T.Vector3) => {
+        const u = unit();
+        if (k === 'src') return pedTop(out).setY(CL * pedestal.scale.y + 1.25 * u);
+        if (k === 'screen') return screenSlot(out).setY(screenSlot(out).y + 1.2 * u);
+        return (k === 'mid' ? midPos(out) : aggPos(out)).setY((k === 'mid' ? midPos(out) : aggPos(out)).y + 0.55 * u);
+      };
+      const placeLabels = () => {
+        labelEls.forEach((el, k) => {
+          const p = toScreen(world.localToWorld(labelPos(k, tmpA)));
+          el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+        });
+      };
+
+      const renderLedger = (state: string) => {
+        const L = PATTERNS[P].ledger; if (!L) return;
+        const ol = ledgerEl.querySelector('ol')!;
+        if (ol.children.length !== L.items.length) ol.replaceChildren(...L.items.map(text => { const li = document.createElement('li'); li.append(document.createElement('i'), Object.assign(document.createElement('span'), { textContent: text })); return li; }));
+        [...ol.children].forEach((li, k) => { (li as HTMLElement).dataset.state = state[k] || '-'; });
+      };
+
+      // Human approval gate: the step holds half-way until a person decides (or the demo auto-approves).
+      const AUTO_APPROVE = 6;                                                    // seconds, so the demo never stalls
+      let gate: null | 'wait' | 'ok' | 'no' | 'stop' = null, gateT = 0, shownSecs = -1;
+      const showApproval = (on: boolean) => { approveEl.hidden = !on; host!.classList.toggle('is-gated', on); };
+      const resolveGate = (d: 'ok' | 'no' | 'stop') => {
+        if (gate !== 'wait') return;
+        gate = d; showApproval(false);
+        caption.textContent = d === 'ok' ? 'Approved by a person.' : d === 'no' ? 'Revision requested.' : 'Rejected by a person.';
+      };
+      approveEl.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach(b => b.addEventListener('click', () => resolveGate(b.dataset.decision as 'ok' | 'no' | 'stop')));
+
+      const enterStep = () => {
+        const st = steps[si];
+        if (st.say) caption.textContent = st.say;
+        if (st.ledger) renderLedger(st.ledger);
+        if (st.route !== undefined) setRoute(st.route);
+        talker = st.talk ?? -1;
+        st.acts.forEach(a => { if (typeof a.from === 'number') robots[a.from].throwT = 0.28; });   // throw swing at release
+        gate = st.gate ? 'wait' : null; gateT = 0; shownSecs = -1; showApproval(!!st.gate);
+        diagramEnter(st.dg, st.hl);
+      };
+      const startCycle = () => { steps = withFaces(PATTERNS[P].steps(cycle)); si = 0; segT = 0; diagramReset(); setRoute(-1); };
+      const resetCube = (cb: Cube) => { cb.mat.color.setHex(0xffffff); setClean(cb, false); };
+      const startPattern = (i: number) => {
+        P = i; cycle = 0; gather = 0; revisions = 0;
+        const pat = PATTERNS[P];
+        cubes.forEach(cb => { cb.mesh.visible = false; cb.scan.visible = false; cb.flying = false; resetCube(cb); });
+        robots.forEach((r, k) => { r.holding = 0; r.reach = 0; r.throwT = 0; r.recoil = 0; r.root.visible = !pat.hide?.includes(k); hits[k].hidden = !r.root.visible; });
+        hubs.mid.visible = !!pat.labels.mid; hubs.agg.visible = !!pat.labels.agg;
+        labelsEl.replaceChildren(); labelEls.clear();
+        (Object.keys(pat.labels) as HubKey[]).forEach(k => { const el = Object.assign(document.createElement('span'), { className: `ag-node-label k-${k}`, textContent: pat.labels[k]! }); labelsEl.append(el); labelEls.set(k, el); });
+        const pt = ptext[P];
+        Object.assign(dashCfg, { title: pat.dash, kpi: pat.kpi, mult: pat.mult, names: NAMES.map((n, k) => `${n} · ${pt.roles[k] ? pt.roles[k]![0].toLowerCase() : 'idle'}`) });
+        Object.assign(dash, { packets: 0, quality: 61.4, perRobot: [0, 0, 0], log: [] });
+        ledgerEl.hidden = !pat.ledger;
+        ledgerEl.querySelector('.ag-ledger-title')!.textContent = pat.ledger?.title ?? '';
+        ledgerEl.querySelector('ol')!.replaceChildren();
+        approveEl.querySelector('.ag-approve-text')!.textContent = pat.gate?.text ?? '';
+        approveEl.querySelector<HTMLElement>('[data-decision="stop"]')!.hidden = !pat.gate?.reject;
+        startCycle(); enterStep(); drawDashboard(); placeLabels();
+      };
 
       function deliver() {
-        dash.packets++; dash.bucket++; dash.quality += (99.8 - dash.quality) * 0.2; dash.perRobot = dash.perRobot.map(v => v + 1);
-        dash.log.unshift(`Batch #${dash.packets} · pulled by Bolt, cleaned by Nova, published by Pixel · ${clock()}`);
+        const pat = PATTERNS[P];
+        dash.packets++; dash.bucket++; dash.quality += (99.8 - dash.quality) * 0.2;
+        pat.workers(cycle).forEach(w => dash.perRobot[w]++);
+        dash.log.unshift(`${pat.log(dash.packets, cycle)} · ${clock()}`);
+        dash.log = dash.log.slice(0, 3);
+        drawDashboard();
+      }
+      function terminated() {
+        dash.log.unshift(`Request terminated · rejected, nothing executed · ${clock()}`);
         dash.log = dash.log.slice(0, 3);
         drawDashboard();
       }
 
-      function work(dt: number) {
-        const s = SEGS[seg];
-        segT += dt / s.dur;
+      function choreograph(dt: number, advance = true) {
+        const st = steps[si];
+        const waiting = !!st.gate && gate === 'wait';
+        if (advance) {
+          segT += dt / st.d;
+          if (waiting) {                                                         // hold mid-step until a person decides
+            segT = Math.min(segT, 0.5); gateT += dt;
+            const left = Math.ceil(AUTO_APPROVE - gateT);
+            if (left !== shownSecs) { shownSecs = left; approveTimer.textContent = `Demo: auto-approves in ${Math.max(0, left)}s`; }
+            if (gateT >= AUTO_APPROVE) resolveGate('ok');
+          }
+        }
         const k = ease(Math.min(1, segT));
         const sc = robots[0].root.scale.x;
         robots.forEach(r => { r.holding = 0; r.reach = 0; });
-        const targets = [...yawTargets];
-        cubeFlying = s.kind === 'toss' || s.kind === 'pick' || s.kind === 'deliver';
-        scanMat.opacity = 0;
-        if (s.kind === 'spawn') { setClean(false); gather = k; pedTop(cube.position); cube.scale.setScalar(Math.max(0.01, k) * sc); targets[0] = -0.7; }
-        else gather = Math.max(0, gather - dt * 2);
-        if (s.kind === 'pick') { pedTop(tmpA); gripPos(0, tmpB); arc(tmpA, tmpB, k, 0.5 * sc); robots[0].reach = 1 - k; robots[0].holding = k; targets[0] = lerp(-0.7, 0.55, k); }
-        if (s.kind === 'hold') {
-          gripPos(s.from!, cube.position); robots[s.from!].holding = 1;
-          if (s.from === 1) {                                                   // Nova scans the batch clean
-            scanner.position.copy(cube.position).setY(cube.position.y + Math.cos(k * Math.PI * 3) * 0.24 * sc);
-            scanner.scale.setScalar(sc); scanMat.opacity = Math.sin(k * Math.PI) * 0.9;
-            if (k > 0.5) setClean(true);
+        const targets = [...REST];
+        const used = new Set(st.acts.map(a => a.c));
+        cubes.forEach((cb, ci) => { cb.scan.visible = false; if (!used.has(ci)) cb.mesh.visible = false; });
+        let spawning = false;
+        for (const a of st.acts) {
+          const cb = cubes[a.c], pos = cb.mesh.position;
+          cb.mesh.visible = true;
+          if (a.spawn) {
+            spawning = a.where === 'src'; if (spawning) gather = Math.max(gather, k);
+            if (k < 0.2) resetCube(cb);
+            cb.flying = false; anchorPos(a.where!, a.c, pos); cb.mesh.scale.setScalar(Math.max(0.01, k) * sc);
+            if (a.picker !== undefined) targets[a.picker] = yawTo(a.picker, a.where!);
+          } else if (a.from !== undefined && a.to !== undefined) {
+            anchorPos(a.from, a.c, tmpA); anchorPos(a.to, a.c, tmpB); arcTo(pos, tmpA, tmpB, k, arcHeight(a, sc)); cb.flying = true;
+            cb.mesh.scale.setScalar((a.to === 'screen' ? 1 - k * 0.92 : 1) * sc);
+            if (typeof a.from === 'number') { const r = robots[a.from]; r.holding = Math.max(r.holding, k < 0.1 ? 1 : 0); targets[a.from] = yawTo(a.from, a.to); }
+            if (typeof a.to === 'number') { const r = robots[a.to]; r.reach = clamp((k - 0.2) / 0.5, 0, 1); r.holding = Math.max(r.holding, k > 0.85 ? 1 : 0); targets[a.to] = yawTo(a.to, a.from); }
+          } else if (a.sit !== undefined) {
+            anchorPos(a.sit, a.c, pos); pos.y += Math.sin(t * 3 + a.c) * 0.05 * sc; cb.flying = false; cb.mesh.scale.setScalar(sc);
+            if (a.clean && k > 0.4) setClean(cb, true);
+          } else if (a.at !== undefined) {
+            gripPos(a.at, pos); cb.flying = false; robots[a.at].holding = 1;
+            targets[a.at] = a.sweep ? 0.42 + Math.sin(segT * Math.PI * 2.4) * 0.42 : a.face !== undefined ? yawTo(a.at, a.face) : 0;
+            if (a.drop) {                                                        // terminated: the cube turns red and dissolves
+              cb.mat.color.setHex(0xff6b6b); cb.mesh.scale.setScalar(Math.max(0.01, 1 - k) * sc);
+            } else cb.mesh.scale.setScalar(sc);
+            if (a.scan) {                                                        // the working agent's scanner sweeps the cube
+              cb.scan.visible = true; cb.scanMat.color.setHex(a.tint ? TINT[a.tint] : ROBOT_HEX[a.at]);
+              cb.scan.position.copy(pos).setY(pos.y + Math.cos(k * Math.PI * 3) * 0.24 * sc); cb.scan.scale.setScalar(sc);
+              cb.scanMat.opacity = Math.sin(k * Math.PI) * 0.9;
+              if (k > 0.5 && !a.keep) setClean(cb, true);
+            }
           }
         }
-        if (s.kind === 'toss') {
-          gripPos(s.from!, tmpA); gripPos(s.to!, tmpB); arc(tmpA, tmpB, k, 1.2 * sc);
-          if (segT === dt / s.dur || segT < 0.06) robots[s.from!].throwT = 0.28;   // throw swing at release
-          robots[s.from!].holding = k < 0.1 ? 1 : 0;
-          robots[s.to!].reach = Math.min(1, Math.max(0, (k - 0.2) / 0.5));          // reach out as it approaches
-          robots[s.to!].holding = k > 0.85 ? 1 : 0;
-          targets[s.to!] = s.to === 1 ? -0.45 : -0.6; targets[s.from!] = s.from === 0 ? 0.65 : 0.45;
-        }
-        if (s.kind === 'deliver') {
-          gripPos(2, tmpA); screenSlot(tmpB); arc(tmpA, tmpB, k, 0.6 * sc); cube.scale.setScalar((1 - k * 0.92) * sc);
-          robots[2].holding = 1 - k; targets[2] = lerp(-0.55, 0.8, Math.min(1, k * 2));
-        }
-        if (segT >= 1) {
+        if (!spawning) gather = Math.max(0, gather - dt * 2);
+        if (waiting) { targets[0] = targets[1] = targets[2] = 0; }                // everyone turns to the human
+        if (talker >= 0) robots.forEach((_, i) => { if (i !== talker && !st.acts.some(a => a.at === i || a.from === i || a.to === i)) targets[i] = yawTo(i, talker); });
+        diagramFrame(k);
+        if (advance && segT >= 1) {
           segT = 0;
-          if (s.kind === 'deliver') { deliver(); cube.scale.setScalar(sc); }
-          if (s.kind === 'toss') robots[s.to!].recoil = 1;                         // absorb the catch
-          if (s.kind === 'pick') robots[0].recoil = 0.6;
-          seg = (seg + 1) % SEGS.length;
+          for (const a of st.acts) {
+            if (typeof a.to === 'number') robots[a.to].recoil = a.from === 'src' ? 0.6 : 1;   // absorb the catch
+            if (a.to === 'screen' || a.drop) cubes[a.c].mesh.visible = false;
+          }
+          if (st.out) { deliver(); revisions = 0; }
+          if (st.term) terminated();
+          const pat = PATTERNS[P];
+          if (st.gate && pat.gate && gate === 'no') { revisions++; steps.splice(si + 1, 0, ...pat.gate.rework()); withFaces(steps); }
+          if (st.gate && pat.gate && gate === 'stop') { steps.splice(si + 1, steps.length, ...pat.gate.stop()); revisions = 0; }
+          si++;
+          if (si >= steps.length) { cycle++; startCycle(); }
+          enterStep();
         }
         return targets;
       }
+      const involved = (i: number) => { const a = steps[si].acts.find(x => x.at === i || x.from === i || x.to === i); return a ? cubes[a.c] : undefined; };
 
-      const pose = (dt: number) => {
+      const pose = (dt: number, advance = true) => {
         t += dt;
         attention = lerp(attention, selected >= 0 ? 1 : 0, Math.min(1, dt * 6));
         const engaged = attention > 0.5;
-        const targets = engaged ? yawTargets.map(() => 0) : work(dt);
+        const targets = engaged ? [0, 0, 0] : choreograph(dt, advance);
         robots.forEach((r, i) => {
           r.yaw = lerp(r.yaw, targets[i], Math.min(1, dt * 6));
           r.root.rotation.y = r.yaw;
           let hy = 0, hx = 0;
           if (engaged) { hy = pointer.active ? pointer.x * 0.6 - (r.root.position.x / (spacing * 3)) * 0.4 : 0; hx = pointer.active ? -pointer.y * 0.25 : -0.08; }
-          else { const dx = cube.position.x - r.root.position.x; hy = Math.max(-0.6, Math.min(0.6, dx * 0.18)) - r.yaw * 0.5; hx = Math.max(-0.3, Math.min(0.3, -(cube.position.y - 1.9) * 0.12)); }
+          else {
+            let lx: number | null = null, ly = 1.9;
+            if (gate === 'wait') { hy = -r.yaw * 0.5; hx = -0.1; }
+            else if (talker >= 0 && i !== talker) { lx = robots[talker].root.position.x; ly = 2.6; }
+            else { const cb = involved(i) ?? cubes.find(c => c.mesh.visible); if (cb) { lx = cb.mesh.position.x; ly = cb.mesh.position.y; } }
+            if (lx !== null) { hy = clamp((lx - r.root.position.x) * 0.18, -0.6, 0.6) - r.yaw * 0.5; hx = clamp(-(ly - 1.9) * 0.12, -0.3, 0.3); }
+            if (i === talker) hx += Math.sin(t * 9) * 0.07;                       // nods while speaking
+          }
           r.head.rotation.y = lerp(r.head.rotation.y, hy, Math.min(1, dt * 7));
           r.head.rotation.x = lerp(r.head.rotation.x, hx, Math.min(1, dt * 7));
           const hold = r.holding, idle = Math.sin(t * 2 + i) * 0.08, waving = engaged && i === selected;
@@ -601,44 +1535,87 @@ const team = [
           r.legs[0].rotation.x = Math.sin(t * 2.2 + i) * 0.07; r.legs[1].rotation.x = -Math.sin(t * 2.2 + i) * 0.07;
           r.knees.forEach((k, n) => { k.rotation.x = Math.max(0, (n ? -1 : 1) * Math.sin(t * 2.2 + i)) * 0.12 + r.recoil * 0.25; });
           r.body.position.y = waving ? Math.abs(Math.sin(t * 7)) * 0.16 : Math.sin(t * 2 + i) * 0.025 - r.recoil * 0.07;
-          r.tip.emissiveIntensity = (waving ? 4.5 : 2) + Math.sin(t * 3 + i) * 0.8;
+          r.tip.emissiveIntensity = (waving || (!engaged && i === talker) ? 4.5 : 2) + Math.sin(t * 3 + i) * 0.8;
           r.accent.emissiveIntensity = 2.2 + (hold ? 0.8 : 0) + Math.sin(t * 2 + i) * 0.2;
-          if (!waving && t > r.nextBlink) { r.face.draw('blink'); if (t > r.nextBlink + 0.12) { r.face.draw(engaged ? 'idle' : 'idle'); r.nextBlink = t + 2 + Math.random() * 3.5; } }
+          if (!waving && t > r.nextBlink) { r.face.draw('blink'); if (t > r.nextBlink + 0.12) { r.face.draw('idle'); r.nextBlink = t + 2 + Math.random() * 3.5; } }
         });
         animateChaos(dt);
-        if (cubeFlying) { cube.rotation.x += dt * 4.5; cube.rotation.y += dt * 5.5; }      // spins only in the air
-        else { cube.rotation.x = lerp(cube.rotation.x, Math.round(cube.rotation.x / (Math.PI / 2)) * (Math.PI / 2), Math.min(1, dt * 8)); cube.rotation.y = lerp(cube.rotation.y, Math.round(cube.rotation.y / (Math.PI / 2)) * (Math.PI / 2), Math.min(1, dt * 8)); }
+        Object.values(hubs).forEach((h, i) => { if (!h.visible) return; anchorPos(i ? 'agg' : 'mid', 0, h.position); h.scale.setScalar(robots[0].root.scale.x * (1 + Math.sin(t * 3 + i) * 0.04)); });
+        hubMat.opacity = 0.65 + Math.sin(t * 2.5) * 0.2;
+        cubes.forEach(cb => {
+          const m = cb.mesh;
+          if (cb.flying) { m.rotation.x += dt * 4.5; m.rotation.y += dt * 5.5; }         // spins only in the air
+          else { m.rotation.x = lerp(m.rotation.x, Math.round(m.rotation.x / (Math.PI / 2)) * (Math.PI / 2), Math.min(1, dt * 8)); m.rotation.y = lerp(m.rotation.y, Math.round(m.rotation.y / (Math.PI / 2)) * (Math.PI / 2), Math.min(1, dt * 8)); }
+        });
         // dashboard: refresh clock/latency and roll the throughput history
         dashTimer += dt;
-        if (dashTimer > 1.5) {
+        if (dashTimer > 1.5 && advance) {
           dashTimer = 0;
           dash.history.push(2 + dash.bucket * 3 + Math.random() * 1.5); dash.history.shift(); dash.bucket = 0;
           dash.latency = 120 + Math.round(Math.random() * 45);
           drawDashboard();
         }
         placeBubble();
+        placeTalk(engaged);
+        placeLabels();
+      };
+      // "…" typing indicator over the agent that is speaking
+      const placeTalk = (engaged: boolean) => {
+        if (talker < 0 || engaged) { talkEl.hidden = true; return; }
+        const p = toScreen(robots[talker].root.localToWorld(tmpA.set(0, 3.55, 0)));
+        talkEl.hidden = false; talkEl.style.left = `${p.x}px`; talkEl.style.top = `${p.y}px`;
       };
 
       const render = () => renderer.render(scene, camera);
-      new ResizeObserver(() => { layout(); if (reduceMotion) render(); }).observe(host!);
+      new ResizeObserver(() => { layout(); placeLabels(); if (reduceMotion) render(); }).observe(host!);
       layout();
+      startPattern(current);
+      // Compile every shader now (not on the first visible frame, which used to stall the page), then fade in.
+      // Cubes and scanners are hidden until a pattern uses them, so show them for the compile pass.
+      cubes.forEach(cb => { cb.mesh.visible = cb.scan.visible = true; });
+      renderer.compile(scene, camera);
+      cubes.forEach(cb => { cb.mesh.visible = cb.scan.visible = false; });
+      const reveal = () => requestAnimationFrame(() => host!.classList.add('is-ready'));
 
       if (reduceMotion) {
-        robots.forEach((r, i) => { r.root.rotation.y = yawTargets[i] * 0.6; });
-        robots[1].arms.forEach((a, n) => { a.rotation.x = -1.0; a.rotation.z = n ? -0.24 : 0.24; }); robots[1].elbows.forEach(e => (e.rotation.x = -0.6)); robots[1].root.updateMatrixWorld(true); gripPos(1, cube.position);
-        dash.packets = 12; dash.quality = 98.9; dash.perRobot = [12, 12, 12]; dash.log = ['Batch #12 · pulled by Bolt, cleaned by Nova, published by Pixel']; setClean(true); animateChaos(0);
-        drawDashboard();
-        render();
+        // A still frame per pattern: freeze half-way through its most telling step (an agent working on a cube).
+        const stillFrame = () => {
+          si = Math.max(0, steps.findIndex(st => st.acts.some(a => a.scan))); segT = 0.5; enterStep();
+          for (let n = 0; n < 10; n++) pose(0.2, false);
+          Object.assign(dash, { packets: 12, quality: 98.9, perRobot: PATTERNS[P].workers(0).reduce((m, w) => (m[w] = 12, m), [0, 0, 0]) });
+          dash.log = [PATTERNS[P].log(12, 0)];
+          drawDashboard(); render();
+        };
+        applyPattern = i => { startPattern(i); stillFrame(); };
+        stillFrame(); reveal();
         return;
       }
 
-      let last = performance.now();
-      const frame = (now: number) => {
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (visible && !document.hidden) { pose(dt); render(); }
-        requestAnimationFrame(frame);
+      // Render loop: capped at ~60 fps (no extra work on 120 Hz screens) and fully stopped while the stage is
+      // off-screen or the tab is hidden. If frames stay slow, the pixel ratio steps down (never below 0.75).
+      // Quality check ignores the first seconds after each start (texture uploads, scrolling) and only steps down
+      // after two slow windows in a row (average frame over ~33 ms, i.e. under 30 fps).
+      let raf = 0, last = 0, slowAcc = 0, slowN = 0, warm = 0, strikes = 0;
+      const adapt = (dt: number) => {
+        if (warm < 2) { warm += dt; return; }
+        slowAcc += dt; slowN++;
+        if (slowAcc < 2) return;
+        strikes = slowAcc / slowN > 1 / 30 ? strikes + 1 : 0;
+        if (strikes >= 2 && dpr > 0.75) { dpr = Math.max(0.75, dpr - 0.25); renderer.setPixelRatio(dpr); layout(); strikes = 0; }
+        slowAcc = 0; slowN = 0;
       };
-      requestAnimationFrame(frame);
+      const frame = (now: number) => {
+        raf = 0;
+        if (!visible || document.hidden) return;
+        raf = requestAnimationFrame(frame);
+        if (now - last < 1000 / 62) return;
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        pose(dt); render(); adapt(dt);
+      };
+      kick = () => { if (!raf && visible && !document.hidden) { last = performance.now() - 16; warm = 0; slowAcc = 0; slowN = 0; raf = requestAnimationFrame(frame); } };
+      applyPattern = i => { startPattern(i); kick(); };
+      pose(0.016); render(); reveal();
+      kick();
     }
   }
 </script>

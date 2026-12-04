@@ -41,8 +41,7 @@ export function contextualSuggestions(ctx: Context): string[] {
   const topCategory = Object.entries(index.articles.reduce<Record<string, number>>((m, a) => ((m[a.category] = (m[a.category] ?? 0) + 1), m), {})).sort((a, b) => b[1] - a[1])[0]?.[0];
   if (current) return ['Show me similar articles', 'Show me the latest articles', topCategory ? `Find ${topCategory} articles` : 'What does Essam specialize in?'];
   if (path.startsWith('/credentials')) return ['Which certifications are active?', 'Where can I verify the certifications?', 'Is Essam a Microsoft MVP?'];
-  if (path.startsWith('/about')) return ['What does Essam specialize in?', 'Tell me about the projects', 'How can I contact Essam?'];
-  if (path.startsWith('/expertise')) return ['Which technologies does Essam work with?', topCategory ? `Find ${topCategory} articles` : 'Show me the latest articles', 'Tell me about the projects'];
+  if (path.startsWith('/about')) return ['What does Essam specialize in?', 'Which technologies does Essam work with?', 'How can I contact Essam?'];
   if (path.startsWith('/projects')) return ['Tell me about the projects', 'What does Essam specialize in?', 'Show me the latest articles'];
   if (path.startsWith('/community')) return ['How many events has Essam organized?', 'How do I follow new articles?', 'Is Essam a Microsoft MVP?'];
   return [GENERIC[0], topCategory ? `Find ${topCategory} articles` : GENERIC[1], GENERIC[2], GENERIC[3]];
@@ -142,12 +141,12 @@ export class LocalProvider implements ResponseProvider {
     if (!any) s.extra.forEach(e => lines.push(`${fmtNum(e.value)} ${e.label.toLowerCase()}.`));
     if (!lines.length) lines.push('I don\'t have a published figure for that.');
     if (wantOrg || wantSpeak) lines.push('The site shares these totals only. It does not list individual sessions or events, so for details please see LinkedIn or get in touch.');
-    return { intent: 'stats', matched: lines.length, suggestions: contextualSuggestions(ctx), text: lines.join('\n'), links: [pageLink(idx, 'Community')!, ...ext('LinkedIn', idx.links.linkedin)].filter(Boolean) };
+    return { intent: 'stats', matched: lines.length, suggestions: contextualSuggestions(ctx), text: lines.join('\n'), links: [pageLink(idx, 'Community'), ...ext('LinkedIn', idx.links.linkedin)].filter((l): l is ReplyLink => !!l) };
   }
 
   private mvp(ctx: Context): Reply {
     const idx = ctx.index, m = idx.profile.mvp;
-    return { intent: 'mvp', matched: 1, suggestions: contextualSuggestions(ctx), text: `${idx.profile.name} is a Microsoft Most Valuable Professional (MVP) in ${m.category}, recognized since ${m.since}. The current award period is ${m.award}.`, links: [pageLink(idx, 'Community')!, ...ext('Microsoft MVP profile', idx.links.mvp)] };
+    return { intent: 'mvp', matched: 1, suggestions: contextualSuggestions(ctx), text: `${idx.profile.name} is a Microsoft Most Valuable Professional (MVP) in ${m.category}, recognized since ${m.since}. The current award period is ${m.award}.`, links: [pageLink(idx, 'Community'), ...ext('Microsoft MVP profile', idx.links.mvp)].filter((l): l is ReplyLink => !!l) };
   }
 
   private certByCode(code: string, ctx: Context): Reply | undefined {
@@ -169,13 +168,15 @@ export class LocalProvider implements ResponseProvider {
 
   private projects(ctx: Context): Reply {
     const idx = ctx.index;
-    return { intent: 'projects', matched: idx.projects.length, suggestions: contextualSuggestions(ctx), text: `Representative solution themes (internal details are intentionally omitted):\n${idx.projects.map(p => `${p.title}: ${p.description}`).join('\n')}`, links: [pageLink(idx, 'Projects')!] };
+    const link = pageLink(idx, 'Projects');
+    if (!link) return { intent: 'projects', matched: 0, suggestions: contextualSuggestions(ctx), text: 'Project case studies are coming soon to this site. Meanwhile, the technical articles show how Essam approaches real solutions.', links: [this.articlesLink(idx)] };
+    return { intent: 'projects', matched: idx.projects.length, suggestions: contextualSuggestions(ctx), text: `Representative solution themes (internal details are intentionally omitted):\n${idx.projects.map(p => `${p.title}: ${p.description}`).join('\n')}`, links: [link] };
   }
 
   private expertise(ctx: Context, related: Article[]): Reply {
     const idx = ctx.index;
     const text = `${idx.profile.name} focuses on ${list(idx.expertise.map(a => a.title))}.\n${idx.expertise.map(a => `${a.title}: ${a.items.slice(0, 4).join(', ')}`).join('\n')}\nTechnologies: ${idx.technologies.join(', ')}.`;
-    return { intent: 'expertise', matched: idx.expertise.length, suggestions: contextualSuggestions(ctx), text, links: [pageLink(idx, 'Expertise')!], articles: related.slice(0, 2) };
+    return { intent: 'expertise', matched: idx.expertise.length, suggestions: contextualSuggestions(ctx), text, links: [{ label: 'Expertise', url: idx.base + '/about/#expertise' }], articles: related.slice(0, 2) };
   }
 
   private profile(ctx: Context): Reply {
