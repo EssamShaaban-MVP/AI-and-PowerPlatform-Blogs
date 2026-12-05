@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BlogCard from '../components/BlogCard.astro';
-import KpiStrip from '../components/KpiStrip.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import AboutRobot from '../components/AboutRobot.astro';
 import { person, homeUrl, websiteId } from '../lib/seo';
 import { site, mvp, certifications, skillBadges } from '../data/site';
 import { getCollection } from 'astro:content';
@@ -38,12 +39,23 @@ const trailBadges = skillBadges.filter(b => !b.afterMvp);
         {heroCerts.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={c.title}><img src={url(`/badges/${c.badge}.svg`)} alt="" width="22" height="22" loading="lazy" /><span>{c.code}</span></a></li>)}
         {trailBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={`${b.title} (${b.level}), verified on Credly`}><img src={url(`/badges/${b.imageSmall}`)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
       </ul>
-      <div class="hx-kpis" id="impact"><KpiStrip articles={posts.length} /></div>
+      <div class="hx-jobs"><ExperienceList /></div>
     </div>
     <div class="hx-visual">
       <img class="hx-portrait" src={url('/essam-shaaban-cutout.webp')} srcset={`${url('/essam-shaaban-cutout-600.webp')} 600w, ${url('/essam-shaaban-cutout.webp')} 1040w`} sizes="(max-width: 900px) min(440px, 88vw), 560px" alt="Essam Shaaban, Microsoft MVP and Senior Software Engineer" width="1040" height="891" fetchpriority="high" decoding="async" />
     </div>
   </div>
+</section>
+
+<section class="section container ab-agents" id="agents">
+  <div class="section-heading ag-heading">
+    <div>
+      <h2>Agent Orchestration</h2>
+      <p class="ag-tagline">How AI agents work together.</p>
+      <p>Twenty orchestration and agentic workflow patterns, acted out by the same three agents with a live workflow diagram. The first five are Microsoft Agent Framework orchestrations; the rest are broader architectures, reasoning loops, coordination mechanisms and governance approaches.</p>
+    </div>
+  </div>
+  <AboutRobot />
 </section>
 
 <section class="section container" id="writing">

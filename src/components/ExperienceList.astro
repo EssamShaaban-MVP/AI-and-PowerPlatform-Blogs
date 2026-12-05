@@ -1,0 +1,28 @@
+---
+// Work experience list (company logo, dates and length), used on the Home hero and the About intro.
+// Data: `experience` in src/data/site.ts. Durations count both the start and end month (LinkedIn style)
+// and are calculated at build time, so "Present" roles update with each deploy.
+import { experience } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (s: string) => base + s;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const now = new Date();
+const ym = (v: string | null) => (v ? v.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1]);
+const fmt = (v: string) => { const [y, m] = ym(v); return `${MONTHS[m - 1]} ${y}`; };
+const span = (a: string, b: string | null) => {
+  const [y1, m1] = ym(a), [y2, m2] = ym(b), n = (y2 - y1) * 12 + (m2 - m1) + 1, yrs = Math.floor(n / 12), mos = n % 12;
+  return [yrs && `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}`, mos && `${mos} ${mos === 1 ? 'mo' : 'mos'}`].filter(Boolean).join(' ');
+};
+const jobs = experience.map(j => ({ ...j, from: fmt(j.start), to: j.end ? fmt(j.end) : 'Present', length: span(j.start, j.end), current: !j.end }));
+---
+<ol class="ab-jobs" aria-label="Experience">
+  {jobs.map(j => (
+    <li class:list={['ab-job', j.current && 'is-current']}>
+      <span class="ab-job-logo"><img src={url(`/logos/${j.logo}`)} alt="" width="28" height="28" loading="lazy" decoding="async" /></span>
+      <span class="ab-job-body">
+        <strong>{j.company}</strong>
+        <span class="ab-job-dates"><span><time datetime={j.start}>{j.from}</time> – {j.end ? <time datetime={j.end}>{j.to}</time> : j.to}</span><span aria-hidden="true">·</span><span>{j.length}</span></span>
+      </span>
+    </li>
+  ))}
+</ol>

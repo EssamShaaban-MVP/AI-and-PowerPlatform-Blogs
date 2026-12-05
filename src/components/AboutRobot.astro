@@ -4,7 +4,7 @@
 // one timeline, so the diagram's moving tokens always show what the robots are doing.
 // - Patterns 1–5 are the Microsoft Agent Framework orchestrations. The others are broader architectures, reasoning
 //   patterns, coordination mechanisms, execution models and governance approaches (each carries a type badge).
-// - A family switcher groups the 20 tabs; tabs keep the 1–20 order and arrow keys move across every tab.
+// - All 20 tabs are always visible in one compact strip, with a small label before each family (phones get a dropdown); tabs keep the 1–20 order and arrow keys move across every tab.
 // - The monitor shows a canvas-rendered dashboard (simulated demo data) that updates with every delivery.
 // - Hover, tap or keyboard-focus a robot: the team stops, looks at you, and that robot shares a tip or a joke.
 // - Three.js is loaded lazily just before the stage scrolls into view; the render loop stops completely off-screen.
@@ -137,18 +137,32 @@ const first = patterns[0];
 <div class="agent-stage" data-patterns={JSON.stringify(patterns)}>
   <div class="ag-bar">
     <span class="ag-live"><i aria-hidden="true"></i>Live demo</span>
-    <div class="ag-groups" role="group" aria-label="Pattern families">
-      {groups.map((g, gi) => (
-        <button class="ag-group" type="button" aria-pressed={gi === 0 ? 'true' : 'false'} data-group={gi}>{g.label}<span class="ag-group-range">{g.range}</span></button>
-      ))}
-    </div>
+    <p class="ag-pick" id="ag-pick"><span><strong>Select an orchestration pattern</strong><span class="ag-pick-more"> to see how the agents work together</span></span></p>
+    <span class="ag-count" aria-live="polite">Pattern <b>1</b> of {patterns.length}</span>
   </div>
   <div class="ag-tabsrow">
-    <div class="ag-tabs" role="tablist" aria-label="Orchestration and agentic workflow patterns">
-      {patterns.map((p, i) => (
-        <button class="ag-tab" type="button" role="tab" id={`ag-tab-${p.id}`} aria-controls="ag-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-group={p.group} hidden={p.group !== 0}><span class="ag-tab-n" aria-hidden="true">{i + 1}</span>{p.tab}</button>
+    <div class="ag-tabs" role="tablist" aria-label="Orchestration and agentic workflow patterns" aria-describedby="ag-pick">
+      {groups.map((g, gi) => (
+        <div class:list={['ag-fam', gi === 0 && 'is-maf']} role="presentation">
+          <span class="ag-fam-label" id={`ag-fam-${gi}`}>{g.label}</span>
+          <div class="ag-fam-tabs" role="presentation">
+            {patterns.map((p, i) => p.group === gi && (
+              <button class="ag-tab" type="button" role="tab" id={`ag-tab-${p.id}`} aria-controls="ag-panel" aria-describedby={`ag-fam-${gi}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-group={p.group}><span class="ag-tab-n" aria-hidden="true">{i + 1}</span>{p.tab}</button>
+            ))}
+          </div>
+        </div>
       ))}
     </div>
+    <label class="ag-select-wrap">
+      <span class="sr-only">Orchestration pattern</span>
+      <select class="ag-select" aria-describedby="ag-pick">
+        {groups.map((g, gi) => (
+          <optgroup label={g.label}>
+            {patterns.map((p, i) => p.group === gi && <option value={i} selected={i === 0}>{i + 1} · {p.tab}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </label>
   </div>
   <div class="ag-panel" id="ag-panel" role="tabpanel" aria-labelledby={`ag-tab-${first.id}`}>
     <div class="about-robot" data-team={JSON.stringify(team.map(({ name }) => ({ name })))}>
@@ -159,6 +173,7 @@ const first = patterns[0];
       <div class="rb-bubble" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
       <div class="rb-talk" aria-hidden="true" hidden><i></i><i></i><i></i></div>
       <div class="ag-labels" aria-hidden="true"></div>
+      <div class="ag-names" aria-hidden="true">{team.map(r => <span class="ag-name" style={`--c:${r.color}`}><i></i>{r.name}</span>)}</div>
       <p class="ag-caption" aria-hidden="true"></p>
       <span class="ag-hint" aria-hidden="true">Hover or tap a robot</span>
     </div>
@@ -246,11 +261,13 @@ const first = patterns[0];
     type PText = { id: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: ([string, string] | null)[] };
     const ptext: PText[] = JSON.parse(stage.dataset.patterns || '[]');
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('.ag-tab')];
-    const groupBtns = [...stage.querySelectorAll<HTMLButtonElement>('.ag-group')];
+    const countEl = stage.querySelector<HTMLElement>('.ag-count b');
+    const selectEl = stage.querySelector<HTMLSelectElement>('.ag-select');   // phones: same patterns as a dropdown
     const panel = stage.querySelector<HTMLElement>('.ag-panel')!;
     const caption = host.querySelector<HTMLElement>('.ag-caption')!;
     const talkEl = host.querySelector<HTMLElement>('.rb-talk')!;
     const labelsEl = host.querySelector<HTMLElement>('.ag-labels')!;
+    const nameEls = [...host.querySelectorAll<HTMLElement>('.ag-name')];      // Bolt / Nova / Pixel tags at the robots' feet
     const ledgerEl = stage.querySelector<HTMLElement>('.ag-ledger')!;
     const approveEl = stage.querySelector<HTMLElement>('.ag-approve')!;
     const approveTimer = approveEl.querySelector<HTMLElement>('.ag-approve-timer')!;
@@ -329,9 +346,52 @@ const first = patterns[0];
     let tokenLayer: SVGGElement | null = null;
     let tokens: SVGCircleElement[] = [];
     let curDg: string[] = [];
+    // Phones: the same diagram laid out top to bottom. Steps (clusters of x) become rows and parallel branches
+    // (clusters of y) become up to three columns; long names wrap; curved loops get extra room to clear the nodes.
+    const vq = matchMedia('(max-width: 600px)');
+    const VW = 350, VSTEP = 84, VPAD = 42;
+    const clusterOf = (vals: number[], gap: number) => {
+      const groups: number[][] = [];
+      [...new Set(vals)].sort((a, b) => a - b).forEach(v => { const g = groups[groups.length - 1]; if (g && v - g[0] <= gap) g.push(v); else groups.push([v]); });
+      return (v: number) => groups.findIndex(g => g.includes(v));
+    };
+    // Hand-tuned phone layouts where the automatic grid can't route a loop cleanly (index = pattern number - 1).
+    const VFIX: Record<number, { pos?: Record<string, [number, number]>; bend?: Record<string, number> }> = {
+      4: { pos: { obj: [140, 42], mgr: [140, 126], led: [285, 126], b: [55, 210], p: [220, 210], dec: [140, 294], out: [140, 378] }, bend: { rp: 150 } },
+      2: { pos: { in: [175, 42], chat: [175, 126], out: [298, 126], b: [58, 226], n: [175, 226], p: [292, 226] } },
+      7: { pos: { in: [175, 42], root: [175, 126], out: [298, 126], l1: [92, 214], l2: [258, 214], w1: [44, 302], w2: [132, 302], w3: [218, 302], w4: [306, 302] } },
+      9: { pos: { in: [175, 42], b: [175, 126], n: [68, 212], p: [282, 212], out: [175, 298] } },
+      16: { pos: { in: [68, 42], b: [68, 126], p: [282, 126], jd: [175, 212], out: [175, 298] } },
+      18: { bend: { rv: 150 } },
+    };
+    const toVertical = (D: DG, idx: number): DG => {
+      const fix = VFIX[idx] ?? {};
+      const col = clusterOf(D.nodes.map(n => n.y), 30), row = clusterOf(D.nodes.map(n => n.x), 40);
+      const C = Math.max(...D.nodes.map(n => col(n.y))) + 1, R = Math.max(...D.nodes.map(n => row(n.x))) + 1;
+      const cx = (c: number) => (C === 1 ? VW / 2 : 58 + ((VW - 116) * c) / (C - 1));
+      const nodes = D.nodes.map(n => { const f = fix.pos?.[n.id]; return { ...n, x: f ? f[0] : cx(col(n.y)), y: f ? f[1] : VPAD + row(n.x) * VSTEP }; });
+      let box: DG['box'];
+      if (D.box) {
+        const [bx, by, bw, bh, t] = D.box;
+        const inBox = nodes.filter((_, k) => { const o = D.nodes[k]; return o.x >= bx && o.x <= bx + bw && o.y >= by && o.y <= by + bh; });
+        const ys = inBox.map(n => n.y), x0 = inBox[0]?.x ?? VW / 2;
+        box = [x0 - 92, Math.min(...ys) - 48, 184, Math.max(...ys) - Math.min(...ys) + 80, t];
+      }
+      const h = Math.max(VPAD * 2 + (R - 1) * VSTEP, ...nodes.map(n => n.y + VPAD));
+      return { w: VW, h, nodes, edges: D.edges.map(e => ({ ...e, bend: fix.bend?.[e.id] ?? e.bend * 1.5 })), box };
+    };
+    // Split a node name for the vertical layout: at " · " first, then at the space nearest the middle of long lines.
+    const wrapName = (t: string) => t.split(' · ').flatMap(line => {
+      if (line.length <= 11 || !line.includes(' ')) return [line];
+      const mid = line.length / 2; let at = -1;
+      [...line].forEach((ch, k) => { if (ch === ' ' && (at < 0 || Math.abs(k - mid) < Math.abs(at - mid))) at = k; });
+      return [line.slice(0, at), line.slice(at + 1)];
+    });
     const nodeSize = (n: DN) => (n.k === 'dec' ? { w: n.t.length * 6.6 + 44, h: 44, dec: true } : { w: Math.max(56, n.t.length * 6.4 + 24), h: 30, dec: false });
     function renderDiagram(i: number) {
-      const D = DIAGRAMS[i];
+      const vertical = vq.matches;
+      const D = vertical ? toVertical(DIAGRAMS[i], i) : DIAGRAMS[i];
+      svg.classList.toggle('is-v', vertical);
       svg.replaceChildren(); dEdges.clear(); dNodes.clear(); tokens = []; curDg = [];
       svg.setAttribute('viewBox', `0 0 ${D.w} ${D.h}`);
       svg.style.setProperty('--dw', `${D.w}px`);
@@ -351,9 +411,14 @@ const first = patterns[0];
       const size = new Map<string, { w: number; h: number; dec: boolean }>();
       D.nodes.forEach(n => {
         const g = mk('g', { class: `ag-d-node k-${n.k}`, transform: `translate(${n.x} ${n.y})` }, nodeLayer) as SVGGElement;
-        const text = mk('text', { y: 4 }, g) as SVGTextElement; text.textContent = n.t;
-        const est = nodeSize(n), measured = text.getComputedTextLength();
-        const s = measured ? (est.dec ? { ...est, w: measured + 46 } : { ...est, w: Math.max(56, measured + 26) }) : est;
+        const lines = vertical && n.k !== 'dec' ? wrapName(n.t) : [n.t];
+        const text = mk('text', { y: 4 - (lines.length - 1) * 6.5 }, g) as SVGTextElement;
+        if (lines.length === 1) text.textContent = n.t;
+        else lines.forEach((ln, k) => { const ts = mk('tspan', { x: 0, dy: k ? 13 : 0 }, text); ts.textContent = ln; });
+        const est = nodeSize(n);
+        const measured = lines.length === 1 ? text.getComputedTextLength() : Math.max(...[...text.querySelectorAll('tspan')].map(t => (t as SVGTextContentElement).getComputedTextLength()));
+        const base = lines.length > 1 ? { ...est, h: lines.length * 13 + 12 } : est;
+        const s = measured ? (base.dec ? { ...base, w: measured + 46 } : { ...base, w: Math.max(56, measured + 26) }) : base;
         size.set(n.id, s);
         g.insertBefore(s.dec ? mk('polygon', { points: `0 ${-s.h / 2} ${s.w / 2} 0 0 ${s.h / 2} ${-s.w / 2} 0` }) : mk('rect', { x: -s.w / 2, y: -s.h / 2, width: s.w, height: s.h, rx: ['io', 'hub', 'end', 'event'].includes(n.k) ? s.h / 2 : 8 }), text);
         dNodes.set(n.id, g);
@@ -381,7 +446,17 @@ const first = patterns[0];
         const path = mk('path', attrs, g) as SVGPathElement;
         if (e.label) {
           const m = seg[20];
-          mk('text', { x: m[0].toFixed(1), y: (m[1] - 7).toFixed(1), class: `ag-d-elabel k-${e.k}` }, labelLayer).textContent = e.label;
+          const lbl = mk('text', { x: m[0].toFixed(1), y: (m[1] - 7).toFixed(1), class: `ag-d-elabel k-${e.k}` }, labelLayer) as SVGTextElement;
+          lbl.textContent = e.label;
+          // Vertical layout: labels of up/down arrows sit beside the arrow (outside a curve), never across it.
+          if (vertical && (e.bend || Math.abs(dy) > Math.abs(dx))) {
+            const chordX = (A.x + B.x) / 2, len = lbl.getComputedTextLength();
+            let right = e.bend ? m[0] >= chordX : true;
+            if (right && m[0] + 8 + len > D.w - 2) right = false;
+            if (!right && m[0] - 8 - len < 2) right = true;
+            lbl.setAttribute('x', (m[0] + (right ? 8 : -8)).toFixed(1)); lbl.setAttribute('y', (m[1] + 4).toFixed(1));
+            lbl.style.textAnchor = right ? 'start' : 'end';
+          }
         }
         dEdges.set(e.id, { el: path, len: path.getTotalLength(), g, a: e.a, b: e.b, k: e.k });
       });
@@ -411,20 +486,23 @@ const first = patterns[0];
     };
     renderDiagram(0);
     document.fonts?.ready.then(() => renderDiagram(current));
+    vq.addEventListener('change', () => renderDiagram(current));
 
     // ---- Families and tabs ----
     let current = 0;
     let applyPattern = (_i: number) => {};                                         // set once the 3D scene is ready
-    const center = (el: HTMLElement) => { const strip = el.parentElement!; strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); };
+    // Phones: the pattern strip scrolls sideways, so keep the selected tab in view (no-op when it doesn't scroll).
+    const center = (el: HTMLElement) => { const strip = el.closest<HTMLElement>('.ag-tabs')!; if (strip.scrollWidth <= strip.clientWidth) return; strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); };
     // Update the legend and diagram right away (works before/without the 3D scene), then restart the choreography.
     const selectTab = (i: number, focus = false) => {
       if (i === current) return;
       current = i;
       const pt = ptext[i];
-      groupBtns.forEach((b, g) => b.setAttribute('aria-pressed', String(g === pt.group)));
-      tabs.forEach((b, k) => { const on = k === i; b.hidden = ptext[k].group !== pt.group; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      tabs.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      if (countEl) countEl.textContent = String(i + 1);
+      if (selectEl) selectEl.value = String(i);
       if (focus) tabs[i].focus({ preventScroll: true });
-      center(tabs[i]); center(groupBtns[pt.group]);
+      center(tabs[i]);
       panel.setAttribute('aria-labelledby', tabs[i].id);
       const kind = stage.querySelector<HTMLElement>('.ag-kind')!;
       kind.textContent = pt.kind; kind.classList.toggle('is-maf', pt.group === 0);
@@ -438,7 +516,7 @@ const first = patterns[0];
       renderDiagram(i);
       applyPattern(i);
     };
-    groupBtns.forEach((b, g) => b.addEventListener('click', () => selectTab(ptext.findIndex(p => p.group === g))));
+    selectEl?.addEventListener('change', () => selectTab(Number(selectEl.value)));
     tabs.forEach((b, i) => {
       b.addEventListener('click', () => selectTab(i));
       b.addEventListener('keydown', e => {
@@ -1356,10 +1434,34 @@ const first = patterns[0];
         if (k === 'screen') return screenSlot(out).setY(screenSlot(out).y + 1.2 * u);
         return (k === 'mid' ? midPos(out) : aggPos(out)).setY((k === 'mid' ? midPos(out) : aggPos(out)).y + 0.55 * u);
       };
+      // Name tags: follow each robot, hide with it, and glow while that agent works, hands off or talks.
+      let busy = new Set<number>();
+      const placeNames = () => {
+        robots.forEach((r, i) => {
+          const el = nameEls[i]; if (!el) return;
+          el.hidden = !r.root.visible; if (el.hidden) return;
+          const p = toScreen(r.root.localToWorld(tmpA.set(0, 0, 0)));
+          el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -35%)`;
+          el.classList.toggle('on', busy.has(i));
+        });
+      };
       const placeLabels = () => {
+        placeNames();
+        // Labels whose anchors are close (phones: the aggregator sits right next to the screen) would overlap:
+        // lift a label above any label it collides with, and keep every label inside the stage.
+        const placed: { l: number; r: number; t: number; b: number }[] = [];
+        const W = host!.clientWidth;
         labelEls.forEach((el, k) => {
           const p = toScreen(world.localToWorld(labelPos(k, tmpA)));
-          el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+          const w = el.offsetWidth, h = el.offsetHeight;
+          let x = Math.min(Math.max(p.x, w / 2 + 4), W - w / 2 - 4), y = p.y;
+          for (let guard = 0; guard < 4; guard++) {
+            const hit = placed.find(o => x - w / 2 < o.r + 4 && x + w / 2 > o.l - 4 && y - h < o.b + 2 && y > o.t - 2);
+            if (!hit) break;
+            y = hit.t - 4;
+          }
+          placed.push({ l: x - w / 2, r: x + w / 2, t: y - h, b: y });
+          el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
         });
       };
 
@@ -1387,6 +1489,8 @@ const first = patterns[0];
         if (st.ledger) renderLedger(st.ledger);
         if (st.route !== undefined) setRoute(st.route);
         talker = st.talk ?? -1;
+        busy = new Set(st.acts.flatMap(a => [a.at, a.from, a.to]).filter((v): v is number => typeof v === 'number'));
+        if (talker >= 0) busy.add(talker);
         st.acts.forEach(a => { if (typeof a.from === 'number') robots[a.from].throwT = 0.28; });   // throw swing at release
         gate = st.gate ? 'wait' : null; gateT = 0; shownSecs = -1; showApproval(!!st.gate);
         diagramEnter(st.dg, st.hl);

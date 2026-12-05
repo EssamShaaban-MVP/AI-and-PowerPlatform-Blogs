@@ -1,10 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
-import AboutRobot from '../../components/AboutRobot.astro';
 import ProcessTimeline from '../../components/ProcessTimeline.astro';
 import ExpertiseSection from '../../components/ExpertiseSection.astro';
-import { site, mvp, certifications } from '../../data/site';
+import { mvp, certifications } from '../../data/site';
+import ExperienceList from '../../components/ExperienceList.astro';
 import { abs, breadcrumbs, personRef } from '../../lib/seo';
 import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -28,16 +28,12 @@ const facts = [
     { '@type': 'AboutPage', '@id': abs('/about/') + '#page', url: abs('/about/'), name: 'About Essam Shaaban', mainEntity: personRef },
   ]}
 >
-<section class="ab-hero">
+<section class="ab-hero ab-hero-about">
   <div class="container ab-hero-inner">
     <div class="ab-hero-copy">
-      <span class="eyebrow">ABOUT</span>
       <h1>Engineering with <span class="gradient-text">purpose.</span></h1>
       <p class="ab-lead">I'm a Senior Software Engineer and Microsoft MVP in Business Applications. I turn business problems into secure, scalable solutions with Microsoft Power Platform and agentic AI.</p>
-      <div class="ab-actions">
-        <a class="button button-primary" href="#expertise">See what I do <span aria-hidden="true">↓</span></a>
-        {site.links.linkedin && <a class="button button-secondary" href={site.links.linkedin} target="_blank" rel="noopener">Connect on LinkedIn <span aria-hidden="true">↗</span></a>}
-      </div>
+      <ExperienceList />
     </div>
     <ul class="ab-facts" aria-label="Quick facts">
       {facts.map(f => <li><span class="ab-fact-value">{f.value}</span><span class="ab-fact-text"><strong>{f.label}</strong><span>{f.sub}</span></span></li>)}
@@ -59,12 +55,7 @@ const facts = [
   </div>
 </section>
 
-<section class="section container ab-agents" id="agents">
-  <SectionHeading eyebrow="01 / AGENT ORCHESTRATION" title="How AI agents work together." subtitle="Twenty orchestration and agentic workflow patterns, acted out by the same three agents with a live workflow diagram. The first five are Microsoft Agent Framework orchestrations; the rest are broader architectures, reasoning loops, coordination mechanisms and governance approaches." />
-  <AboutRobot />
-</section>
-
-<section class="section container" id="expertise"><SectionHeading eyebrow="02 / WHAT I DO" title="Built for the real world." subtitle="Architecture depth across agentic AI, Power Platform and Azure integration."/><ExpertiseSection /></section>
+<section class="section container" id="expertise"><SectionHeading eyebrow="01 / WHAT I DO" title="Built for the real world." subtitle="Architecture depth across agentic AI, Power Platform and Azure integration."/><ExpertiseSection /></section>
 
 <ProcessTimeline />
 
