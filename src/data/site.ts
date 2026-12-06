@@ -6,7 +6,7 @@ export const site = {
   // Add only public profiles that you have verified and wish to share.
   links: {
     linkedin: 'https://www.linkedin.com/in/essam-shaaban-37a4371b1',
-    email: 'essam.shaaban77777@gmail.com',
+    email: 'contact@essamshaaban.com',      // public contact address (forwarded by Cloudflare Email Routing)
     mvp: 'https://mvp.microsoft.com/en-US/MVP/profile/480e02e6-5d73-4ace-bf70-43c208560dcd',
     github: '',
     learnTranscript: 'https://learn.microsoft.com/en-us/users/essamshaaban-4407/transcript/deg5ka2qg3pjj68',
