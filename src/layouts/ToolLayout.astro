@@ -1,0 +1,40 @@
+---
+// Shared shell for every tool page under /tools/<slug>/: SEO and Open Graph metadata, breadcrumbs, the page
+// header and structured data all come from the tool's entry in src/data/tools.ts. The tool itself goes in the slot.
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { getTool, toolPath } from '../data/tools';
+import { abs, breadcrumbs, personRef } from '../lib/seo';
+interface Props { id: string }
+const tool = getTool(Astro.props.id);
+const path = toolPath(tool);
+const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/'], [tool.name, path]];
+---
+<Base
+  title={tool.seo.title}
+  description={tool.seo.description}
+  image={tool.seo.ogImage}
+  imageAlt={tool.seo.ogAlt}
+  noindex={tool.status !== 'available'}
+  jsonLd={[
+    breadcrumbs(trail),
+    { '@type': 'WebApplication', '@id': abs(path) + '#app', name: tool.name, url: abs(path), description: tool.seo.description,
+      applicationCategory: 'EducationalApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: personRef },
+  ]}
+>
+<section class="container tl-page-head" aria-labelledby="tl-title">
+  <Breadcrumbs items={trail} />
+  <div class="tl-page-title">
+    <span class="tl-icon tl-icon-lg" aria-hidden="true"><Icon name={tool.icon} /></span>
+    <div>
+      <h1 id="tl-title">{tool.name}</h1>
+      {(tool.intro || tool.tagline) && <p class="tl-intro">{tool.intro ?? tool.tagline}</p>}
+    </div>
+  </div>
+</section>
+<section class="section container tl-tool" aria-label={tool.name}>
+  <slot />
+</section>
+</Base>

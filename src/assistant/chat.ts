@@ -61,7 +61,7 @@ function articleCard(a: Article): HTMLElement {
 function linkChip(l: ReplyLink): HTMLAnchorElement {
   const a = el('a', 'as-link', l.label);
   a.href = l.url;
-  if (l.external && /^https?:/i.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; a.append(el('span', 'as-ext', ' ↗')); }
+  if (l.external && /^https?:/i.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; const ico = el('span', 'as-ext ext-ico'); ico.setAttribute('aria-hidden', 'true'); a.append(' ', ico); }
   return a;
 }
 
@@ -147,6 +147,7 @@ function build(root: HTMLElement, launcher: HTMLButtonElement): State {
   const name = root.dataset.name || 'Assistant';
   const panel = el('section', 'as-panel');
   panel.id = 'assistant-panel';
+  launcher.setAttribute('aria-controls', panel.id);   // set once the panel exists (it is built lazily)
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-labelledby', 'as-title');
   panel.hidden = true;

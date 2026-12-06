@@ -1,5 +1,5 @@
 ---
-// Decorative 3D robot team (Three.js / WebGL) in the About section, demonstrating 20 orchestration and agentic
+// Agentic AI Pattern Explorer (Home page): a 3D robot team (Three.js / WebGL) simulating 20 orchestration and agentic
 // workflow patterns. Each pattern has its own 3D choreography and its own workflow diagram (inline SVG); both run on
 // one timeline, so the diagram's moving tokens always show what the robots are doing.
 // - Patterns 1–5 are the Microsoft Agent Framework orchestrations. The others are broader architectures, reasoning
@@ -15,133 +15,46 @@ const team = [
   { name: 'Nova', color: '#c4b5ff' },
   { name: 'Pixel', color: '#7ff0e2' },
 ];
-const groups = [
-  { label: 'Microsoft Agent Framework', range: '1–5' },
-  { label: 'Architectures', range: '6–11' },
-  { label: 'Quality & reasoning loops', range: '12–15' },
-  { label: 'Collective decisions', range: '16–17' },
-  { label: 'Production patterns', range: '18–20' },
-];
-type R = [string, string] | null;
-type P = { id: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: [R, R, R] };
+// Pattern text, families, specifications: src/data/agentic-patterns.ts. Diagrams: src/lib/pattern-diagrams.ts.
+import { site } from '../data/site';
+import { PATTERN_FAMILIES as groups, patternCatalog as patterns, specById, SUPPORT_LABEL, type PatternText as P, type Level } from '../data/agentic-patterns';
 const MAF = 'Microsoft Agent Framework orchestration';
-// Text only: the choreography and the diagrams live in the script below (same order, same ids).
-const patterns: P[] = [
-  { id: 'sequential', tab: 'Sequential', group: 0, kind: MAF, title: 'Sequential orchestration',
-    desc: 'Agents run in a predefined order. Each agent finishes, then passes its output to the next one.',
-    use: 'Pipelines where every step depends on the previous one.',
-    flow: 'Input, then Agent A, then Agent B, then Agent C, then Output.',
-    roles: [['Ingest', 'Pulls a batch of raw, mixed records.'], ['Clean', 'Validates and cleans the batch.'], ['Format', 'Formats and publishes the result.']] },
-  { id: 'concurrent', tab: 'Concurrent', group: 0, kind: MAF, title: 'Concurrent (parallel) orchestration',
-    desc: 'Several agents work on the same input at the same time, independently. Their results are aggregated into one output.',
-    use: 'Independent analyses, multiple viewpoints and faster results.',
-    flow: 'Input splits to Agents A, B and C in parallel; their results are aggregated into one output.',
-    roles: [['Quality check', 'Scores completeness and accuracy.'], ['Anomaly scan', 'Looks for outliers and suspicious values.'], ['Trend analysis', 'Finds patterns over time.']] },
-  { id: 'groupchat', tab: 'Group chat', group: 0, kind: MAF, title: 'Group chat orchestration',
-    desc: 'Agents collaborate in one shared conversation. A chat manager decides who speaks next, until the group converges on a final response.',
-    use: 'Reviews and decisions that benefit from several viewpoints.',
-    flow: 'Input goes to a shared conversation; agents exchange messages through it under a chat manager; then a final response.',
-    roles: [['Reviewer', 'Challenges the draft in the thread.'], ['Chat manager', 'Picks the next speaker and closes the chat.'], ['Contributor', 'Fills gaps and confirms the answer.']] },
-  { id: 'handoff', tab: 'Handoff', group: 0, kind: MAF, title: 'Handoff orchestration',
-    desc: 'An agent transfers responsibility, together with the conversation context, to the specialist best suited to continue. Specialists can hand off again.',
-    use: 'Support desks and tasks whose right owner only becomes clear as you go.',
-    flow: 'Input, then a triage agent, then the selected specialist, with an additional handoff if required, then Output.',
-    roles: [['Triage', 'Decides who should own the request.'], ['Data specialist', 'Owns data issues; hands off reporting work.'], ['Reporting specialist', 'Owns reporting requests.']] },
-  { id: 'magentic', tab: 'Magentic', group: 0, kind: MAF, title: 'Magentic orchestration',
-    desc: 'A manager plans the work in a task ledger, delegates to specialists, evaluates progress and re-plans until the objective is achieved.',
-    use: 'Open-ended problems where the steps are not known in advance.',
-    flow: 'Objective, then a manager writes a plan, delegates to specialists, evaluates progress and re-plans if needed, then Output.',
-    roles: [['Researcher', 'Gathers data when the manager asks.'], ['Manager', 'Plans, delegates, evaluates and re-plans.'], ['Builder', 'Builds the report from validated data.']] },
-
-  { id: 'single', tab: 'Single agent', group: 1, kind: 'Agentic architecture', title: 'Single-agent orchestration',
-    desc: 'One agent reasons, chooses tools, retrieves knowledge and completes the task on its own. Tools are capabilities, not agents.',
-    use: 'Focused tasks that one well-equipped agent can handle.',
-    flow: 'Input, then one AI agent that calls tools and knowledge sources back and forth, then Output.',
-    roles: [null, ['AI agent', 'Reasons, calls tools and answers.'], null] },
-  { id: 'supervisor', tab: 'Supervisor', group: 1, kind: 'Agentic architecture', title: 'Supervisor orchestration',
-    desc: 'A central supervisor delegates sub-tasks to specialised workers, collects their results and consolidates the answer.',
-    use: 'Tasks that split cleanly into specialist sub-tasks.',
-    flow: 'Input, then a supervisor delegates to worker agents, results return to the supervisor, then Output.',
-    roles: [['Research worker', 'Executes the research sub-task.'], ['Supervisor', 'Delegates, collects and consolidates.'], ['Writing worker', 'Executes the writing sub-task.']] },
-  { id: 'hierarchical', tab: 'Hierarchical', group: 1, kind: 'Agentic architecture', title: 'Hierarchical orchestration',
-    desc: 'Supervisors are layered: a root supervisor delegates to team leads, who delegate to their own workers. Results roll back up the tree.',
-    use: 'Large problems that map onto teams or departments.',
-    flow: 'Root supervisor, then department supervisors, then worker agents; results return up through the hierarchy, then Output.',
-    roles: [['Data team lead', 'Supervises the ingest and quality workers.'], ['Root supervisor', 'Splits the goal and aggregates the result.'], ['Reporting team lead', 'Supervises the chart and writer workers.']] },
-  { id: 'router', tab: 'Router', group: 1, kind: 'Agentic architecture', title: 'Router orchestration',
-    desc: 'A router classifies each request once and sends it down the single best path. Ownership is decided up front, not transferred later.',
-    use: 'High-volume requests with clear categories.',
-    flow: 'Input, then a router selects exactly one of Agent A, B or C, then Output.',
-    roles: [['Billing agent', 'Handles billing requests.'], ['Tech-support agent', 'Handles technical requests.'], ['Sales agent', 'Handles sales requests.']] },
-  { id: 'swarm', tab: 'Swarm', group: 1, kind: 'Agentic architecture', title: 'Swarm orchestration',
-    desc: 'Peer agents communicate directly and delegate work to each other dynamically. There is no permanent central supervisor.',
-    use: 'Exploratory work where the best next agent changes as the task evolves.',
-    flow: 'Input enters a network of peer agents that talk to each other directly and collaborate, then Output.',
-    roles: [['Research peer', 'Starts tasks and answers fact checks.'], ['Analyst peer', 'Analyses and delegates onward.'], ['Writer peer', 'Writes up and can finish the task.']] },
-  { id: 'planner', tab: 'Planner–executor', group: 1, kind: 'Agentic architecture', title: 'Planner–executor orchestration',
-    desc: 'A planner writes the execution plan and an executor carries it out, asking the planner to re-plan when a step fails.',
-    use: 'Multi-step tasks where conditions can change mid-run.',
-    flow: 'Input, then a planner writes an execution plan, then an executor runs it, then Output; the executor returns to the planner when re-planning is needed.',
-    roles: [null, ['Planner', 'Writes and revises the execution plan.'], ['Executor', 'Runs each step and reports failures.']] },
-
-  { id: 'evaluator', tab: 'Evaluator–optimizer', group: 2, kind: 'Reasoning & quality pattern', title: 'Evaluator–optimizer orchestration',
-    desc: 'A generator produces a result and an evaluator scores it. Feedback loops back to the generator until the quality bar is met.',
-    use: 'Content and code where quality can be measured.',
-    flow: 'Input, then a generator, then an evaluator and a quality check: pass goes to the output, fail sends feedback to the generator and repeats.',
-    roles: [null, ['Generator', 'Drafts, then improves from feedback.'], ['Evaluator', 'Scores each version against criteria.']] },
-  { id: 'makerchecker', tab: 'Maker–checker', group: 2, kind: 'Reasoning & quality pattern', title: 'Maker–checker orchestration',
-    desc: 'A maker creates a deliverable or proposes an action; an independent checker validates it against set rules: approve, send back for rework, or reject.',
-    use: 'Regulated work that needs independent, four-eyes control.',
-    flow: 'Input, then a maker agent, then a checker agent validates: approved goes to output, rework returns to the maker, rejected terminates.',
-    roles: [['Maker', 'Prepares the payment request.'], null, ['Checker', 'Independently validates it against the rules.']] },
-  { id: 'reflection', tab: 'Reflection', group: 2, kind: 'Reasoning & quality pattern', title: 'Reflection pattern',
-    desc: 'One agent critiques its own draft, finds weaknesses and refines it before answering. Generation, review and refinement stay inside the same agent.',
-    use: 'Better answers without adding more agents.',
-    flow: 'Input, then one agent generates, reviews itself and refines, repeating review and refinement if needed, then Output.',
-    roles: [null, ['Self-reflecting agent', 'Generates, reviews its own work and refines it.'], null] },
-  { id: 'react', tab: 'ReAct', group: 2, kind: 'Reasoning & quality pattern', title: 'ReAct (reasoning and acting) pattern',
-    desc: 'An agent loops through reasoning, acting with a tool and observing the result, deciding each next step until the task is complete.',
-    use: 'Tool-heavy tasks where each step depends on what was just learned.',
-    flow: 'Input, then reason, act using tools, observe the result and check if the task is complete: if not, reason again; if yes, Output.',
-    roles: [null, ['ReAct agent', 'Thinks, calls a tool, observes, repeats.'], null] },
-
-  { id: 'consensus', tab: 'Consensus', group: 3, kind: 'Coordination mechanism', title: 'Consensus orchestration',
-    desc: 'Agents produce recommendations independently; a voting or agreement mechanism consolidates them into one decision.',
-    use: 'High-stakes decisions where you want to reduce single-model errors.',
-    flow: 'Input goes to Agents A, B and C independently; their recommendations go to a consensus mechanism, then a final decision.',
-    roles: [['Voter', 'Recommends option A.'], ['Voter', 'Recommends option B.'], ['Voter', 'Recommends option A.']] },
-  { id: 'debate', tab: 'Debate', group: 3, kind: 'Coordination mechanism', title: 'Debate orchestration',
-    desc: 'Agents argue opposing positions and rebut each other; a judge weighs the arguments and decides.',
-    use: 'Decisions with real trade-offs, and stress-testing conclusions.',
-    flow: 'Input, then Agent A and Agent B exchange arguments both ways, then a judge agent, then a final decision.',
-    roles: [['Argues for', 'Makes the case to build.'], ['Judge', 'Weighs both sides and decides.'], ['Argues against', 'Makes the case to buy.']] },
-
-  { id: 'event', tab: 'Event-driven', group: 4, kind: 'Execution model', title: 'Event-driven orchestration',
-    desc: 'Business events, messages or schedules trigger subscribed agents through an event bus. Agents run asynchronously, each on its own clock.',
-    use: 'Reacting to system changes in real time, at scale.',
-    flow: 'Business events go to an event bus or message queue, which triggers the subscribed agents asynchronously, producing actions or results.',
-    roles: [['Order agent', 'Subscribed to order events.'], ['Report agent', 'Subscribed to the nightly schedule.'], ['Notification agent', 'Also subscribed to order events.']] },
-  { id: 'human', tab: 'Human in the loop', group: 4, kind: 'Governance approach', title: 'Human-in-the-loop (HITL)',
-    desc: 'A person reviews, approves or adds input before a consequential action runs. The workflow pauses until the decision arrives.',
-    use: 'Payments, publishing and any action that needs accountability. Can be added to any pattern.',
-    flow: 'Input, then an AI agent, then human review: approved executes the action, revision returns to the agent, rejected terminates.',
-    roles: [null, ['AI agent', 'Proposes the action and revises it when asked.'], ['Action executor', 'Runs the action only after approval.']] },
-  { id: 'hybrid', tab: 'Hybrid', group: 4, kind: 'Composite architecture', title: 'Hybrid orchestration',
-    desc: 'Several patterns combined in one architecture: supervisor delegation, parallel specialists, aggregation, evaluation and human approval.',
-    use: 'Complex business processes with quality and governance requirements.',
-    flow: 'Input, then a supervisor, then parallel specialist agents, then aggregated results, then an evaluator, then human approval, then Output.',
-    roles: [['Research specialist', 'Works in parallel with Pixel.'], ['Supervisor & evaluator', 'Delegates, then evaluates the merged result.'], ['Analysis specialist', 'Works in parallel with Bolt.']] },
-];
 const first = patterns[0];
+// Type badge: patterns outside Microsoft Agent Framework say so explicitly.
+const kindLabel = (p: P) => (p.group === 0 ? p.kind : `Agentic AI pattern · ${p.kind}`);
+// Technical specifications live in src/data/agentic-patterns.ts (one record per pattern id).
+// specOpen: open the specification panel by default (tool page). deepLink: keep ?pattern=<slug> in the URL and
+// honour it on load / back / forward (tool page only). sharePath: the page "Copy link" points to (base path included).
+interface Props { specOpen?: boolean; deepLink?: boolean; sharePath?: string }
+const { specOpen = false, deepLink = false, sharePath } = Astro.props;
+const specs = patterns.map(p => specById.get(p.id)).filter((s): s is NonNullable<typeof s> => !!s);
+if (import.meta.env.DEV && specs.length !== patterns.length) console.warn('[AboutRobot] missing pattern specifications', patterns.map(p => p.id).filter(id => !specById.has(id)));
+const meter = (l: Level) => ({ Low: 1, Medium: 2, High: 3 })[l];
+const tabOf = (id: string) => patterns.find(p => p.id === id)?.tab ?? id;
+// "How to read this simulation": samples drawn with the diagram's own classes (.ag-d-edge / .ag-d-node), so the guide
+// always matches the real diagrams. Lit (highlighted) edge colours are shown, as during a run.
+const LEGEND_EDGES: [string, string, string][] = [
+  ['flow', 'flow', 'Flow: work moves this way'], ['bi', 'flow', 'Two-way: a request and its reply'],
+  ['cond', 'flow', 'Conditional route: only one is taken'], ['async', 'flow', 'Event subscription: triggered when the event happens'],
+  ['fb', 'fb', 'Loop back: feedback, retry or re-plan'], ['yes', 'yes', 'Pass or approved'], ['stop', 'stop', 'Reject or terminate'],
+];
+const LEGEND_NODES: [string, string][] = [
+  ['a1', 'Agent (colour matches Bolt, Nova or Pixel)'], ['agent', 'Other agent (not shown on stage)'], ['dec', 'Decision point'],
+  ['human', 'Human approval'], ['tool', 'Tool or data source'], ['hub', 'Shared component (conversation, ledger, aggregator)'], ['event', 'Event'], ['end', 'Termination'],
+];
+const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', yes: '#3ddc97', stop: '#ff6b6b' };
 ---
-<div class="agent-stage" data-patterns={JSON.stringify(patterns)}>
+<div class="agent-stage" data-patterns={JSON.stringify(patterns)} data-deeplink={String(deepLink)} data-share-path={sharePath} data-site-name={site.name}>
   <div class="ag-bar">
-    <span class="ag-live"><i aria-hidden="true"></i>Live demo</span>
-    <p class="ag-pick" id="ag-pick"><span><strong>Select an orchestration pattern</strong><span class="ag-pick-more"> to see how the agents work together</span></span></p>
+    <span class="ag-live"><i aria-hidden="true"></i>Interactive simulation</span>
+    <p class="ag-pick" id="ag-pick"><span><strong>Select a pattern</strong><span class="ag-pick-more"> to run its workflow simulation</span></span></p>
     <span class="ag-count" aria-live="polite">Pattern <b>1</b> of {patterns.length}</span>
+    <button type="button" class="ag-copy" title="Copy a link that opens this pattern"><span class="ag-copy-ico" aria-hidden="true"></span><span class="ag-copy-t">Copy link</span></button>
+    <span class="sr-only ag-copy-live" role="status"></span>
   </div>
+  <p class="ag-notice" role="status" hidden></p>
   <div class="ag-tabsrow">
-    <div class="ag-tabs" role="tablist" aria-label="Orchestration and agentic workflow patterns" aria-describedby="ag-pick">
+    <div class="ag-tabs" role="tablist" aria-label="Agentic AI patterns" aria-describedby="ag-pick">
       {groups.map((g, gi) => (
         <div class:list={['ag-fam', gi === 0 && 'is-maf']} role="presentation">
           <span class="ag-fam-label" id={`ag-fam-${gi}`}>{g.label}</span>
@@ -154,7 +67,7 @@ const first = patterns[0];
       ))}
     </div>
     <label class="ag-select-wrap">
-      <span class="sr-only">Orchestration pattern</span>
+      <span class="sr-only">Agentic AI pattern</span>
       <select class="ag-select" aria-describedby="ag-pick">
         {groups.map((g, gi) => (
           <optgroup label={g.label}>
@@ -177,6 +90,65 @@ const first = patterns[0];
       <p class="ag-caption" aria-hidden="true"></p>
       <span class="ag-hint" aria-hidden="true">Hover or tap a robot</span>
     </div>
+    <div class="ag-run">
+      <div class="ag-run-ctrl" role="group" aria-label="Playback controls" aria-keyshortcuts="ArrowLeft ArrowRight">
+        <button type="button" class="ag-ctl" data-ctl="prev" disabled><span class="ag-ctl-ico is-prev" aria-hidden="true"></span><span class="ag-ctl-lbl">Previous step</span></button>
+        <button type="button" class="ag-ctl ag-ctl-main" data-ctl="play"><span class="ag-ctl-ico is-pause" aria-hidden="true"></span><span class="ag-ctl-t">Pause</span></button>
+        <button type="button" class="ag-ctl" data-ctl="step"><span class="ag-ctl-ico is-step" aria-hidden="true"></span><span class="ag-ctl-lbl">Next step</span></button>
+        <button type="button" class="ag-ctl" data-ctl="restart"><span class="ag-ctl-ico is-restart" aria-hidden="true"></span><span class="ag-ctl-lbl">Restart</span></button>
+      </div>
+      <fieldset class="ag-speed">
+        <legend class="sr-only">Playback speed</legend>
+        {[0.5, 1, 1.5, 2].map(v => <label><input type="radio" name="ag-speed" value={v} checked={v === 1} /><span>{v}×</span></label>)}
+      </fieldset>
+      <div class="ag-progress" role="progressbar" aria-label="Workflow progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div>
+      <div class="ag-run-state" aria-hidden="true">
+        <span class="ag-run-step">Step <b class="ag-run-n">1</b> of <b class="ag-run-of">–</b></span>
+        <span class="ag-mode" data-mode="seq">Ready</span>
+        <span class="ag-run-active"><span class="ag-run-lbl">Active</span>
+          {team.map((r, i) => <span class="ag-run-agent" data-agent={i} style={`--c:${r.color}`} hidden>{r.name}</span>)}
+          <span class="ag-run-parts"></span>
+        </span>
+      </div>
+      <p class="sr-only ag-run-live" aria-live="off"></p>
+    </div>
+    <details class="ag-howto">
+      <summary><span class="ag-howto-ico" aria-hidden="true">?</span><span class="ag-howto-title">How to read this simulation</span><span class="ag-spec-toggle" aria-hidden="true"></span></summary>
+      <div class="ag-howto-body">
+        <svg class="ag-lg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+          {Object.entries(MARKER_COLORS).map(([k, c]) => <marker id={`aglg-m-${k}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 z" fill={c} /></marker>)}
+        </defs></svg>
+        <div class="ag-howto-col">
+          <h3>On the stage</h3>
+          <ul class="ag-howto-list">
+            <li><span class="ag-lg-sample"><i class="ag-lg-cube"></i></span><span><b>Cube</b>: the request or data being worked on. It moves between agents as the work does.</span></li>
+            <li><span class="ag-lg-sample"><span class="ag-lg-tag"><i></i>Nova</span></span><span><b>Glowing name tag</b>: the agent working right now. Dimmed agents are waiting.</span></li>
+            <li><span class="ag-lg-sample"><span class="ag-lg-talk"><i></i><i></i><i></i></span></span><span><b>Typing dots</b>: an agent is speaking in a conversation.</span></li>
+            <li><span class="ag-lg-sample"><span class="ag-lg-pill">Input</span></span><span><b>Labels</b>: where work enters, leaves or meets (conversation, aggregator, vote).</span></li>
+            <li><span class="ag-lg-sample"><span class="ag-lg-card">Approve?</span></span><span><b>Approval card</b>: the run waits for your decision. Nothing approves it for you.</span></li>
+          </ul>
+          <h3>Controls and status</h3>
+          <p class="ag-howto-p">The bar under the stage shows the <b>step</b>, how it runs (<b>Sequential</b>, <b>Parallel</b>, <b>Loop back</b>…) and which agents are <b>active</b>. Pause, then use <b>Next step</b> and <b>Previous step</b> to go at your own pace. The caption on the stage says what is happening in each step.</p>
+        </div>
+        <div class="ag-howto-col">
+          <h3>In the workflow diagram</h3>
+          <ul class="ag-howto-list is-edges">
+            {LEGEND_EDGES.map(([k, m, label]) => (
+              <li><svg class="ag-lg-svg" viewBox="0 0 46 14" width="46" height="14" aria-hidden="true"><g class={`ag-d-edge k-${k} lit`}><path d="M4 7 L40 7" marker-end={`url(#aglg-m-${m})`} {...(k === 'bi' ? { 'marker-start': `url(#aglg-m-${m})` } : {})} /></g></svg><span>{label}</span></li>
+            ))}
+          </ul>
+          <ul class="ag-howto-list is-nodes">
+            {LEGEND_NODES.map(([k, label]) => (
+              <li><svg class="ag-lg-svg" viewBox="0 0 46 22" width="46" height="22" aria-hidden="true">{k === 'a1'
+                ? ['a0', 'a1', 'a2'].map((a, j) => <g class={`ag-d-node k-${a} on`} transform={`translate(${8 + j * 15} 11)`}><rect x="-6" y="-7" width="12" height="14" rx="3" /></g>)
+                : <g class={`ag-d-node k-${k}`} transform="translate(23 11)">{k === 'dec' ? <polygon points="0 -9 18 0 0 9 -18 0" /> : <rect x="-18" y="-8" width="36" height="16" rx={['hub', 'event', 'end'].includes(k) ? 8 : 4} />}</g>}</svg><span>{label}</span></li>
+            ))}
+            <li><svg class="ag-lg-svg" viewBox="0 0 46 22" width="46" height="22" aria-hidden="true"><circle class="ag-d-token" cx="23" cy="11" r="4.5" /></svg><span>Moving dot: where the work is right now. Paths it has travelled stay highlighted.</span></li>
+          </ul>
+        </div>
+        <button type="button" class="ag-howto-ok">Got it</button>
+      </div>
+    </details>
     <div class="ag-approve" role="group" aria-labelledby="ag-approve-title" hidden>
       <span class="ag-approve-title" id="ag-approve-title"><i aria-hidden="true"></i>Approval needed</span>
       <p class="ag-approve-text"></p>
@@ -190,13 +162,29 @@ const first = patterns[0];
     <div class="ag-ledger" aria-hidden="true" hidden><span class="ag-ledger-title"></span><ol></ol></div>
     <div class="ag-legend">
       <div class="ag-about">
-        <span class:list={['ag-kind', { 'is-maf': first.kind === MAF }]}>{first.kind}</span>
+        <span class:list={['ag-kind', { 'is-maf': first.kind === MAF }]}>{kindLabel(first)}</span>
         <h3 class="ag-ptitle">{first.title}</h3>
         <p class="ag-pdesc">{first.desc}</p>
         <p class="ag-use"><strong>Good for:</strong> <span>{first.use}</span></p>
+        <div class="ag-plain">
+          <span class="ag-plain-k">In plain terms</span>
+          <p class="ag-analogy">{first.analogy}</p>
+        </div>
+        <div class="ag-confuse">
+          <span class="ag-plain-k" id="ag-confuse-k">Often confused with</span>
+          <ul class="ag-confuse-list" aria-labelledby="ag-confuse-k">
+            {first.confusedWith.map(c => <li><button type="button" class="ag-confuse-go" data-goto={c.id} aria-label={`Show the ${tabOf(c.id)} pattern`}>{tabOf(c.id)}</button><span>{c.text}</span></li>)}
+          </ul>
+        </div>
       </div>
       <figure class="ag-flow">
-        <figcaption class="ag-flow-cap">Workflow</figcaption>
+        <figcaption class="ag-flow-cap"><span>Workflow</span>
+          <span class="ag-dl" role="group" aria-label="Download this workflow diagram">
+            <button type="button" class="ag-dl-btn" data-dl="svg" title="Download as SVG (scalable)"><span class="ag-dl-ico" aria-hidden="true"></span><span class="ag-dl-t">SVG</span></button>
+            <button type="button" class="ag-dl-btn" data-dl="png" title="Download as high-resolution PNG"><span class="ag-dl-ico" aria-hidden="true"></span><span class="ag-dl-t">PNG</span></button>
+          </span>
+          <span class="sr-only ag-dl-live" role="status"></span>
+        </figcaption>
         <div class="ag-flow-scroll"><svg class="ag-diagram" role="img" aria-label={`Workflow: ${first.flow}`}></svg></div>
       </figure>
       <ol class="ag-roles">
@@ -205,11 +193,75 @@ const first = patterns[0];
         ))}
       </ol>
     </div>
+    <details class="ag-spec" open={specOpen}>
+      <summary>
+        <span class="ag-spec-title">Technical specification</span>
+        {specs.map(sp => (
+          <span class="ag-spec-chips" data-spec={sp.id} hidden={sp.id !== first.id}>
+            <span class:list={['ag-support', `is-${sp.support}`]}>{SUPPORT_LABEL[sp.support]}</span>
+            <span class="ag-chip">Complexity <b>{sp.complexity}</b></span>
+            <span class="ag-chip">Latency <b>{sp.latency.level}</b></span>
+            <span class="ag-chip">Predictability <b>{sp.predictability.level}</b></span>
+          </span>
+        ))}
+        <span class="ag-spec-toggle" aria-hidden="true"></span>
+      </summary>
+      {specs.map(sp => (
+        <div class="ag-spec-body" data-spec={sp.id} hidden={sp.id !== first.id}>
+          <p class="ag-spec-tech">{sp.technical}</p>
+          <p class="ag-spec-support"><span class:list={['ag-support', `is-${sp.support}`]}>{SUPPORT_LABEL[sp.support]}</span> {sp.supportNote}</p>
+          <dl class="ag-facts">
+            <div><dt>Category</dt><dd>{sp.category}</dd></div>
+            <div><dt>Execution model</dt><dd>{sp.execution}</dd></div>
+            <div><dt>Coordination</dt><dd>{sp.coordination}</dd></div>
+            <div><dt>Complexity</dt><dd><span class="ag-meter" data-n={meter(sp.complexity)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.complexity}</dd></div>
+            <div><dt>Relative latency</dt><dd><span class="ag-meter" data-n={meter(sp.latency.level)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.latency.level} · <span class="ag-muted">{sp.latency.note}</span></dd></div>
+            <div><dt>Predictability</dt><dd><span class="ag-meter" data-n={meter(sp.predictability.level)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.predictability.level} · <span class="ag-muted">{sp.predictability.note}</span></dd></div>
+            <div class="ag-facts-wide"><dt>Scalability</dt><dd>{sp.scalability}</dd></div>
+            <div class="ag-facts-wide"><dt>Human intervention</dt><dd><strong>{sp.human.level}</strong> · <span class="ag-muted">{sp.human.note}</span></dd></div>
+          </dl>
+          <div class="ag-acc-list">
+            <details class="ag-acc"><summary>When to use · when to avoid</summary>
+              <div class="ag-acc-cols"><div><h4>Use when</h4><ul>{sp.whenToUse.map(x => <li>{x}</li>)}</ul></div><div><h4>Avoid when</h4><ul class="is-neg">{sp.whenToAvoid.map(x => <li>{x}</li>)}</ul></div></div>
+            </details>
+            <details class="ag-acc"><summary>Advantages · limitations and trade-offs</summary>
+              <div class="ag-acc-cols"><div><h4>Advantages</h4><ul>{sp.advantages.map(x => <li>{x}</li>)}</ul></div><div><h4>Limitations and trade-offs</h4><ul class="is-neg">{sp.limitations.map(x => <li>{x}</li>)}</ul></div></div>
+            </details>
+            <details class="ag-acc"><summary>Enterprise use cases</summary><ul>{sp.useCases.map(x => <li>{x}</li>)}</ul></details>
+            <details class="ag-acc"><summary>Security and governance</summary><ul>{sp.security.map(x => <li>{x}</li>)}</ul></details>
+            <details class="ag-acc"><summary>Failure handling and recovery</summary><ul>{sp.failure.map(x => <li>{x}</li>)}</ul></details>
+            <details class="ag-acc"><summary>Implementation technologies</summary>
+              <table class="ag-impl"><thead><tr><th scope="col">Technology</th><th scope="col">Support</th><th scope="col">How</th></tr></thead>
+                <tbody>{sp.implementations.map(im => <tr><th scope="row">{im.tech}</th><td><span class:list={['ag-support', `is-${im.support}`]}>{SUPPORT_LABEL[im.support]}</span></td><td>{im.note}</td></tr>)}</tbody>
+              </table>
+            </details>
+            <details class="ag-acc"><summary>Official documentation</summary>
+              <ul class="ag-docs">{sp.docs.map(d => <li><a href={d.url} target="_blank" rel="noopener">{d.label}<span class="ext-ico" aria-hidden="true"></span></a>{d.kind === 'research' && <span class="ag-research">Research paper</span>}</li>)}</ul>
+            </details>
+          </div>
+        </div>
+      ))}
+    </details>
+    <!-- Developer implementation: Python / C# (Agent Framework), Foundry, Copilot Studio. Loaded on demand from
+         /tools/agentic-ai-patterns/implementation/<id>.json (data: src/data/pattern-implementations.ts). -->
+    <details class="ag-spec ag-dev">
+      <summary>
+        <span class="ag-spec-title">Developer implementation</span>
+        <span class="ag-dev-keys" aria-hidden="true">
+          <span class="ag-vbadge is-verified">Verified</span><span class="ag-vbadge is-illustrative">Illustrative</span><span class="ag-vbadge is-conceptual">Conceptual</span>
+        </span>
+        <span class="ag-spec-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="ag-dev-body"><p class="ag-dev-status">Open to load the implementation guide for this pattern.</p></div>
+      <p class="sr-only ag-dev-live" role="status"></p>
+    </details>
   </div>
 </div>
 
 <script>
   import type * as T from 'three';
+  import { DIAGRAMS, drawDiagram, svgEl as mk, type NK, type DEdge } from '../lib/pattern-diagrams';
+  import type { ExportInfo } from '../lib/diagram-export';
 
   const JOKES = [
     'Why did the AI agent cross the road? It was grounded on the other side.',
@@ -258,7 +310,7 @@ const first = patterns[0];
   if (host) {
     const team: { name: string }[] = JSON.parse(host.dataset.team || '[]');
     const stage = host.closest<HTMLElement>('.agent-stage')!;
-    type PText = { id: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: ([string, string] | null)[] };
+    type PText = { id: string; slug: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: ([string, string] | null)[]; analogy: string; confusedWith: { id: string; text: string }[] };
     const ptext: PText[] = JSON.parse(stage.dataset.patterns || '[]');
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('.ag-tab')];
     const countEl = stage.querySelector<HTMLElement>('.ag-count b');
@@ -272,199 +324,58 @@ const first = patterns[0];
     const approveEl = stage.querySelector<HTMLElement>('.ag-approve')!;
     const approveTimer = approveEl.querySelector<HTMLElement>('.ag-approve-timer')!;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // ---- Workflow diagrams (inline SVG, same visual language as the Expertise illustrations) ----
-    // Node kinds: io (input/output), a0/a1/a2 (Bolt/Nova/Pixel), agent (other agents), tool, hub (bus, ledger,
-    // aggregator, conversation), dec (decision), human, end (terminate), event. Edge kinds: flow (one-way),
-    // bi (information exchanged both ways), cond (conditional route), async (subscription), fb (feedback loop),
-    // yes (pass/approved exit), stop (reject/terminate).
-    type NK = 'io' | 'a0' | 'a1' | 'a2' | 'agent' | 'tool' | 'hub' | 'dec' | 'human' | 'end' | 'event';
-    type EK = 'flow' | 'bi' | 'cond' | 'async' | 'fb' | 'yes' | 'stop';
-    type DN = { id: string; x: number; y: number; t: string; k: NK };
-    type DE = { id: string; a: string; b: string; k: EK; label?: string; bend: number };
-    type DG = { w: number; h: number; nodes: DN[]; edges: DE[]; box?: [number, number, number, number, string] };
-    const N = (id: string, x: number, y: number, t: string, k: NK): DN => ({ id, x, y, t, k });
-    const E = (id: string, a: string, b: string, k: EK = 'flow', label?: string, bend = 0): DE => ({ id, a, b, k, label, bend });
-    const DIAGRAMS: DG[] = [
-      { w: 700, h: 130, nodes: [N('in', 55, 65, 'Input', 'io'), N('b', 200, 65, 'Bolt · Ingest', 'a0'), N('n', 355, 65, 'Nova · Clean', 'a1'), N('p', 510, 65, 'Pixel · Format', 'a2'), N('out', 645, 65, 'Output', 'io')],
-        edges: [E('e1', 'in', 'b'), E('e2', 'b', 'n'), E('e3', 'n', 'p'), E('e4', 'p', 'out')] },
-      { w: 700, h: 190, nodes: [N('in', 55, 95, 'Input', 'io'), N('b', 260, 35, 'Bolt · Quality check', 'a0'), N('n', 260, 95, 'Nova · Anomaly scan', 'a1'), N('p', 260, 155, 'Pixel · Trend analysis', 'a2'), N('agg', 470, 95, 'Aggregate results', 'hub'), N('out', 630, 95, 'Output', 'io')],
-        edges: [E('s0', 'in', 'b'), E('s1', 'in', 'n'), E('s2', 'in', 'p'), E('m0', 'b', 'agg'), E('m1', 'n', 'agg'), E('m2', 'p', 'agg'), E('o', 'agg', 'out')] },
-      { w: 700, h: 185, nodes: [N('in', 55, 140, 'Input', 'io'), N('chat', 350, 140, 'Shared conversation', 'hub'), N('b', 185, 40, 'Bolt · Reviewer', 'a0'), N('n', 350, 40, 'Nova · Chat manager', 'a1'), N('p', 520, 40, 'Pixel · Contributor', 'a2'), N('out', 630, 140, 'Final response', 'io')],
-        edges: [E('i', 'in', 'chat'), E('cb', 'chat', 'b', 'bi'), E('cn', 'chat', 'n', 'bi', 'moderates'), E('cp', 'chat', 'p', 'bi'), E('o', 'chat', 'out')] },
-      { w: 700, h: 200, nodes: [N('in', 55, 100, 'Input', 'io'), N('b', 195, 100, 'Bolt · Triage', 'a0'), N('n', 420, 40, 'Nova · Data specialist', 'a1'), N('p', 420, 160, 'Pixel · Reporting specialist', 'a2'), N('out', 640, 100, 'Output', 'io')],
-        edges: [E('e0', 'in', 'b'), E('h1', 'b', 'n', 'flow', 'hand off'), E('h2', 'b', 'p', 'flow', 'hand off'), E('h3', 'n', 'p', 'flow', 'hand off again'), E('o1', 'n', 'out'), E('o2', 'p', 'out')] },
-      { w: 700, h: 215, nodes: [N('obj', 55, 120, 'Objective', 'io'), N('mgr', 200, 120, 'Nova · Manager', 'a1'), N('led', 200, 35, 'Task ledger', 'hub'), N('b', 395, 60, 'Bolt · Research', 'a0'), N('p', 395, 180, 'Pixel · Build', 'a2'), N('dec', 540, 120, 'Goal met?', 'dec'), N('out', 662, 120, 'Output', 'io')],
-        edges: [E('o0', 'obj', 'mgr'), E('pl', 'mgr', 'led', 'bi', 'plan'), E('db', 'mgr', 'b', 'bi', 'delegate'), E('dp', 'mgr', 'p', 'bi', 'delegate'), E('ev', 'mgr', 'dec', 'flow', 'evaluate'), E('rp', 'dec', 'led', 'fb', 'no · re-plan', 110), E('ok', 'dec', 'out', 'yes', 'yes')] },
-
-      { w: 700, h: 205, nodes: [N('in', 55, 110, 'Input', 'io'), N('ag', 300, 110, 'Nova · AI agent', 'a1'), N('t1', 175, 32, 'Web search', 'tool'), N('t2', 430, 32, 'Knowledge base', 'tool'), N('t3', 300, 185, 'CRM API', 'tool'), N('out', 640, 110, 'Output', 'io')],
-        edges: [E('i', 'in', 'ag'), E('k1', 'ag', 't1', 'bi'), E('k2', 'ag', 't2', 'bi'), E('k3', 'ag', 't3', 'bi'), E('o', 'ag', 'out')] },
-      { w: 700, h: 200, nodes: [N('in', 55, 100, 'Input', 'io'), N('sup', 225, 100, 'Nova · Supervisor', 'a1'), N('w1', 470, 40, 'Bolt · Research worker', 'a0'), N('w2', 470, 160, 'Pixel · Writing worker', 'a2'), N('out', 655, 100, 'Output', 'io')],
-        edges: [E('i', 'in', 'sup'), E('d1', 'sup', 'w1', 'bi', 'task ⇄ result'), E('d2', 'sup', 'w2', 'bi', 'task ⇄ result'), E('o', 'sup', 'out')] },
-      { w: 700, h: 215, nodes: [N('in', 60, 32, 'Input', 'io'), N('root', 300, 32, 'Nova · Root supervisor', 'a1'), N('out', 560, 32, 'Output', 'io'), N('l1', 175, 108, 'Bolt · Data lead', 'a0'), N('l2', 440, 108, 'Pixel · Reporting lead', 'a2'), N('w1', 80, 185, 'Ingest worker', 'agent'), N('w2', 235, 185, 'Quality worker', 'agent'), N('w3', 380, 185, 'Chart worker', 'agent'), N('w4', 530, 185, 'Writer worker', 'agent')],
-        edges: [E('i', 'in', 'root'), E('r1', 'root', 'l1', 'bi'), E('r2', 'root', 'l2', 'bi'), E('a1', 'l1', 'w1', 'bi'), E('a2', 'l1', 'w2', 'bi'), E('a3', 'l2', 'w3', 'bi'), E('a4', 'l2', 'w4', 'bi'), E('o', 'root', 'out')] },
-      { w: 700, h: 200, nodes: [N('in', 55, 100, 'Input', 'io'), N('rt', 200, 100, 'Router', 'dec'), N('b', 425, 40, 'Bolt · Billing agent', 'a0'), N('n', 425, 100, 'Nova · Tech support', 'a1'), N('p', 425, 160, 'Pixel · Sales agent', 'a2'), N('out', 640, 100, 'Output', 'io')],
-        edges: [E('i', 'in', 'rt'), E('rb', 'rt', 'b', 'cond', 'billing'), E('rn', 'rt', 'n', 'cond', 'technical'), E('rp', 'rt', 'p', 'cond', 'sales'), E('ob', 'b', 'out'), E('on', 'n', 'out'), E('op', 'p', 'out')] },
-      { w: 700, h: 205, nodes: [N('in', 55, 105, 'Input', 'io'), N('b', 215, 45, 'Bolt · Research peer', 'a0'), N('n', 480, 45, 'Nova · Analyst peer', 'a1'), N('p', 345, 165, 'Pixel · Writer peer', 'a2'), N('out', 640, 140, 'Output', 'io')],
-        edges: [E('i', 'in', 'b'), E('bn', 'b', 'n', 'bi'), E('bp', 'b', 'p', 'bi'), E('np', 'n', 'p', 'bi'), E('on', 'n', 'out'), E('op', 'p', 'out')] },
-      { w: 700, h: 170, nodes: [N('in', 55, 70, 'Input', 'io'), N('pl', 195, 70, 'Nova · Planner', 'a1'), N('plan', 355, 70, 'Execution plan', 'hub'), N('ex', 515, 70, 'Pixel · Executor', 'a2'), N('out', 645, 70, 'Output', 'io')],
-        edges: [E('i', 'in', 'pl'), E('mk', 'pl', 'plan', 'flow', 'writes'), E('rd', 'plan', 'ex', 'flow', 'runs'), E('o', 'ex', 'out'), E('fb', 'ex', 'pl', 'fb', 're-plan request', -75)] },
-
-      { w: 720, h: 175, nodes: [N('in', 55, 70, 'Input', 'io'), N('gen', 182, 70, 'Nova · Generator', 'a1'), N('ev', 345, 70, 'Pixel · Evaluator', 'a2'), N('dec', 505, 70, 'Quality OK?', 'dec'), N('out', 662, 70, 'Final output', 'io')],
-        edges: [E('i', 'in', 'gen'), E('g', 'gen', 'ev'), E('c', 'ev', 'dec', 'flow', 'score'), E('pass', 'dec', 'out', 'yes', 'pass'), E('fail', 'dec', 'gen', 'fb', 'fail · feedback', -80)] },
-      { w: 710, h: 205, nodes: [N('in', 55, 70, 'Input', 'io'), N('mk', 185, 70, 'Bolt · Maker', 'a0'), N('ck', 345, 70, 'Pixel · Checker', 'a2'), N('dec', 495, 70, 'Meets rules?', 'dec'), N('out', 660, 70, 'Output', 'io'), N('end', 495, 175, 'Terminate', 'end')],
-        edges: [E('i', 'in', 'mk'), E('sub', 'mk', 'ck', 'flow', 'submits'), E('v', 'ck', 'dec'), E('ok', 'dec', 'out', 'yes', 'approved'), E('rw', 'dec', 'mk', 'fb', 'rework', 70), E('rj', 'dec', 'end', 'stop', 'rejected')] },
-      { w: 700, h: 175, box: [135, 22, 440, 132, 'Nova · one agent'], nodes: [N('in', 55, 95, 'Input', 'io'), N('gen', 215, 95, 'Generate', 'a1'), N('rev', 355, 95, 'Self-review', 'a1'), N('ref', 495, 95, 'Refine', 'a1'), N('out', 640, 95, 'Output', 'io')],
-        edges: [E('i', 'in', 'gen'), E('g1', 'gen', 'rev'), E('g2', 'rev', 'ref'), E('rp', 'ref', 'rev', 'fb', 'repeat if needed', 50), E('o', 'ref', 'out')] },
-      { w: 720, h: 225, nodes: [N('in', 50, 120, 'Input', 'io'), N('rs', 170, 120, 'Reason', 'a1'), N('act', 320, 120, 'Act · use tool', 'a1'), N('tool', 320, 35, 'Sales API', 'tool'), N('obs', 470, 120, 'Observe', 'a1'), N('dec', 605, 120, 'Done?', 'dec'), N('out', 605, 200, 'Output', 'io')],
-        edges: [E('i', 'in', 'rs'), E('ra', 'rs', 'act'), E('at', 'act', 'tool', 'bi'), E('ao', 'act', 'obs'), E('od', 'obs', 'dec'), E('no', 'dec', 'rs', 'fb', 'no · reason again', -90), E('yes', 'dec', 'out', 'yes', 'yes')] },
-
-      { w: 700, h: 195, nodes: [N('in', 55, 97, 'Input', 'io'), N('b', 255, 35, 'Bolt · Voter', 'a0'), N('n', 255, 97, 'Nova · Voter', 'a1'), N('p', 255, 160, 'Pixel · Voter', 'a2'), N('vote', 460, 97, 'Majority vote', 'hub'), N('out', 630, 97, 'Final decision', 'io')],
-        edges: [E('s0', 'in', 'b'), E('s1', 'in', 'n'), E('s2', 'in', 'p'), E('v0', 'b', 'vote', 'flow', 'A'), E('v1', 'n', 'vote', 'flow', 'B'), E('v2', 'p', 'vote', 'flow', 'A'), E('o', 'vote', 'out')] },
-      { w: 700, h: 200, nodes: [N('in', 55, 50, 'Input', 'io'), N('b', 205, 50, 'Bolt · For', 'a0'), N('p', 495, 50, 'Pixel · Against', 'a2'), N('jd', 350, 150, 'Nova · Judge', 'a1'), N('out', 560, 150, 'Final decision', 'io')],
-        edges: [E('i', 'in', 'b'), E('ab', 'b', 'p', 'bi', 'argue ⇄ rebut'), E('jb', 'b', 'jd'), E('jp', 'p', 'jd'), E('o', 'jd', 'out')] },
-
-      { w: 710, h: 215, nodes: [N('ev1', 85, 45, 'Order created', 'event'), N('ev2', 85, 170, 'Nightly schedule', 'event'), N('bus', 265, 107, 'Event bus', 'hub'), N('b', 460, 40, 'Bolt · Order agent', 'a0'), N('n', 460, 107, 'Nova · Report agent', 'a1'), N('p', 460, 175, 'Pixel · Notify agent', 'a2'), N('out', 640, 107, 'Actions & results', 'io')],
-        edges: [E('e1', 'ev1', 'bus'), E('e2', 'ev2', 'bus'), E('sb', 'bus', 'b', 'async', 'orders'), E('sn', 'bus', 'n', 'async', 'schedule'), E('sp', 'bus', 'p', 'async', 'orders'), E('ob', 'b', 'out'), E('on', 'n', 'out'), E('op', 'p', 'out')] },
-      { w: 720, h: 205, nodes: [N('in', 50, 75, 'Input', 'io'), N('ag', 178, 75, 'Nova · AI agent', 'a1'), N('hr', 340, 75, 'Human review', 'human'), N('ex', 528, 75, 'Pixel · Execute action', 'a2'), N('out', 680, 75, 'Output', 'io'), N('end', 340, 175, 'Terminate', 'end')],
-        edges: [E('i', 'in', 'ag'), E('sub', 'ag', 'hr', 'flow', 'proposes'), E('ok', 'hr', 'ex', 'yes', 'approved'), E('rv', 'hr', 'ag', 'fb', 'revise', 55), E('rj', 'hr', 'end', 'stop', 'rejected'), E('o', 'ex', 'out')] },
-      { w: 820, h: 215, nodes: [N('in', 40, 105, 'Input', 'io'), N('sup', 165, 105, 'Nova · Supervisor', 'a1'), N('b', 320, 45, 'Bolt · Research', 'a0'), N('p', 320, 165, 'Pixel · Analysis', 'a2'), N('agg', 455, 105, 'Aggregate', 'hub'), N('ev', 590, 105, 'Nova · Evaluator', 'a1'), N('hr', 755, 105, 'Human approval', 'human'), N('out', 755, 190, 'Output', 'io')],
-        edges: [E('i', 'in', 'sup'), E('d1', 'sup', 'b'), E('d2', 'sup', 'p'), E('m1', 'b', 'agg'), E('m2', 'p', 'agg'), E('e', 'agg', 'ev'), E('pass', 'ev', 'hr', 'yes', 'pass'), E('rw', 'hr', 'ev', 'fb', 'changes', -62), E('o', 'hr', 'out', 'yes', 'approved')] },
-    ];
-
-    const SVGNS = 'http://www.w3.org/2000/svg';
-    const svg = stage.querySelector<SVGSVGElement>('.ag-diagram')!;
-    const mk = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
-      const el = document.createElementNS(SVGNS, tag);
-      for (const k in attrs) el.setAttribute(k, String(attrs[k]));
-      parent?.appendChild(el);
-      return el as SVGGraphicsElement;
+    // Playback controls (WCAG 2.2.2: moving content can be paused): play / pause / resume, previous and next step,
+    // restart, speed (0.5×–2×) and a progress bar. Paused, the scene freezes on the current step and keeps its state;
+    // the step buttons pause playback first. Reduced motion: the simulation starts paused and only plays on request.
+    // Human approval gates always wait for a person: no control (or timer) can approve them. Wired in init().
+    const runEl = stage.querySelector<HTMLElement>('.ag-run')!;
+    const ctlPlay = runEl.querySelector<HTMLButtonElement>('[data-ctl="play"]')!;
+    const ctlPrev = runEl.querySelector<HTMLButtonElement>('[data-ctl="prev"]')!;
+    const ctlStep = runEl.querySelector<HTMLButtonElement>('[data-ctl="step"]')!;
+    const runLive = runEl.querySelector<HTMLElement>('.ag-run-live')!;
+    const progressEl = runEl.querySelector<HTMLElement>('.ag-progress')!, progressFill = progressEl.querySelector<HTMLElement>('i')!;
+    let paused = reduceMotion, speed = 1;
+    const ctl = { toggle: () => {}, step: () => {}, prev: () => {}, restart: () => {} };
+    const runInfo = { atStart: true, canPrev: false, waiting: false };            // kept current by the scene
+    const syncCtl = () => {
+      ctlPlay.querySelector('.ag-ctl-t')!.textContent = !paused ? 'Pause' : runInfo.atStart ? 'Play' : 'Resume';
+      ctlPlay.querySelector('.ag-ctl-ico')!.className = `ag-ctl-ico ${paused ? 'is-play' : 'is-pause'}`;
+      ctlPrev.disabled = !runInfo.canPrev;
+      ctlStep.disabled = runInfo.waiting;                                        // a decision is needed first
+      runLive.setAttribute('aria-live', paused || runInfo.waiting ? 'polite' : 'off');   // announce steps when walking manually, and approval stages
+      runEl.classList.toggle('is-paused', paused);
     };
-    type DEdge = { el: SVGPathElement; len: number; g: SVGGElement; a: string; b: string; k: EK };
+    ctlPlay.addEventListener('click', () => ctl.toggle());
+    ctlPrev.addEventListener('click', () => ctl.prev());
+    ctlStep.addEventListener('click', () => ctl.step());
+    runEl.querySelector('[data-ctl="restart"]')!.addEventListener('click', () => ctl.restart());
+    runEl.querySelectorAll<HTMLInputElement>('.ag-speed input').forEach(r => r.addEventListener('change', () => { if (r.checked) speed = Number(r.value) || 1; }));
+    // Keyboard: ← / → step through the workflow from anywhere in the control bar (radio buttons keep their own arrows).
+    runEl.addEventListener('keydown', e => {
+      if ((e.target as HTMLElement).matches('input') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ctl.prev(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); ctl.step(); }
+    });
+    syncCtl();
+
+    // ---- Workflow diagram (data and renderer shared with the comparison view: src/lib/pattern-diagrams.ts) ----
+    const svg = stage.querySelector<SVGSVGElement>('.ag-diagram')!;
     const dEdges = new Map<string, DEdge>();
     const dNodes = new Map<string, SVGGElement>();
     let tokenLayer: SVGGElement | null = null;
     let tokens: SVGCircleElement[] = [];
     let curDg: string[] = [];
-    // Phones: the same diagram laid out top to bottom. Steps (clusters of x) become rows and parallel branches
-    // (clusters of y) become up to three columns; long names wrap; curved loops get extra room to clear the nodes.
-    const vq = matchMedia('(max-width: 600px)');
-    const VW = 350, VSTEP = 84, VPAD = 42;
-    const clusterOf = (vals: number[], gap: number) => {
-      const groups: number[][] = [];
-      [...new Set(vals)].sort((a, b) => a - b).forEach(v => { const g = groups[groups.length - 1]; if (g && v - g[0] <= gap) g.push(v); else groups.push([v]); });
-      return (v: number) => groups.findIndex(g => g.includes(v));
-    };
-    // Hand-tuned phone layouts where the automatic grid can't route a loop cleanly (index = pattern number - 1).
-    const VFIX: Record<number, { pos?: Record<string, [number, number]>; bend?: Record<string, number> }> = {
-      4: { pos: { obj: [140, 42], mgr: [140, 126], led: [285, 126], b: [55, 210], p: [220, 210], dec: [140, 294], out: [140, 378] }, bend: { rp: 150 } },
-      2: { pos: { in: [175, 42], chat: [175, 126], out: [298, 126], b: [58, 226], n: [175, 226], p: [292, 226] } },
-      7: { pos: { in: [175, 42], root: [175, 126], out: [298, 126], l1: [92, 214], l2: [258, 214], w1: [44, 302], w2: [132, 302], w3: [218, 302], w4: [306, 302] } },
-      9: { pos: { in: [175, 42], b: [175, 126], n: [68, 212], p: [282, 212], out: [175, 298] } },
-      16: { pos: { in: [68, 42], b: [68, 126], p: [282, 126], jd: [175, 212], out: [175, 298] } },
-      18: { bend: { rv: 150 } },
-    };
-    const toVertical = (D: DG, idx: number): DG => {
-      const fix = VFIX[idx] ?? {};
-      const col = clusterOf(D.nodes.map(n => n.y), 30), row = clusterOf(D.nodes.map(n => n.x), 40);
-      const C = Math.max(...D.nodes.map(n => col(n.y))) + 1, R = Math.max(...D.nodes.map(n => row(n.x))) + 1;
-      const cx = (c: number) => (C === 1 ? VW / 2 : 58 + ((VW - 116) * c) / (C - 1));
-      const nodes = D.nodes.map(n => { const f = fix.pos?.[n.id]; return { ...n, x: f ? f[0] : cx(col(n.y)), y: f ? f[1] : VPAD + row(n.x) * VSTEP }; });
-      let box: DG['box'];
-      if (D.box) {
-        const [bx, by, bw, bh, t] = D.box;
-        const inBox = nodes.filter((_, k) => { const o = D.nodes[k]; return o.x >= bx && o.x <= bx + bw && o.y >= by && o.y <= by + bh; });
-        const ys = inBox.map(n => n.y), x0 = inBox[0]?.x ?? VW / 2;
-        box = [x0 - 92, Math.min(...ys) - 48, 184, Math.max(...ys) - Math.min(...ys) + 80, t];
-      }
-      const h = Math.max(VPAD * 2 + (R - 1) * VSTEP, ...nodes.map(n => n.y + VPAD));
-      return { w: VW, h, nodes, edges: D.edges.map(e => ({ ...e, bend: fix.bend?.[e.id] ?? e.bend * 1.5 })), box };
-    };
-    // Split a node name for the vertical layout: at " · " first, then at the space nearest the middle of long lines.
-    const wrapName = (t: string) => t.split(' · ').flatMap(line => {
-      if (line.length <= 11 || !line.includes(' ')) return [line];
-      const mid = line.length / 2; let at = -1;
-      [...line].forEach((ch, k) => { if (ch === ' ' && (at < 0 || Math.abs(k - mid) < Math.abs(at - mid))) at = k; });
-      return [line.slice(0, at), line.slice(at + 1)];
-    });
-    const nodeSize = (n: DN) => (n.k === 'dec' ? { w: n.t.length * 6.6 + 44, h: 44, dec: true } : { w: Math.max(56, n.t.length * 6.4 + 24), h: 30, dec: false });
+    const vq = matchMedia('(max-width: 600px)');                                 // phones: the vertical layout
     function renderDiagram(i: number) {
-      const vertical = vq.matches;
-      const D = vertical ? toVertical(DIAGRAMS[i], i) : DIAGRAMS[i];
-      svg.classList.toggle('is-v', vertical);
-      svg.replaceChildren(); dEdges.clear(); dNodes.clear(); tokens = []; curDg = [];
-      svg.setAttribute('viewBox', `0 0 ${D.w} ${D.h}`);
-      svg.style.setProperty('--dw', `${D.w}px`);
-      svg.setAttribute('aria-label', `Workflow: ${ptext[i].flow}`);
-      const defs = mk('defs', {}, svg);
-      ([['flow', '#5cc4ff'], ['fb', '#ffc857'], ['yes', '#3ddc97'], ['stop', '#ff6b6b']] as const).forEach(([id, col]) => {
-        const m = mk('marker', { id: `ag-m-${id}`, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
-        mk('path', { d: 'M1 1 L9 5 L1 9 z', fill: col }, m);
-      });
-      if (D.box) {
-        const [x, y, w, h, t] = D.box;
-        mk('rect', { x, y, width: w, height: h, rx: 14, class: 'ag-d-box' }, svg);
-        mk('text', { x: x + 14, y: y + 17, class: 'ag-d-boxlabel' }, svg).textContent = t;
-      }
-      const edgeLayer = mk('g', { class: 'ag-d-edges' }, svg), nodeLayer = mk('g', { class: 'ag-d-nodes' }, svg), labelLayer = mk('g', { class: 'ag-d-elabels' }, svg);
-      tokenLayer = mk('g', { class: 'ag-d-tokens' }, svg) as SVGGElement;
-      const size = new Map<string, { w: number; h: number; dec: boolean }>();
-      D.nodes.forEach(n => {
-        const g = mk('g', { class: `ag-d-node k-${n.k}`, transform: `translate(${n.x} ${n.y})` }, nodeLayer) as SVGGElement;
-        const lines = vertical && n.k !== 'dec' ? wrapName(n.t) : [n.t];
-        const text = mk('text', { y: 4 - (lines.length - 1) * 6.5 }, g) as SVGTextElement;
-        if (lines.length === 1) text.textContent = n.t;
-        else lines.forEach((ln, k) => { const ts = mk('tspan', { x: 0, dy: k ? 13 : 0 }, text); ts.textContent = ln; });
-        const est = nodeSize(n);
-        const measured = lines.length === 1 ? text.getComputedTextLength() : Math.max(...[...text.querySelectorAll('tspan')].map(t => (t as SVGTextContentElement).getComputedTextLength()));
-        const base = lines.length > 1 ? { ...est, h: lines.length * 13 + 12 } : est;
-        const s = measured ? (base.dec ? { ...base, w: measured + 46 } : { ...base, w: Math.max(56, measured + 26) }) : base;
-        size.set(n.id, s);
-        g.insertBefore(s.dec ? mk('polygon', { points: `0 ${-s.h / 2} ${s.w / 2} 0 0 ${s.h / 2} ${-s.w / 2} 0` }) : mk('rect', { x: -s.w / 2, y: -s.h / 2, width: s.w, height: s.h, rx: ['io', 'hub', 'end', 'event'].includes(n.k) ? s.h / 2 : 8 }), text);
-        dNodes.set(n.id, g);
-      });
-      const byId = new Map(D.nodes.map(n => [n.id, n]));
-      const inside = (n: DN, x: number, y: number) => {
-        const s = size.get(n.id)!, dx = Math.abs(x - n.x), dy = Math.abs(y - n.y);
-        return s.dec ? dx / (s.w / 2 + 4) + dy / (s.h / 2 + 4) <= 1 : dx <= s.w / 2 + 4 && dy <= s.h / 2 + 4;
-      };
-      D.edges.forEach(e => {
-        const A = byId.get(e.a)!, B = byId.get(e.b)!;
-        const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1;
-        const cx = (A.x + B.x) / 2 - (dy / L) * e.bend, cy = (A.y + B.y) / 2 + (dx / L) * e.bend;     // quadratic control point
-        const bez = (t: number): [number, number] => { const u = 1 - t; return [u * u * A.x + 2 * u * t * cx + t * t * B.x, u * u * A.y + 2 * u * t * cy + t * t * B.y]; };
-        const exit = (n: DN, lo: number, hi: number) => {                       // bisect where the curve crosses the node outline
-          for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (inside(n, ...bez(m))) lo = m; else hi = m; }
-          return hi;
-        };
-        const t0 = exit(A, 0, 0.5), t1 = exit(B, 1, 0.5);
-        const seg = Array.from({ length: 41 }, (_, k) => bez(t0 + (t1 - t0) * (k / 40)));
-        const g = mk('g', { class: `ag-d-edge k-${e.k}` }, edgeLayer) as SVGGElement;
-        const marker = e.k === 'fb' || e.k === 'yes' || e.k === 'stop' ? e.k : 'flow';
-        const attrs: Record<string, string> = { d: 'M' + seg.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L'), 'marker-end': `url(#ag-m-${marker})` };
-        if (e.k === 'bi') attrs['marker-start'] = `url(#ag-m-${marker})`;
-        const path = mk('path', attrs, g) as SVGPathElement;
-        if (e.label) {
-          const m = seg[20];
-          const lbl = mk('text', { x: m[0].toFixed(1), y: (m[1] - 7).toFixed(1), class: `ag-d-elabel k-${e.k}` }, labelLayer) as SVGTextElement;
-          lbl.textContent = e.label;
-          // Vertical layout: labels of up/down arrows sit beside the arrow (outside a curve), never across it.
-          if (vertical && (e.bend || Math.abs(dy) > Math.abs(dx))) {
-            const chordX = (A.x + B.x) / 2, len = lbl.getComputedTextLength();
-            let right = e.bend ? m[0] >= chordX : true;
-            if (right && m[0] + 8 + len > D.w - 2) right = false;
-            if (!right && m[0] - 8 - len < 2) right = true;
-            lbl.setAttribute('x', (m[0] + (right ? 8 : -8)).toFixed(1)); lbl.setAttribute('y', (m[1] + 4).toFixed(1));
-            lbl.style.textAnchor = right ? 'start' : 'end';
-          }
-        }
-        dEdges.set(e.id, { el: path, len: path.getTotalLength(), g, a: e.a, b: e.b, k: e.k });
-      });
+      const r = drawDiagram(svg, i, vq.matches, `Workflow: ${ptext[i].flow}`);
+      dEdges.clear(); r.edges.forEach((v, k) => dEdges.set(k, v));
+      dNodes.clear(); r.nodes.forEach((v, k) => dNodes.set(k, v));
+      tokenLayer = r.tokenLayer; tokens = []; curDg = [];
     }
     // Highlight what a step does: the edges it travels (kept lit for the rest of the cycle, so the path taken stays
     // visible), the nodes it activates, and one moving token per edge (all at once for parallel steps).
     const diagramReset = () => { svg.querySelectorAll('.lit, .seen, .on').forEach(el => el.classList.remove('lit', 'seen', 'on')); };
-    const diagramEnter = (dg: string[] = [], hl: string[] = []) => {
+    const diagramEnter = (dg: string[] = [], hl: string[] = []): Set<string> => {
       dNodes.forEach(g => g.classList.remove('on'));
       dEdges.forEach(e => e.g.classList.remove('on'));
       const on = new Set(hl);
@@ -476,7 +387,10 @@ const first = patterns[0];
         t.style.display = k < curDg.length ? '' : 'none';
         if (k < curDg.length) t.setAttribute('class', `ag-d-token k-${dEdges.get(curDg[k].replace(/^-/, ''))!.k}`);
       });
+      diagramFrame(0);                                                           // place tokens on their edges right away (never at 0,0)
+      return on;
     };
+    const nodeInfo = (id: string) => { const n = DIAGRAMS[current].nodes.find(x => x.id === id); return n ? { t: n.t, k: n.k } : null; };
     const diagramFrame = (k: number) => {
       curDg.forEach((raw, i) => {
         const e = dEdges.get(raw.replace(/^-/, ''))!;
@@ -488,16 +402,241 @@ const first = patterns[0];
     document.fonts?.ready.then(() => renderDiagram(current));
     vq.addEventListener('change', () => renderDiagram(current));
 
+    // ---- Deep links: /tools/agentic-ai-patterns/?pattern=<slug> ----
+    // Built from the page's own location (or the configured share path), so the Astro base path and GitHub Pages
+    // project sub-paths are always respected; a query string needs no server routing, so links work when opened directly.
+    const deepLink = stage.dataset.deeplink === 'true';
+    const sharePath = stage.dataset.sharePath || location.pathname;
+    const baseTitle = document.title;
+    const findPattern = (raw: string | null) => {
+      const v = (raw ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-'), flat = v.replace(/-/g, '');
+      return v ? ptext.findIndex(p => p.slug === v || p.id === flat || p.slug.replace(/-/g, '') === flat) : -1;
+    };
+    const linkFor = (i: number) => {
+      const u = deepLink ? new URL(location.href) : new URL(sharePath, location.origin);
+      u.searchParams.set('pattern', ptext[i].slug); u.hash = '';
+      return u.href;
+    };
+    const setTitle = (i: number | null) => { if (deepLink) document.title = i === null ? baseTitle : `${ptext[i].title} · ${baseTitle}`; };
+    function syncUrl(i: number, nav: Nav) {
+      if (!deepLink) return;
+      const href = linkFor(i);
+      if (href !== location.href) history[nav === 'push' ? 'pushState' : 'replaceState']({ pattern: ptext[i].slug }, '', href);
+      setTitle(i);
+    }
+    const noticeEl = stage.querySelector<HTMLElement>('.ag-notice')!;
+    const notice = (text: string) => { noticeEl.textContent = text; noticeEl.hidden = !text; };
+    // Open the pattern named in the URL. Unknown names fall back to the first pattern with a short note, and the bad
+    // parameter is removed so the address bar never shows a link that doesn't work. Old ids are rewritten to slugs.
+    function readUrl(nav: 'replace' | 'none') {
+      const raw = new URL(location.href).searchParams.get('pattern');
+      if (raw === null) { notice(''); selectTab(0, false, 'none'); setTitle(null); return; }
+      const i = findPattern(raw);
+      if (i < 0) {
+        notice(`“${raw.slice(0, 60)}” isn’t one of the ${ptext.length} patterns, so the explorer opened at ${ptext[0].tab}. Choose a pattern below.`);
+        const u = new URL(location.href); u.searchParams.delete('pattern');
+        history.replaceState(null, '', u.href);
+        selectTab(0, false, 'none'); setTitle(null);
+        return;
+      }
+      notice('');
+      if (i === current) { if (nav === 'replace') syncUrl(i, 'replace'); else setTitle(i); }
+      else selectTab(i, false, nav);
+      if (nav === 'none') setTitle(i);
+    }
+    function initDeepLink() {
+      if (!deepLink) return;
+      readUrl('replace');
+      addEventListener('popstate', () => readUrl('none'));
+    }
+    stage.querySelectorAll<HTMLElement>('.ag-tab, .ag-select').forEach(el => el.addEventListener('click', () => notice('')));
+
+    // Download the selected pattern's workflow diagram (SVG or PNG), generated entirely in the browser. The export code
+    // is loaded on first use only. One export at a time; the buttons show progress and the result is announced.
+    const dlLive = stage.querySelector<HTMLElement>('.ag-dl-live')!;
+    const dlBtns = [...stage.querySelectorAll<HTMLButtonElement>('.ag-dl-btn')];
+    let exporting = false;
+    dlBtns.forEach(btn => btn.addEventListener('click', async () => {
+      if (exporting) return;
+      exporting = true;
+      const fmt = btn.dataset.dl as 'svg' | 'png', label = btn.querySelector<HTMLElement>('.ag-dl-t')!, pt = ptext[current];
+      dlBtns.forEach(b => { b.disabled = true; }); btn.classList.add('is-busy'); label.textContent = '…';
+      try {
+        const { exportDiagram } = await import('../lib/diagram-export');
+        const info: ExportInfo = { title: pt.title, kind: pt.group === 0 ? pt.kind : `Agentic AI pattern · ${pt.kind}`, flow: pt.flow, slug: pt.slug,
+          siteName: stage.dataset.siteName || document.title, siteUrl: `${location.host}${sharePath}` };
+        const file = await exportDiagram(current, info, fmt);
+        btn.classList.add('is-done'); dlLive.textContent = `Downloaded ${file}.`;
+      } catch {
+        btn.classList.add('is-failed');
+        dlLive.textContent = fmt === 'png' ? 'This browser couldn’t create the PNG. Try the SVG download instead.' : 'The download failed. Please try again.';
+      } finally {
+        label.textContent = fmt.toUpperCase(); btn.classList.remove('is-busy');
+        dlBtns.forEach(b => { b.disabled = false; });
+        exporting = false;
+        setTimeout(() => btn.classList.remove('is-done', 'is-failed'), 2000);
+      }
+    }));
+
+    // Copy link: the shareable URL of the selected pattern, with a short confirmation (visible and announced).
+    const copyBtn = stage.querySelector<HTMLButtonElement>('.ag-copy')!, copyText = copyBtn.querySelector<HTMLElement>('.ag-copy-t')!;
+    const copyLive = stage.querySelector<HTMLElement>('.ag-copy-live')!;
+    let copyTimer = 0;
+    const legacyCopy = (text: string) => {
+      const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none'; document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+      ta.remove(); return ok;
+    };
+    copyBtn.addEventListener('click', async () => {
+      const url = linkFor(current);
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch { ok = legacyCopy(url); }
+      window.clearTimeout(copyTimer);
+      copyBtn.classList.toggle('is-done', ok); copyBtn.classList.toggle('is-failed', !ok);
+      copyText.textContent = ok ? 'Link copied' : 'Copy failed';
+      copyLive.textContent = ok ? `Link to the ${ptext[current].title} copied.` : `Couldn’t copy automatically. The link is ${url}`;
+      copyTimer = window.setTimeout(() => { copyBtn.classList.remove('is-done', 'is-failed'); copyText.textContent = 'Copy link'; copyLive.textContent = ''; }, 2200);
+    });
+
+    // ---- Plain-language help: "Often confused with" (each look-alike name selects that pattern) ----
+    const confuseList = stage.querySelector<HTMLElement>('.ag-confuse-list')!;
+    function renderConfusions(pt: PText) {
+      confuseList.replaceChildren(...pt.confusedWith.map(c => {
+        const other = ptext.find(x => x.id === c.id);
+        const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span');
+        b.type = 'button'; b.className = 'ag-confuse-go'; b.dataset.goto = c.id;
+        b.textContent = other?.tab ?? c.id; b.setAttribute('aria-label', `Show the ${other?.tab ?? c.id} pattern`);
+        t.textContent = c.text; li.append(b, t); return li;
+      }));
+    }
+    confuseList.addEventListener('click', e => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-goto]')?.dataset.goto;
+      const i = id ? ptext.findIndex(x => x.id === id) : -1;
+      if (i < 0) return;
+      selectTab(i);
+      tabs[i].focus({ preventScroll: true });
+      (selectEl && getComputedStyle(selectEl).display !== 'none' ? selectEl : tabs[i]).scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    // ---- "How to read this simulation": opens by itself on a first visit, then stays closed once dismissed ----
+    const howto = stage.querySelector<HTMLDetailsElement>('.ag-howto')!;
+    const HOWTO_KEY = 'ag-howto-seen';
+    try { if (!localStorage.getItem(HOWTO_KEY)) howto.open = true; } catch { /* storage unavailable: stays closed */ }
+    const markSeen = () => { try { localStorage.setItem(HOWTO_KEY, '1'); } catch { /* ignore */ } };
+    howto.addEventListener('toggle', () => { if (!howto.open) markSeen(); });
+    howto.querySelector('.ag-howto-ok')!.addEventListener('click', () => { howto.open = false; markSeen(); howto.querySelector('summary')!.focus(); });
+
+    // ---- Developer implementation (expandable; data fetched per pattern on first open, then cached) ----
+    // Tabs: Python, C#, Microsoft Foundry, Copilot Studio. Code is pre-highlighted at build time (Shiki github-dark),
+    // so the page only inserts trusted, generated markup; all other text is set with textContent.
+    type ImplTabData = { id: string; label: string; verification: string; verificationLabel: string; verificationNote: string; source?: string;
+      dependencies: string[]; steps?: string[]; flow: string[]; config: string[]; security: string[];
+      docs: { label: string; url: string; kind?: string }[]; code?: { lang: string; source: string }; html?: string };
+    const devEl = stage.querySelector<HTMLDetailsElement>('.ag-dev')!;
+    const devBody = devEl.querySelector<HTMLElement>('.ag-dev-body')!;
+    const devLive = devEl.querySelector<HTMLElement>('.ag-dev-live')!;
+    const devCache = new Map<string, Promise<ImplTabData[]>>();
+    const devUrl = (id: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/tools/agentic-ai-patterns/implementation/${id}.json`;
+    const loadImpl = (id: string) => {
+      if (!devCache.has(id)) devCache.set(id, fetch(devUrl(id)).then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(d => d.tabs as ImplTabData[]));
+      return devCache.get(id)!;
+    };
+    let devTab = 'python', devFor = '';
+    const el = (tag: string, cls = '', text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    const section = (title: string, items: string[], ordered = false) => {
+      const box = el('div', 'ag-dev-sec'); box.append(el('h4', '', title));
+      const list = el(ordered ? 'ol' : 'ul'); items.forEach(t => list.append(el('li', '', t))); box.append(list); return box;
+    };
+    const renderTab = (tab: ImplTabData, panel: HTMLElement) => {
+      panel.replaceChildren();
+      const head = el('div', 'ag-dev-head');
+      head.append(el('span', `ag-vbadge is-${tab.verification}`, tab.verificationLabel), el('p', 'ag-dev-note', tab.source ? `${tab.verificationNote} Based on: ${tab.source}.` : tab.verificationNote));
+      panel.append(head, section('Required technologies', tab.dependencies));
+      if (tab.html && tab.code) {
+        const wrap = el('div', 'ag-code');
+        const bar = el('div', 'ag-code-bar'); bar.append(el('span', 'ag-code-lang', tab.code.lang === 'csharp' ? 'C#' : 'Python'));
+        const copy = el('button', 'ag-code-copy', 'Copy code') as HTMLButtonElement; copy.type = 'button';
+        copy.setAttribute('aria-label', `Copy the ${tab.label} code`);
+        let t = 0;
+        copy.addEventListener('click', async () => {
+          let ok = false;
+          try { await navigator.clipboard.writeText(tab.code!.source); ok = true; } catch { ok = false; }
+          window.clearTimeout(t); copy.textContent = ok ? 'Copied' : 'Copy failed'; copy.classList.toggle('is-done', ok);
+          devLive.textContent = ok ? `${tab.label} code copied.` : 'Couldn’t copy. Select the code and copy it manually.';
+          t = window.setTimeout(() => { copy.textContent = 'Copy code'; copy.classList.remove('is-done'); }, 2000);
+        });
+        bar.append(copy);
+        const code = el('div', 'ag-code-body'); code.innerHTML = tab.html;     // build-time Shiki output (trusted)
+        code.querySelector('pre')?.setAttribute('tabindex', '0');
+        wrap.append(bar, code); panel.append(wrap);
+      }
+      if (tab.steps?.length) panel.append(section('Implementation approach', tab.steps, true));
+      panel.append(section('Execution flow', tab.flow, true));
+      const cols = el('div', 'ag-dev-cols'); cols.append(section('Configuration', tab.config), section('Authentication and security', tab.security)); panel.append(cols);
+      const docs = el('div', 'ag-dev-sec'); docs.append(el('h4', '', 'Official documentation'));
+      const ul = el('ul', 'ag-docs');
+      tab.docs.forEach(d => {
+        const li = el('li'); const a = el('a', '', d.label) as HTMLAnchorElement; a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+        a.append(Object.assign(el('span', 'ext-ico'), { ariaHidden: 'true' })); li.append(a);
+        if (d.kind === 'research') li.append(el('span', 'ag-research', 'Research paper'));
+        ul.append(li);
+      });
+      docs.append(ul); panel.append(docs);
+    };
+    const renderImpl = (id: string, tabs: ImplTabData[]) => {
+      const list = el('div', 'ag-dev-tabs'); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', 'Implementation technology');
+      const panel = el('div', 'ag-dev-panel'); panel.setAttribute('role', 'tabpanel'); panel.id = 'ag-dev-panel'; panel.tabIndex = 0;
+      if (!tabs.some(t => t.id === devTab)) devTab = tabs[0].id;
+      const buttons = tabs.map(tab => {
+        const b = el('button', 'ag-dev-tab') as HTMLButtonElement; b.type = 'button'; b.id = `ag-dev-tab-${tab.id}`;
+        b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', panel.id);
+        b.append(el('span', '', tab.label), el('i', `ag-vdot is-${tab.verification}`));
+        b.title = tab.verificationLabel;
+        return b;
+      });
+      const select = (k: number, focus = false) => {
+        devTab = tabs[k].id;
+        buttons.forEach((b, j) => { const on = j === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+        panel.setAttribute('aria-labelledby', buttons[k].id);
+        if (focus) buttons[k].focus();
+        renderTab(tabs[k], panel);
+      };
+      buttons.forEach((b, k) => {
+        b.addEventListener('click', () => select(k));
+        b.addEventListener('keydown', e => {
+          const n = buttons.length, to: Record<string, number> = { ArrowRight: (k + 1) % n, ArrowLeft: (k - 1 + n) % n, Home: 0, End: n - 1 };
+          if (e.key in to) { e.preventDefault(); select(to[e.key], true); }
+        });
+      });
+      list.append(...buttons);
+      devBody.replaceChildren(list, panel);
+      select(Math.max(0, tabs.findIndex(t => t.id === devTab)));
+      devFor = id;
+    };
+    // Called on every pattern change; loads only while the section is open (and once per pattern).
+    function devShow(id: string) {
+      if (!devEl.open || devFor === id) return;
+      devBody.replaceChildren(el('p', 'ag-dev-status', 'Loading the implementation guide…'));
+      loadImpl(id).then(tabs => { if (ptext[current].id === id) renderImpl(id, tabs); })
+        .catch(() => { devCache.delete(id); devFor = ''; devBody.replaceChildren(el('p', 'ag-dev-status', 'The implementation guide couldn’t be loaded. Check your connection and reopen this section.')); });
+    }
+    devEl.addEventListener('toggle', () => devShow(ptext[current].id));
+
     // ---- Families and tabs ----
     let current = 0;
     let applyPattern = (_i: number) => {};                                         // set once the 3D scene is ready
     // Phones: the pattern strip scrolls sideways, so keep the selected tab in view (no-op when it doesn't scroll).
     const center = (el: HTMLElement) => { const strip = el.closest<HTMLElement>('.ag-tabs')!; if (strip.scrollWidth <= strip.clientWidth) return; strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' }); };
     // Update the legend and diagram right away (works before/without the 3D scene), then restart the choreography.
-    const selectTab = (i: number, focus = false) => {
+    // nav: how a selection reaches the address bar on the tool page: a new history entry (clicks, dropdown), an in-place
+    // update (arrow keys, so browsing tabs doesn't flood the history), or none (back / forward, initial load).
+    type Nav = 'push' | 'replace' | 'none';
+    const selectTab = (i: number, focus = false, nav: Nav = 'push') => {
       if (i === current) return;
       current = i;
       const pt = ptext[i];
+      if (nav !== 'none') syncUrl(i, nav);
       tabs.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       if (countEl) countEl.textContent = String(i + 1);
       if (selectEl) selectEl.value = String(i);
@@ -505,10 +644,12 @@ const first = patterns[0];
       center(tabs[i]);
       panel.setAttribute('aria-labelledby', tabs[i].id);
       const kind = stage.querySelector<HTMLElement>('.ag-kind')!;
-      kind.textContent = pt.kind; kind.classList.toggle('is-maf', pt.group === 0);
+      kind.textContent = pt.group === 0 ? pt.kind : `Agentic AI pattern · ${pt.kind}`; stage.querySelectorAll<HTMLElement>('[data-spec]').forEach(el => { el.hidden = el.dataset.spec !== pt.id; }); devShow(pt.id); kind.classList.toggle('is-maf', pt.group === 0);
       stage.querySelector('.ag-ptitle')!.textContent = pt.title;
       stage.querySelector('.ag-pdesc')!.textContent = pt.desc;
       stage.querySelector('.ag-use span')!.textContent = pt.use;
+      stage.querySelector('.ag-analogy')!.textContent = pt.analogy;
+      renderConfusions(pt);
       stage.querySelectorAll<HTMLElement>('.ag-roles > li').forEach((li, k) => {
         const r = pt.roles[k]; li.hidden = !r; if (!r) return;
         li.querySelector('.ag-role')!.textContent = r[0]; li.querySelector('.ag-role-text')!.textContent = r[1];
@@ -517,11 +658,12 @@ const first = patterns[0];
       applyPattern(i);
     };
     selectEl?.addEventListener('change', () => selectTab(Number(selectEl.value)));
+    initDeepLink();
     tabs.forEach((b, i) => {
       b.addEventListener('click', () => selectTab(i));
       b.addEventListener('keydown', e => {
         const n = tabs.length, keys: Record<string, number> = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 };
-        if (e.key in keys) { e.preventDefault(); selectTab(keys[e.key], true); }
+        if (e.key in keys) { e.preventDefault(); selectTab(keys[e.key], true, 'replace'); }
       });
     });
     const bubble = host.querySelector<HTMLElement>('.rb-bubble')!;
@@ -823,7 +965,7 @@ const first = patterns[0];
         d.fillStyle = '#e8f2ff'; d.font = font(700, 34); d.fillText(dashCfg.title, 36, 44); const titleW = d.measureText(dashCfg.title).width;
         d.fillStyle = '#7f97b1'; d.font = font(600, 18); d.fillText('DEMO · SIMULATED', 52 + titleW, 46);
         d.fillStyle = '#0f3b2f'; d.beginPath(); d.roundRect(DW - 250, 26, 92, 36, 18); d.fill();
-        d.fillStyle = '#3ddc97'; d.beginPath(); d.arc(DW - 230, 44, 6, 0, Math.PI * 2); d.fill(); d.font = font(700, 18); d.fillText('LIVE', DW - 216, 45);
+        d.fillStyle = '#3ddc97'; d.beginPath(); d.arc(DW - 230, 44, 6, 0, Math.PI * 2); d.fill(); d.font = font(700, 18); d.fillText('RUNNING', DW - 216, 45);
         d.fillStyle = '#a9bace'; d.font = font(600, 20); d.fillText(clock(), DW - 140, 45);
         // KPI cards
         const kpis: [string, string, string][] = [[dashCfg.kpi, (dash.packets * dashCfg.mult).toLocaleString('en-US'), '#7fdcff'], ['Data quality', `${dash.quality.toFixed(1)}%`, '#3ddc97'], ['Avg latency', `${dash.latency} ms`, '#c4b5ff']];
@@ -959,11 +1101,11 @@ const first = patterns[0];
         bubble.hidden = false; placeBubble();
         host!.classList.add('is-engaged');
         robots.forEach((r, k) => r.face.draw(k === i ? 'happy' : 'idle'));
-        if (reduceMotion) render();
+        if (paused) render();
       };
       const release = () => {
         window.clearTimeout(hideTimer);
-        hideTimer = window.setTimeout(() => { selected = -1; bubble.hidden = true; host!.classList.remove('is-engaged'); robots.forEach(r => r.face.draw('idle')); if (reduceMotion) render(); }, 2600);
+        hideTimer = window.setTimeout(() => { selected = -1; bubble.hidden = true; host!.classList.remove('is-engaged'); robots.forEach(r => r.face.draw('idle')); if (paused) render(); }, 2600);
       };
       hits.forEach((b, i) => {
         b.addEventListener('pointerenter', () => select(i));
@@ -982,10 +1124,13 @@ const first = patterns[0];
       type Anchor = 'src' | 'screen' | 'mid' | 'agg' | number;
       type Act = { c: number; spawn?: boolean; where?: Anchor; picker?: number; from?: Anchor; to?: Anchor; at?: number; sit?: Anchor;
         scan?: boolean; keep?: boolean; tint?: 'pass' | 'fail'; sweep?: boolean; drop?: boolean; clean?: boolean; face?: Anchor };
-      type Step = { d: number; acts: Act[]; say?: string; talk?: number; ledger?: string; out?: boolean; term?: boolean; gate?: boolean; route?: number; dg?: string[]; hl?: string[] };
+      // Execution mode shown in the run bar. Derived from the step (parallel cubes, feedback / conditional / async
+      // edges, gates, termination) unless a step sets it explicitly.
+      type Mode = 'seq' | 'par' | 'handoff' | 'loop' | 'cond' | 'async' | 'agg' | 'vote' | 'human' | 'exit' | 'term' | 'done';
+      type Step = { d: number; acts: Act[]; say?: string; talk?: number; ledger?: string; out?: boolean; term?: boolean; gate?: boolean; route?: number; dg?: string[]; hl?: string[]; mode?: Mode; done?: boolean };
       type Gate = { text: string; reject: boolean; rework: () => Step[]; stop: () => Step[] };
       type HubKey = 'src' | 'screen' | 'mid' | 'agg';
-      type Pattern = { cubes: number; dash: string; kpi: string; mult: number; hide?: number[]; labels: Partial<Record<HubKey, string>>;
+      type Pattern = { cubes: number; dash: string; kpi: string; mult: number; hide?: number[]; labels: Partial<Record<HubKey, string>>; done?: string;
         ledger?: { title: string; items: string[] }; gate?: Gate; workers: (cycle: number) => number[]; log: (n: number, cycle: number) => string; steps: (cycle: number) => Step[] };
       const spawn = (c = 0, where: Anchor = 'src'): Act => ({ c, spawn: true, where });
       const mv = (c: number, from: Anchor, to: Anchor): Act => ({ c, from, to });
@@ -1019,7 +1164,7 @@ const first = patterns[0];
           cubes: 3, dash: 'Parallel analysis', kpi: 'Results merged', mult: 1, labels: { src: 'Input', agg: 'Aggregate', screen: 'Output' },
           workers: () => [0, 1, 2], log: n => `Request #${n} · 3 analyses ran in parallel, then merged`,
           steps: () => [
-            S(0.6, [spawn(0), spawn(1), spawn(2)], { say: 'Input: one request is split into three copies.', hl: ['in'] }),
+            S(0.6, [spawn(0), spawn(1), spawn(2)], { say: 'Input: one request is split into three copies.', hl: ['in'], mode: 'par' }),
             S(0.85, [mv(0, 'src', 0), mv(1, 'src', 1), mv(2, 'src', 2)], { say: 'All three agents receive it at the same time.', dg: ['s0', 's1', 's2'] }),
             S(1.5, [work(0, 0), work(1, 1), work(2, 2)], { say: 'They work in parallel, independently.', hl: ['b', 'n', 'p'] }),
             S(0.8, [mv(0, 0, 'agg'), mv(1, 1, 'agg'), mv(2, 2, 'agg')], { say: 'Every result flows into the aggregator…', dg: ['m0', 'm1', 'm2'] }),
@@ -1034,14 +1179,14 @@ const first = patterns[0];
             S(0.45, [spawn()], { say: 'A question enters the group chat.', hl: ['in'] }),
             S(0.7, [mv(0, 'src', 'mid')], { say: 'It is posted to the shared conversation.', dg: ['i'] }),
             S(0.85, [sit(0, 'mid')], { talk: 1, say: 'Nova (chat manager): “Bolt, review this first.”', dg: ['-cn'] }),
-            S(0.6, [mv(0, 'mid', 0)], { dg: ['cb'] }),
+            S(0.6, [mv(0, 'mid', 0)], { say: 'The thread goes to Bolt.', dg: ['cb'] }),
             S(0.9, [hold(0, 0)], { talk: 0, say: 'Bolt: “Some records are missing.”', hl: ['b'] }),
             S(0.6, [mv(0, 0, 'mid')], { say: 'Bolt replies in the thread.', dg: ['-cb'] }),
             S(0.85, [sit(0, 'mid')], { talk: 1, say: 'Nova: “Pixel, can you fill the gaps?”', dg: ['-cn'] }),
-            S(0.6, [mv(0, 'mid', 2)], { dg: ['cp'] }),
+            S(0.6, [mv(0, 'mid', 2)], { say: 'The thread goes to Pixel.', dg: ['cp'] }),
             S(0.9, [work(0, 2)], { talk: 2, say: 'Pixel: “Added them. Complete now.”', hl: ['p'] }),
-            S(0.6, [mv(0, 2, 'mid')], { dg: ['-cp'] }),
-            S(0.8, [sit(0, 'mid', { clean: true })], { talk: 1, say: 'Nova sees agreement and closes the chat.', dg: ['-cn'], hl: ['chat'] }),
+            S(0.6, [mv(0, 2, 'mid')], { say: 'Pixel replies in the thread.', dg: ['-cp'] }),
+            S(0.8, [sit(0, 'mid', { clean: true })], { talk: 1, say: 'Termination condition met (agreement): Nova closes the chat.', dg: ['-cn'], hl: ['chat'], mode: 'exit' }),
             S(0.65, [mv(0, 'mid', 'screen')], { say: 'Final response delivered.', dg: ['o'], out: true }),
           ],
         },
@@ -1055,11 +1200,11 @@ const first = patterns[0];
               S(0.5, [spawn()], { say: 'A new request arrives.', hl: ['in'] }),
               S(0.55, [mv(0, 'src', 0)], { say: 'Bolt (triage) takes ownership.', dg: ['e0'] }),
               S(1.2, [hold(0, 0, { sweep: true })], { say: 'Triage: who should own this?', hl: ['b'] }),
-              S(0.85, [mv(0, 0, first)], { say: `Hands off to ${NAMES[first]}, with the full context.`, dg: [first === 1 ? 'h1' : 'h2'] }),
+              S(0.85, [mv(0, 0, first)], { say: `Hands off to ${NAMES[first]}, with the full context.`, dg: [first === 1 ? 'h1' : 'h2'], mode: 'handoff' }),
             ];
             if (path.length > 1) st.push(
               S(1.0, [work(0, 1, { keep: true })], { say: 'Nova owns it now… but it also needs a report.', hl: ['n'] }),
-              S(0.85, [mv(0, 1, 2)], { say: 'Nova hands off again, to Pixel.', dg: ['h3'] }),
+              S(0.85, [mv(0, 1, 2)], { say: 'Nova hands off again, to Pixel.', dg: ['h3'], mode: 'handoff' }),
             );
             const last = path[path.length - 1];
             st.push(
@@ -1078,15 +1223,15 @@ const first = patterns[0];
             S(0.6, [mv(0, 'src', 1)], { say: 'The objective goes to Nova, the manager.', dg: ['o0'] }),
             S(1.2, [hold(0, 1)], { talk: 1, ledger: 'pp-p', say: 'Nova plans the work in a task ledger.', dg: ['pl'] }),
             S(0.7, [mv(0, 1, 0)], { ledger: 'ap-p', say: 'Task 1 → Bolt: gather the data.', dg: ['db'] }),
-            S(0.6, [work(0, 0, { keep: true })], { hl: ['b'] }),
+            S(0.6, [work(0, 0, { keep: true })], { say: 'Bolt gathers the data.', hl: ['b'] }),
             S(0.7, [mv(0, 0, 1)], { ledger: 'dp-p', say: 'Bolt reports back to the manager.', dg: ['-db'] }),
-            S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { ledger: 'da-p', say: 'Nova evaluates progress: 3 rows are missing.', dg: ['ev'] }),
+            S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { ledger: 'da-p', say: 'Progress check: 3 rows are missing. Goal not met.', dg: ['ev'] }),
             S(0.8, [hold(0, 1)], { talk: 1, ledger: 'ddap', say: 'Re-plan: a new task is added to the ledger.', dg: ['rp'] }),
-            S(0.7, [mv(0, 1, 0)], { say: 'Bolt re-fetches the missing rows…', dg: ['db'] }),
-            S(0.45, [work(0, 0, { keep: true })], { hl: ['b'] }),
+            S(0.7, [mv(0, 1, 0)], { say: 'Task 3 → Bolt: re-fetch the missing rows.', dg: ['db'] }),
+            S(0.45, [work(0, 0, { keep: true })], { say: 'Bolt re-fetches them.', hl: ['b'] }),
             S(0.7, [mv(0, 0, 1)], { ledger: 'dddp', say: '…and reports back.', dg: ['-db'] }),
             S(0.7, [mv(0, 1, 2)], { ledger: 'ddda', say: 'Task 4 → Pixel: build the report.', dg: ['dp'] }),
-            S(0.6, [work(0, 2)], { hl: ['p'] }),
+            S(0.6, [work(0, 2)], { say: 'Pixel builds the report.', hl: ['p'] }),
             S(0.7, [mv(0, 2, 1)], { say: 'Pixel returns the report to the manager.', dg: ['-dp'] }),
             S(0.9, [work(0, 1, { tint: 'pass' })], { ledger: 'dddd', say: 'Nova evaluates again: the goal is met.', dg: ['ev'] }),
             S(0.65, [mv(0, 1, 'screen')], { say: 'Output: the final answer is delivered.', dg: ['ok'], out: true }),
@@ -1157,22 +1302,22 @@ const first = patterns[0];
           steps: c => c % 2 === 0 ? [
             S(0.5, [spawn()], { say: 'A task enters the swarm. No supervisor assigns it.', hl: ['in'] }),
             S(0.55, [mv(0, 'src', 0)], { say: 'Bolt picks it up.', dg: ['i'] }),
-            S(0.6, [work(0, 0, { keep: true })], { hl: ['b'] }),
-            S(0.75, [mv(0, 0, 1)], { say: 'Bolt asks Nova directly, peer to peer.', dg: ['bn'] }),
-            S(0.6, [work(0, 1, { keep: true })], { hl: ['n'] }),
-            S(0.75, [mv(0, 1, 2)], { say: 'Nova delegates the write-up to Pixel.', dg: ['np'] }),
+            S(0.6, [work(0, 0, { keep: true })], { say: 'Bolt researches the topic.', hl: ['b'] }),
+            S(0.75, [mv(0, 0, 1)], { say: 'Bolt delegates to Nova directly, peer to peer.', dg: ['bn'], mode: 'handoff' }),
+            S(0.6, [work(0, 1, { keep: true })], { say: 'Nova analyses the findings.', hl: ['n'] }),
+            S(0.75, [mv(0, 1, 2)], { say: 'Nova delegates the write-up to Pixel.', dg: ['np'], mode: 'handoff' }),
             S(0.5, [hold(0, 2)], { talk: 2, say: 'Pixel: “Bolt, can you confirm one fact?”', hl: ['p'] }),
-            S(0.8, [mv(0, 2, 0)], { dg: ['-bp'] }),
+            S(0.8, [mv(0, 2, 0)], { say: 'Question → Bolt, peer to peer.', dg: ['-bp'] }),
             S(0.4, [hold(0, 0)], { talk: 0, say: 'Bolt: “Confirmed.”', hl: ['b'] }),
-            S(0.8, [mv(0, 0, 2)], { dg: ['bp'] }),
+            S(0.8, [mv(0, 0, 2)], { say: 'Answer → Pixel.', dg: ['bp'] }),
             S(0.6, [work(0, 2)], { say: 'Pixel finishes. Whoever completes it delivers.', hl: ['p'] }),
             S(0.65, [mv(0, 2, 'screen')], { say: 'Output from the swarm.', dg: ['op'], out: true }),
           ] : [
             S(0.5, [spawn()], { say: 'A new task enters the swarm.', hl: ['in'] }),
             S(0.55, [mv(0, 'src', 0)], { say: 'Bolt picks it up again.', dg: ['i'] }),
-            S(0.8, [mv(0, 0, 2)], { say: 'This time Bolt hands it straight to Pixel.', dg: ['bp'] }),
-            S(0.6, [work(0, 2, { keep: true })], { hl: ['p'] }),
-            S(0.75, [mv(0, 2, 1)], { say: 'Pixel passes it to Nova to analyse.', dg: ['-np'] }),
+            S(0.8, [mv(0, 0, 2)], { say: 'This time Bolt hands it straight to Pixel.', dg: ['bp'], mode: 'handoff' }),
+            S(0.6, [work(0, 2, { keep: true })], { say: 'Pixel drafts the write-up.', hl: ['p'] }),
+            S(0.75, [mv(0, 2, 1)], { say: 'Pixel passes it to Nova to analyse.', dg: ['-np'], mode: 'handoff' }),
             S(0.8, [work(0, 1)], { say: 'Nova completes it.', hl: ['n'] }),
             S(0.65, [mv(0, 1, 'screen')], { say: 'Output: a different path, no central control.', dg: ['on'], out: true }),
           ],
@@ -1190,7 +1335,7 @@ const first = patterns[0];
             S(0.8, [mv(0, 2, 1)], { say: 'Pixel asks the planner to re-plan.', dg: ['fb'] }),
             S(1.0, [hold(0, 1)], { talk: 1, ledger: 'xppp', say: 'Nova revises the plan: use the backup source.', dg: ['mk'] }),
             S(0.75, [mv(0, 1, 2)], { ledger: 'xapp', say: 'Pixel executes the new plan…', dg: ['rd'] }),
-            S(0.7, [work(0, 2, { keep: true })], { ledger: 'xdap', hl: ['ex'] }),
+            S(0.7, [work(0, 2, { keep: true })], { ledger: 'xdap', say: 'Step 2 (backup source) succeeds.', hl: ['ex'] }),
             S(0.7, [work(0, 2)], { ledger: 'xdda', say: '…one step at a time.', hl: ['ex'] }),
             S(0.65, [mv(0, 2, 'screen')], { ledger: 'xddd', say: 'Output: plan completed.', dg: ['o'], out: true }),
           ],
@@ -1203,18 +1348,18 @@ const first = patterns[0];
             const rounds = c % 2 ? 2 : 1, scores = [54, 71];
             const st: Step[] = [
               S(0.5, [spawn()], { say: 'Input: write a product summary.', hl: ['in'] }),
-              S(0.6, [mv(0, 'src', 1)], { dg: ['i'] }),
+              S(0.6, [mv(0, 'src', 1)], { say: 'The task goes to the generator.', dg: ['i'] }),
               S(0.9, [work(0, 1, { keep: true })], { say: 'The generator (Nova) drafts a result.', hl: ['gen'] }),
             ];
             for (let r = 0; r < rounds; r++) st.push(
               S(0.75, [mv(0, 1, 2)], { say: 'The evaluator (Pixel) scores it…', dg: ['g'] }),
-              S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { say: `Score ${scores[r]}/100: fail. Feedback: ${r ? 'tighten the wording.' : 'add the key numbers.'}`, dg: ['c'] }),
-              S(0.8, [mv(0, 2, 1)], { say: 'The feedback goes back to the generator.', dg: ['fail'] }),
+              S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { say: `Round ${r + 1} of max 3 · score ${scores[r]}/100, below 85: fail.`, dg: ['c'] }),
+              S(0.8, [mv(0, 2, 1)], { say: `Feedback to the generator: ${r ? 'tighten the wording.' : 'add the key numbers.'}`, dg: ['fail'] }),
               S(0.9, [work(0, 1, { keep: true })], { say: 'Nova improves the draft.', hl: ['gen'] }),
             );
             st.push(
               S(0.75, [mv(0, 1, 2)], { say: 'Scored again…', dg: ['g'] }),
-              S(1.0, [work(0, 2, { tint: 'pass' })], { say: 'Score 92/100: pass. The loop exits.', dg: ['c'] }),
+              S(1.0, [work(0, 2, { tint: 'pass' })], { say: `Round ${rounds + 1} · score 92/100, at least 85: pass. The loop exits.`, dg: ['c'] }),
               S(0.65, [mv(0, 2, 'screen')], { say: 'Final output.', dg: ['pass'], out: true }),
             );
             return st;
@@ -1226,7 +1371,7 @@ const first = patterns[0];
           steps: c => {
             const st: Step[] = [
               S(0.5, [spawn()], { say: 'Input: a payment request.', hl: ['in'] }),
-              S(0.6, [mv(0, 'src', 0)], { dg: ['i'] }),
+              S(0.6, [mv(0, 'src', 0)], { say: 'The request goes to the maker.', dg: ['i'] }),
               S(0.9, [work(0, 0, { keep: true })], { say: 'The maker (Bolt) prepares the payment.', hl: ['mk'] }),
               S(0.95, [mv(0, 0, 2)], { say: 'Bolt submits it to an independent checker.', dg: ['sub'] }),
             ];
@@ -1253,10 +1398,11 @@ const first = patterns[0];
             S(0.6, [mv(0, 'src', 1)], { say: 'One agent does all the work.', dg: ['i'] }),
             S(0.9, [work(0, 1, { keep: true })], { say: 'Nova generates a first draft.', hl: ['gen'] }),
             S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { talk: 1, say: 'Self-review: “Too technical for a customer.”', dg: ['g1'] }),
-            S(0.9, [work(0, 1, { keep: true })], { say: 'Nova refines its own draft.', dg: ['g2'] }),
-            S(1.0, [work(0, 1, { tint: 'pass' })], { talk: 1, say: 'Reviews it again: clear and accurate now.', dg: ['rp'] }),
-            S(0.5, [hold(0, 1)], { say: 'Final polish.', dg: ['g2'] }),
-            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: improved by the same agent, no reviewer agent.', dg: ['o'], out: true }),
+            S(0.6, [hold(0, 1)], { say: 'Good enough? Not yet.', dg: ['c'] }),
+            S(0.9, [work(0, 1, { keep: true })], { say: 'Nova refines its own draft, using its own critique.', dg: ['no'] }),
+            S(1.0, [work(0, 1, { keep: true, tint: 'pass' })], { talk: 1, say: 'Re-review: clear and accurate now.', dg: ['rr'] }),
+            S(0.6, [hold(0, 1)], { say: 'Good enough? Yes: stop reflecting.', dg: ['c'] }),
+            S(0.65, [mv(0, 1, 'screen')], { say: 'Output: improved by the same agent, no reviewer agent.', dg: ['ok'], out: true }),
           ],
         },
         { // 15 · ReAct: reason → act with a tool → observe → done?
@@ -1264,14 +1410,18 @@ const first = patterns[0];
           workers: () => [1], log: n => `Goal #${n} · 2 reason–act–observe loops`,
           steps: () => [
             S(0.5, [spawn()], { say: 'Goal: “Why did sales drop last month?”', hl: ['in'] }),
-            S(0.6, [mv(0, 'src', 1)], { dg: ['i'] }),
-            S(0.9, [hold(0, 1)], { talk: 1, say: 'Reason: “Check last month’s sales first.”', hl: ['rs'] }),
-            S(0.6, [mv(0, 1, 'mid')], { say: 'Act: call the sales API.', dg: ['ra', 'at'] }),
-            S(0.6, [mv(0, 'mid', 1)], { say: 'Observe: sales fell 12%.', dg: ['-at', 'ao'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'The goal goes to the ReAct agent.', dg: ['i'] }),
+            S(0.9, [hold(0, 1)], { talk: 1, say: 'Thought 1: “Check last month’s sales first.”', hl: ['rs'] }),
+            S(0.45, [hold(0, 1)], { say: 'Act: choose the analytics tool.', dg: ['ra'] }),
+            S(0.6, [mv(0, 1, 'mid')], { say: 'Tool call: get_sales(last month).', dg: ['at'] }),
+            S(0.6, [mv(0, 'mid', 1)], { say: 'Tool result returns…', dg: ['-at'] }),
+            S(0.5, [hold(0, 1)], { say: 'Observe: sales fell 12%.', dg: ['ao'] }),
             S(0.9, [work(0, 1, { keep: true, tint: 'fail' })], { say: 'Done? Not yet: the cause is unclear.', dg: ['od'] }),
-            S(0.9, [hold(0, 1)], { talk: 1, say: 'Reason again: “Compare refunds.”', dg: ['no'] }),
-            S(0.6, [mv(0, 1, 'mid')], { say: 'Act: query refunds.', dg: ['ra', 'at'] }),
-            S(0.6, [mv(0, 'mid', 1)], { say: 'Observe: refunds doubled.', dg: ['-at', 'ao'] }),
+            S(0.9, [hold(0, 1)], { talk: 1, say: 'Thought 2: “Compare refunds.”', dg: ['no'] }),
+            S(0.45, [hold(0, 1)], { say: 'Act: choose the refunds query.', dg: ['ra'] }),
+            S(0.6, [mv(0, 1, 'mid')], { say: 'Tool call: get_refunds(last month).', dg: ['at'] }),
+            S(0.6, [mv(0, 'mid', 1)], { say: 'Tool result returns…', dg: ['-at'] }),
+            S(0.5, [hold(0, 1)], { say: 'Observe: refunds doubled.', dg: ['ao'] }),
             S(0.9, [work(0, 1, { tint: 'pass' })], { say: 'Done? Yes: refunds explain the drop.', dg: ['od'] }),
             S(0.65, [mv(0, 1, 'screen')], { say: 'Output.', dg: ['yes'], out: true }),
           ],
@@ -1281,12 +1431,12 @@ const first = patterns[0];
           cubes: 3, dash: 'Consensus vote', kpi: 'Decisions', mult: 1, labels: { src: 'Input', mid: 'Vote', screen: 'Final decision' },
           workers: () => [0, 1, 2], log: n => `Decision #${n} · votes A, B, A → majority A`,
           steps: () => [
-            S(0.6, [spawn(0), spawn(1), spawn(2)], { say: 'The same question goes to three agents.', hl: ['in'] }),
-            S(0.85, [mv(0, 'src', 0), mv(1, 'src', 1), mv(2, 'src', 2)], { dg: ['s0', 's1', 's2'] }),
+            S(0.6, [spawn(0), spawn(1), spawn(2)], { say: 'The same question goes to three agents.', hl: ['in'], mode: 'par' }),
+            S(0.85, [mv(0, 'src', 0), mv(1, 'src', 1), mv(2, 'src', 2)], { say: 'All three receive it at the same time.', dg: ['s0', 's1', 's2'] }),
             S(1.4, [work(0, 0), work(1, 1, { keep: true }), work(2, 2)], { say: 'Each decides independently, without seeing the others.', hl: ['b', 'n', 'p'] }),
             S(0.8, [mv(0, 0, 'mid'), mv(1, 1, 'mid'), mv(2, 2, 'mid')], { say: 'Recommendations go to the vote: A, B, A.', dg: ['v0', 'v1', 'v2'] }),
-            S(0.9, [sit(0, 'mid'), sit(1, 'mid'), sit(2, 'mid')], { say: 'The consensus mechanism counts the votes…', hl: ['vote'] }),
-            S(0.6, [sit(0, 'mid', { clean: true })], { say: '…2 of 3 agree: option A wins.', hl: ['vote'] }),
+            S(0.9, [sit(0, 'mid'), sit(1, 'mid'), sit(2, 'mid')], { say: 'The consensus mechanism counts the votes…', hl: ['vote'], mode: 'vote' }),
+            S(0.6, [sit(0, 'mid', { clean: true })], { say: '…2 of 3 agree (quorum met): option A wins.', hl: ['vote'], mode: 'exit' }),
             S(0.65, [mv(0, 'mid', 'screen')], { say: 'Final decision.', dg: ['o'], out: true }),
           ],
         },
@@ -1295,14 +1445,14 @@ const first = patterns[0];
           workers: () => [0, 1, 2], log: n => `Debate #${n} · 2 rounds, judged by Nova`,
           steps: () => [
             S(0.5, [spawn()], { say: 'Topic: build or buy the CRM?', hl: ['in'] }),
-            S(0.6, [mv(0, 'src', 0)], { dg: ['i'] }),
-            S(0.8, [hold(0, 0)], { talk: 0, say: 'Bolt argues for building.', hl: ['b'] }),
-            S(0.85, [mv(0, 0, 2)], { say: 'Argument →', dg: ['ab'] }),
-            S(0.8, [hold(0, 2)], { talk: 2, say: 'Pixel rebuts: buying ships faster.', hl: ['p'] }),
-            S(0.85, [mv(0, 2, 0)], { say: '← Rebuttal', dg: ['-ab'] }),
-            S(0.8, [hold(0, 0)], { talk: 0, say: 'Bolt counters with long-term cost.', hl: ['b'] }),
-            S(0.5, [hold(0, 0), spawn(1, 2)], { say: 'Both close their case.', hl: ['b', 'p'] }),
-            S(0.8, [mv(0, 0, 1), mv(1, 2, 1)], { say: 'Both arguments go to the judge.', dg: ['jb', 'jp'] }),
+            S(0.6, [mv(0, 'src', 0)], { say: 'Bolt opens the debate.', dg: ['i'] }),
+            S(0.8, [hold(0, 0)], { talk: 0, say: 'Round 1 · Bolt argues for building.', hl: ['b'] }),
+            S(0.85, [mv(0, 0, 2)], { say: 'Argument → Pixel', dg: ['ab'] }),
+            S(0.8, [hold(0, 2)], { talk: 2, say: 'Round 1 · Pixel rebuts: buying ships faster.', hl: ['p'] }),
+            S(0.85, [mv(0, 2, 0)], { say: 'Rebuttal → Bolt', dg: ['-ab'] }),
+            S(0.8, [hold(0, 0)], { talk: 0, say: 'Round 2 · Bolt counters with long-term cost.', hl: ['b'] }),
+            S(0.5, [hold(0, 0), spawn(1, 2)], { say: 'Round limit reached: both close their case.', hl: ['b', 'p'], mode: 'exit' }),
+            S(0.8, [mv(0, 0, 1), mv(1, 2, 1)], { say: 'Both closing arguments go to the judge.', dg: ['jb', 'jp'] }),
             S(1.1, [work(0, 1)], { talk: 1, say: 'Nova (judge) weighs both sides.', hl: ['jd'] }),
             S(0.65, [mv(0, 1, 'screen')], { say: 'Decision: buy now, revisit in a year.', dg: ['o'], out: true }),
           ],
@@ -1310,15 +1460,15 @@ const first = patterns[0];
 
         { // 18 · Event-driven: events on a bus trigger subscribed agents, asynchronously
           cubes: 3, dash: 'Event stream', kpi: 'Events handled', mult: 1, labels: { src: 'Event bus', screen: 'Actions & results' },
+          done: 'All events handled. Idle until the next event…',
           workers: () => [0, 1, 2], log: n => `Events #${n} · 2 events, 3 subscribers, async`,
           steps: () => [
-            S(0.55, [spawn(0), spawn(1)], { say: 'Event: “order created” is published to the bus.', dg: ['e1'] }),
-            S(0.8, [mv(0, 'src', 0), mv(1, 'src', 2)], { say: 'Every agent subscribed to orders is triggered.', dg: ['sb', 'sp'] }),
-            S(0.8, [work(0, 0), work(1, 2), spawn(2)], { say: 'Meanwhile, the nightly schedule fires a new event.', dg: ['e2'], hl: ['b', 'p'] }),
-            S(0.8, [work(0, 0), mv(1, 2, 'screen'), mv(2, 'src', 1)], { say: 'Pixel finishes first; Nova picks up the schedule event.', dg: ['op', 'sn'] }),
-            S(0.8, [mv(0, 0, 'screen'), work(2, 1)], { say: 'Each agent runs on its own clock, asynchronously.', dg: ['ob'], hl: ['n'] }),
-            S(0.7, [mv(2, 1, 'screen')], { say: 'Actions and results land as they complete.', dg: ['on'], out: true }),
-            S(0.5, [], { say: 'Waiting for the next event…' }),
+            S(0.55, [spawn(0), spawn(1)], { say: 'Event: “order created” is published to the bus.', dg: ['e1'], mode: 'async' }),
+            S(0.8, [mv(0, 'src', 0), mv(1, 'src', 2)], { say: 'Both order subscribers are triggered (Nova is not subscribed to orders).', dg: ['sb', 'sp'], mode: 'async' }),
+            S(0.8, [work(0, 0), work(1, 2), spawn(2)], { say: 'Meanwhile, the nightly schedule fires a new event.', dg: ['e2'], hl: ['b', 'p'], mode: 'async' }),
+            S(0.8, [work(0, 0), mv(1, 2, 'screen'), mv(2, 'src', 1)], { say: 'Pixel finishes first; Nova picks up the schedule event.', dg: ['op', 'sn'], mode: 'async' }),
+            S(0.8, [mv(0, 0, 'screen'), work(2, 1)], { say: 'Each agent runs on its own clock, with no fixed order.', dg: ['ob'], hl: ['n'], mode: 'async' }),
+            S(0.7, [mv(2, 1, 'screen')], { say: 'Actions and results land as they complete.', dg: ['on'], out: true, mode: 'async' }),
           ],
         },
         { // 19 · Human in the loop: pause for a person before a consequential action
@@ -1335,11 +1485,11 @@ const first = patterns[0];
           workers: () => [1, 2], log: n => `Refund #${n} · approved by a human${revisions ? ` after ${revisions} revision${revisions > 1 ? 's' : ''}` : ''}, then executed`,
           steps: () => [
             S(0.5, [spawn()], { say: 'Input: a refund request.', hl: ['in'] }),
-            S(0.6, [mv(0, 'src', 1)], { dg: ['i'] }),
+            S(0.6, [mv(0, 'src', 1)], { say: 'The request goes to the AI agent.', dg: ['i'] }),
             S(1.0, [work(0, 1)], { say: 'Nova drafts the action: refund $240.', hl: ['ag'] }),
             S(0.6, [hold(0, 1)], { gate: true, say: 'Paused: waiting for human review.', dg: ['sub'] }),
             S(0.8, [mv(0, 1, 2)], { say: 'Approved: Pixel executes the refund.', dg: ['ok'] }),
-            S(0.7, [work(0, 2)], { hl: ['ex'] }),
+            S(0.7, [work(0, 2)], { say: 'Pixel runs the refund.', hl: ['ex'] }),
             S(0.65, [mv(0, 2, 'screen')], { say: 'Output: the action ran only after approval.', dg: ['o'], out: true }),
           ],
         },
@@ -1358,13 +1508,13 @@ const first = patterns[0];
           steps: () => [
             S(0.5, [spawn()], { say: 'A complex request arrives.', hl: ['in'] }),
             S(0.6, [mv(0, 'src', 1)], { say: 'Supervisor: Nova splits the work.', dg: ['i'] }),
-            S(0.5, [hold(0, 1), spawn(1, 1)], { hl: ['sup'] }),
+            S(0.5, [hold(0, 1), spawn(1, 1)], { say: 'Nova creates two sub-tasks.', hl: ['sup'] }),
             S(0.8, [mv(0, 1, 0), mv(1, 1, 2)], { say: 'Parallel: two specialists start at the same time.', dg: ['d1', 'd2'] }),
-            S(1.2, [work(0, 0), work(1, 2)], { hl: ['b', 'p'] }),
+            S(1.2, [work(0, 0), work(1, 2)], { say: 'Both specialists work at the same time.', hl: ['b', 'p'] }),
             S(0.8, [mv(0, 0, 'mid'), mv(1, 2, 'mid')], { say: 'Aggregate: both results are merged.', dg: ['m1', 'm2'] }),
-            S(0.5, [sit(0, 'mid', { clean: true })], { hl: ['agg'] }),
+            S(0.5, [sit(0, 'mid', { clean: true })], { say: 'The aggregator merges both results.', hl: ['agg'] }),
             S(0.6, [mv(0, 'mid', 1)], { say: 'Evaluate: Nova checks the merged result.', dg: ['e'] }),
-            S(0.9, [work(0, 1, { tint: 'pass' })], { hl: ['ev'] }),
+            S(0.9, [work(0, 1, { tint: 'pass' })], { say: 'The merged result passes evaluation.', hl: ['ev'] }),
             S(0.6, [hold(0, 1)], { gate: true, say: 'Human approval: paused for a person.', dg: ['pass'] }),
             S(0.65, [mv(0, 1, 'screen')], { say: 'Approved and published: five patterns, one workflow.', dg: ['o'], out: true }),
           ],
@@ -1472,30 +1622,115 @@ const first = patterns[0];
         [...ol.children].forEach((li, k) => { (li as HTMLElement).dataset.state = state[k] || '-'; });
       };
 
-      // Human approval gate: the step holds half-way until a person decides (or the demo auto-approves).
-      const AUTO_APPROVE = 6;                                                    // seconds, so the demo never stalls
-      let gate: null | 'wait' | 'ok' | 'no' | 'stop' = null, gateT = 0, shownSecs = -1;
+      // Human approval gate: the step holds half-way until a person decides. Nothing approves it automatically.
+      type Decision = 'ok' | 'no' | 'stop';
+      let gate: null | 'wait' | Decision = null;
       const showApproval = (on: boolean) => { approveEl.hidden = !on; host!.classList.toggle('is-gated', on); };
-      const resolveGate = (d: 'ok' | 'no' | 'stop') => {
+      const resolveGate = (d: Decision) => {
         if (gate !== 'wait') return;
-        gate = d; showApproval(false);
+        gate = d; showApproval(false); runInfo.waiting = false; syncCtl();
         caption.textContent = d === 'ok' ? 'Approved by a person.' : d === 'no' ? 'Revision requested.' : 'Rejected by a person.';
+        runLive.textContent = `${caption.textContent}${paused ? ' Press Resume or Next step to continue.' : ''}`;
       };
       approveEl.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach(b => b.addEventListener('click', () => resolveGate(b.dataset.decision as 'ok' | 'no' | 'stop')));
 
+      // ---- Run state: step counter, execution mode and the agents / components active in the current step ----
+      let endedTerm = false;                                                     // this run ended in a rejection
+      const MODE_LABEL: Record<Mode, string> = { seq: 'Sequential', par: 'Parallel', handoff: 'Handoff', loop: 'Feedback loop', cond: 'Conditional route', async: 'Asynchronous',
+        agg: 'Aggregation', vote: 'Voting', human: 'Awaiting human approval', exit: 'Condition met', term: 'Terminated', done: 'Run complete' };
+      const modeOf = (st: Step): Mode => {
+        if (st.done) return endedTerm ? 'term' : 'done';
+        if (st.gate) return 'human';
+        if (st.term) return 'term';
+        if (st.mode) return st.mode;
+        const kinds = (st.dg ?? []).map(r => dEdges.get(r.replace(/^-/, ''))?.k);
+        if (kinds.includes('fb')) return 'loop';
+        if (kinds.includes('stop')) return 'term';
+        if (kinds.includes('cond')) return 'cond';
+        if (kinds.includes('async')) return 'async';
+        if (kinds.includes('yes')) return 'exit';
+        const moving = new Set(st.acts.filter(a => a.to !== undefined || a.scan).map(a => a.c));
+        if (moving.size > 1 || (st.dg?.length ?? 0) > 1) return 'par';
+        if (st.acts.some(a => a.sit !== undefined && a.clean)) return 'agg';
+        return 'seq';
+      };
+      const runN = runEl.querySelector<HTMLElement>('.ag-run-n')!, runOf = runEl.querySelector<HTMLElement>('.ag-run-of')!;
+      const runMode = runEl.querySelector<HTMLElement>('.ag-mode')!, runParts = runEl.querySelector<HTMLElement>('.ag-run-parts')!;
+      const runAgents = [...runEl.querySelectorAll<HTMLElement>('.ag-run-agent')];
+      const PART_KINDS = new Set<NK>(['tool', 'hub', 'dec', 'human', 'event', 'agent']);
+      const showRun = (st: Step, on: Set<string>) => {
+        const total = steps.filter(x => !x.done).length, n = st.done ? total : si + 1, m = modeOf(st);
+        runN.textContent = String(n); runOf.textContent = String(total);
+        runMode.dataset.mode = m; runMode.textContent = MODE_LABEL[m];
+        const agents = st.done ? new Set<number>() : busy;
+        runAgents.forEach((el, i) => { el.hidden = !agents.has(i); });
+        const infos = st.done ? [] : [...on].map(nodeInfo).filter((x): x is { t: string; k: NK } => !!x);
+        let parts = infos.filter(x => PART_KINDS.has(x.k));
+        if (!agents.size && !parts.length) parts = infos.filter(x => x.k === 'io');      // e.g. "Input" while a request arrives
+        runParts.replaceChildren(...parts.map(x => Object.assign(document.createElement('span'), { className: `ag-run-part k-${x.k}`, textContent: x.t })));
+        runEl.classList.toggle('is-idle', !agents.size && !parts.length);
+        const who = [...[...agents].map(i => NAMES[i]), ...parts.map(x => x.t)].join(', ');
+        runLive.textContent = `Step ${n} of ${total}. ${MODE_LABEL[m]}. ${caption.textContent ?? ''}${who ? ` Active: ${who}.` : ''}`;
+      };
+
       const enterStep = () => {
         const st = steps[si];
-        if (st.say) caption.textContent = st.say;
+        if (st.done) caption.textContent = endedTerm ? 'Run terminated. Resetting to the start…' : (PATTERNS[P].done ?? 'Run complete. Resetting to the start…');
+        else if (st.say) caption.textContent = st.say;
         if (st.ledger) renderLedger(st.ledger);
         if (st.route !== undefined) setRoute(st.route);
         talker = st.talk ?? -1;
         busy = new Set(st.acts.flatMap(a => [a.at, a.from, a.to]).filter((v): v is number => typeof v === 'number'));
         if (talker >= 0) busy.add(talker);
         st.acts.forEach(a => { if (typeof a.from === 'number') robots[a.from].throwT = 0.28; });   // throw swing at release
-        gate = st.gate ? 'wait' : null; gateT = 0; shownSecs = -1; showApproval(!!st.gate);
-        diagramEnter(st.dg, st.hl);
+        gate = st.gate ? 'wait' : null; showApproval(!!st.gate);
+        approveTimer.textContent = st.gate ? 'The workflow waits for your decision' : '';
+        if (st.gate) runLive.setAttribute('aria-live', 'polite');
+        showRun(st, diagramEnter(st.dg, st.hl));
+        progressEl.setAttribute('aria-valuemax', runOf.textContent || '1');
+        progressEl.setAttribute('aria-valuenow', runN.textContent || '1');
+        progressEl.setAttribute('aria-valuetext', `Step ${runN.textContent} of ${runOf.textContent}${st.done ? ', run complete' : ''}`);
+        Object.assign(runInfo, { atStart: si === 0 && cycle === 0, canPrev: si > 0, waiting: !!st.gate });
+        syncCtl(); showProgress();
       };
-      const startCycle = () => { steps = withFaces(PATTERNS[P].steps(cycle)); si = 0; segT = 0; diagramReset(); setRoute(-1); };
+      const showProgress = () => {
+        const total = steps.filter(x => !x.done).length, st = steps[si];
+        const v = st.done ? 1 : Math.min(1, (si + Math.min(1, Math.max(0, segT))) / total);
+        progressFill.style.transform = `scaleX(${v.toFixed(4)})`;
+      };
+      // Every run ends on a short "complete" (or "terminated") beat with the path taken still lit, then resets.
+      const doneStep = (): Step => S(1.5, [], { done: true });
+      // Per-run bookkeeping so stepping back and forth never repeats side effects: the human decisions taken at each
+      // gate (replayed when rebuilding the run) and the steps whose delivery / termination was already counted.
+      let decisions: Decision[] = [], counted = new Set<number>();
+      const startCycle = () => { endedTerm = false; decisions = []; counted = new Set(); steps = withFaces([...PATTERNS[P].steps(cycle), doneStep()]); si = 0; segT = 0; diagramReset(); setRoute(-1); };
+      const applyDecision = (list: Step[], at: number, d: Decision) => {
+        const pat = PATTERNS[P]; if (!pat.gate) return;
+        if (d === 'no') list.splice(at + 1, 0, ...pat.gate.rework());
+        if (d === 'stop') list.splice(at + 1, list.length, ...pat.gate.stop(), doneStep());
+      };
+      // Jump to a step of the current run: rebuild the run from the pattern (replaying earlier human decisions), then
+      // restore what earlier steps left behind: lit diagram path, ledger, route colour and cube state.
+      const goTo = (target: number) => {
+        const list = [...PATTERNS[P].steps(cycle), doneStep()];
+        let gi = 0;
+        for (let i = 0; i < target && i < list.length; i++) if (list[i].gate && gi < decisions.length) applyDecision(list, i, decisions[gi++]);
+        decisions = decisions.slice(0, gi);
+        steps = withFaces(list); si = Math.max(0, Math.min(target, steps.length - 1)); segT = 0;
+        endedTerm = steps.slice(0, si).some(x => x.term);
+        revisions = decisions.filter(d => d === 'no').length;
+        diagramReset(); setRoute(-1);
+        cubes.forEach(cb => { cb.flying = false; resetCube(cb); });
+        const ol = ledgerEl.querySelector('ol')!; ol.replaceChildren();
+        for (let i = 0; i < si; i++) {
+          const x = steps[i];
+          diagramEnter(x.dg, x.hl);
+          if (x.ledger) renderLedger(x.ledger);
+          if (x.route !== undefined) setRoute(x.route);
+          x.acts.forEach(a => { const cb = cubes[a.c]; if (a.spawn) resetCube(cb); if ((a.scan && !a.keep) || (a.sit !== undefined && a.clean)) setClean(cb, true); });
+        }
+        enterStep();
+      };
       const resetCube = (cb: Cube) => { cb.mat.color.setHex(0xffffff); setClean(cb, false); };
       const startPattern = (i: number) => {
         P = i; cycle = 0; gather = 0; revisions = 0;
@@ -1534,13 +1769,8 @@ const first = patterns[0];
         const st = steps[si];
         const waiting = !!st.gate && gate === 'wait';
         if (advance) {
-          segT += dt / st.d;
-          if (waiting) {                                                         // hold mid-step until a person decides
-            segT = Math.min(segT, 0.5); gateT += dt;
-            const left = Math.ceil(AUTO_APPROVE - gateT);
-            if (left !== shownSecs) { shownSecs = left; approveTimer.textContent = `Demo: auto-approves in ${Math.max(0, left)}s`; }
-            if (gateT >= AUTO_APPROVE) resolveGate('ok');
-          }
+          segT += (dt * speed) / st.d;
+          if (waiting) segT = Math.min(segT, 0.5);                                // hold mid-step until a person decides
         }
         const k = ease(Math.min(1, segT));
         const sc = robots[0].root.scale.x;
@@ -1583,17 +1813,20 @@ const first = patterns[0];
         if (waiting) { targets[0] = targets[1] = targets[2] = 0; }                // everyone turns to the human
         if (talker >= 0) robots.forEach((_, i) => { if (i !== talker && !st.acts.some(a => a.at === i || a.from === i || a.to === i)) targets[i] = yawTo(i, talker); });
         diagramFrame(k);
+        if (advance) showProgress();
         if (advance && segT >= 1) {
           segT = 0;
           for (const a of st.acts) {
             if (typeof a.to === 'number') robots[a.to].recoil = a.from === 'src' ? 0.6 : 1;   // absorb the catch
             if (a.to === 'screen' || a.drop) cubes[a.c].mesh.visible = false;
           }
-          if (st.out) { deliver(); revisions = 0; }
-          if (st.term) terminated();
-          const pat = PATTERNS[P];
-          if (st.gate && pat.gate && gate === 'no') { revisions++; steps.splice(si + 1, 0, ...pat.gate.rework()); withFaces(steps); }
-          if (st.gate && pat.gate && gate === 'stop') { steps.splice(si + 1, steps.length, ...pat.gate.stop()); revisions = 0; }
+          if (st.out && !counted.has(si)) { counted.add(si); deliver(); revisions = 0; }
+          if (st.term) { if (!counted.has(si)) { counted.add(si); terminated(); } endedTerm = true; }
+          if (st.gate && (gate === 'ok' || gate === 'no' || gate === 'stop')) {
+            decisions.push(gate);
+            if (gate === 'no') revisions++;
+            applyDecision(steps, si, gate); withFaces(steps);
+          }
           si++;
           if (si >= steps.length) { cycle++; startCycle(); }
           enterStep();
@@ -1671,7 +1904,7 @@ const first = patterns[0];
       };
 
       const render = () => renderer.render(scene, camera);
-      new ResizeObserver(() => { layout(); placeLabels(); if (reduceMotion) render(); }).observe(host!);
+      new ResizeObserver(() => { layout(); placeLabels(); if (paused) render(); }).observe(host!);
       layout();
       startPattern(current);
       // Compile every shader now (not on the first visible frame, which used to stall the page), then fade in.
@@ -1681,19 +1914,40 @@ const first = patterns[0];
       cubes.forEach(cb => { cb.mesh.visible = cb.scan.visible = false; });
       const reveal = () => requestAnimationFrame(() => host!.classList.add('is-ready'));
 
-      if (reduceMotion) {
-        // A still frame per pattern: freeze half-way through its most telling step (an agent working on a cube).
-        const stillFrame = () => {
-          si = Math.max(0, steps.findIndex(st => st.acts.some(a => a.scan))); segT = 0.5; enterStep();
-          for (let n = 0; n < 10; n++) pose(0.2, false);
-          Object.assign(dash, { packets: 12, quality: 98.9, perRobot: PATTERNS[P].workers(0).reduce((m, w) => (m[w] = 12, m), [0, 0, 0]) });
-          dash.log = [PATTERNS[P].log(12, 0)];
-          drawDashboard(); render();
-        };
-        applyPattern = i => { startPattern(i); stillFrame(); };
-        stillFrame(); reveal();
-        return;
-      }
+      // Paused: show the current step frozen half-way, so robots, cubes and diagram tokens all show what it does.
+      const settle = () => { segT = 0.5; for (let n = 0; n < 10; n++) pose(0.2, false); showProgress(); render(); };
+      // Reduced motion: a still frame per pattern, half-way through its most telling step (an agent working on a cube);
+      // "Next step" and "Restart" walk the workflow from there without any animation.
+      const stillFrame = () => {
+        si = Math.max(0, steps.findIndex(st => st.acts.some(a => a.scan))); enterStep(); settle();
+        Object.assign(dash, { packets: 12, quality: 98.9, perRobot: PATTERNS[P].workers(0).reduce((m, w) => (m[w] = 12, m), [0, 0, 0]) });
+        dash.log = [PATTERNS[P].log(12, 0)];
+        drawDashboard(); render();
+        runInfo.atStart = true; syncCtl();                                       // nothing has played yet: "Play", not "Resume"
+      };
+      // All controls act on the one running simulation: they change its state, then either re-render a still frame
+      // (paused) or let the single render loop continue (kick() never starts a second loop).
+      const pause = () => { if (!paused) { paused = true; syncCtl(); } };
+      ctl.step = () => {
+        pause();
+        if (gate === 'wait') { runLive.textContent = 'Waiting for a human decision: approve, request changes or reject.'; approveEl.querySelector<HTMLButtonElement>('[data-decision="ok"]')?.focus(); return; }
+        segT = 1; choreograph(0, true); settle();
+      };
+      ctl.prev = () => {
+        pause();
+        const target = si - 1;                                                   // from "run complete" this is the last real step
+        if (target < 0) return;
+        goTo(target); settle();
+      };
+      ctl.restart = () => {
+        startPattern(P);
+        if (!reduceMotion) { paused = false; Object.assign(runInfo, { atStart: false }); syncCtl(); kick(); }
+        else settle();
+      };
+      ctl.toggle = () => {
+        paused = !paused; runInfo.atStart = false; syncCtl();
+        if (paused) render(); else kick();
+      };
 
       // Render loop: capped at ~60 fps (no extra work on 120 Hz screens) and fully stopped while the stage is
       // off-screen or the tab is hidden. If frames stay slow, the pixel ratio steps down (never below 0.75).
@@ -1710,15 +1964,16 @@ const first = patterns[0];
       };
       const frame = (now: number) => {
         raf = 0;
-        if (!visible || document.hidden) return;
+        if (!visible || document.hidden || paused) return;
         raf = requestAnimationFrame(frame);
         if (now - last < 1000 / 62) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         pose(dt); render(); adapt(dt);
       };
-      kick = () => { if (!raf && visible && !document.hidden) { last = performance.now() - 16; warm = 0; slowAcc = 0; slowN = 0; raf = requestAnimationFrame(frame); } };
-      applyPattern = i => { startPattern(i); kick(); };
-      pose(0.016); render(); reveal();
+      kick = () => { if (!raf && visible && !document.hidden && !paused) { last = performance.now() - 16; warm = 0; slowAcc = 0; slowN = 0; raf = requestAnimationFrame(frame); } };
+      applyPattern = i => { startPattern(i); if (!paused) kick(); else if (reduceMotion) stillFrame(); else settle(); };
+      if (reduceMotion) stillFrame(); else { pose(0.016); render(); }
+      reveal();
       kick();
     }
   }

@@ -1,0 +1,14 @@
+---
+// Visible breadcrumb trail. Pass the same items to `breadcrumbs()` (src/lib/seo.ts) for the structured data.
+//   items: [label, site-relative path][]; the last item is the current page.
+interface Props { items: [string, string][] }
+const { items } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {items.map(([label, path], i) => (
+      <li>{i < items.length - 1 ? <a href={base + path}>{label}</a> : <span aria-current="page">{label}</span>}</li>
+    ))}
+  </ol>
+</nav>

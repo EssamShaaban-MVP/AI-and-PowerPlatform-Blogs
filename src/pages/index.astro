@@ -3,23 +3,28 @@ import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BlogCard from '../components/BlogCard.astro';
 import ExperienceList from '../components/ExperienceList.astro';
-import AboutRobot from '../components/AboutRobot.astro';
+import PatternExplorer from '../components/PatternExplorer.astro';
 import { person, homeUrl, websiteId } from '../lib/seo';
-import { site, mvp, certifications, skillBadges } from '../data/site';
+import { site } from '../data/site';
+import { mvp, certifications, achievementBadges, recognitions, statusLabel, type Credential } from '../data/credentials';
 import { getCollection } from 'astro:content';
+import { usedCategories } from '../data/categories';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 // Every article is on the page; they are shown PAGE at a time with page buttons.
 const PAGE = 6;
-const categories = [...new Set(posts.map(p => p.data.category))].sort();
+// Category filters: only categories with articles, in the order defined in src/data/categories.ts, counted from metadata.
+const categories = usedCategories(posts);
 const tags = [...new Set(posts.flatMap(p => p.data.tags))].sort((a, b) => a.localeCompare(b));
-// Hero chip order: MVP, skill badges marked afterMvp, certifications, then the other skill badges. Certifications not listed here follow in their data order.
+// Hero chip order: MVP, badges marked afterMvp, certifications, the other achievement badges, then community recognitions.
+// Certifications not listed in heroOrder follow in their data order. All records come from src/data/credentials.ts.
 const heroOrder = ['AB-100', 'AI-103', 'GH-300', 'AB-410', 'PL-100', 'AI-900', 'PL-900', 'AB-730', 'AB-731'];
 const rank = (code: string) => { const i = heroOrder.indexOf(code); return i === -1 ? heroOrder.length : i; };
-const heroCerts = [...certifications].sort((a, b) => rank(a.code) - rank(b.code));
-const leadBadges = skillBadges.filter(b => b.afterMvp);
-const trailBadges = skillBadges.filter(b => !b.afterMvp);
+const heroCerts = [...certifications].sort((a, b) => rank(a.code!) - rank(b.code!));
+const leadBadges = achievementBadges.filter(b => b.afterMvp);
+const trailBadges = [...achievementBadges.filter(b => !b.afterMvp), ...recognitions.filter(r => r.id !== 'mvp')];
+const chipTitle = (c: Credential) => `${c.name}${c.level ? ` (${c.level})` : ''} · ${c.issuer}${c.status === 'active' ? '' : ` · ${statusLabel[c.status]}`}`;
 ---
 <Base
   title="Essam Shaaban | Microsoft MVP · Power Platform & Agentic AI"
@@ -33,11 +38,11 @@ const trailBadges = skillBadges.filter(b => !b.afterMvp);
     <div class="hx-copy">
       <h1 id="hx-title">Architecting <span class="hx-accent">Intelligent</span> <span class="hx-keep">Enterprise Solutions</span></h1>
       <p class="hx-intro">Microsoft MVP and Senior Software Engineer focused on building secure, scalable business applications and exploring enterprise Agentic AI architectures across Microsoft Power Platform, Microsoft Foundry, and connected data platforms.</p>
-      <ul class="hx-certs" aria-label="Microsoft certifications">
+      <ul class="hx-certs" aria-label="Credentials and recognitions">
         <li><a class="hx-cert hx-cert-mvp" href={site.links.mvp} target="_blank" rel="noopener" title={`Microsoft MVP, ${mvp.category}`}><img src={url(mvp.badgeSmall)} alt="" width="22" height="22" /><span>MVP</span></a></li>
-        {leadBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={`${b.title} (${b.level}), verified on Credly`}><img src={url(`/badges/${b.imageSmall}`)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
-        {heroCerts.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={c.title}><img src={url(`/badges/${c.badge}.svg`)} alt="" width="22" height="22" loading="lazy" /><span>{c.code}</span></a></li>)}
-        {trailBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={`${b.title} (${b.level}), verified on Credly`}><img src={url(`/badges/${b.imageSmall}`)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
+        {leadBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={chipTitle(b)}><img src={url(b.imageSmall ?? b.image)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
+        {heroCerts.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={chipTitle(c)}><img src={url(c.image)} alt="" width="22" height="22" loading="lazy" /><span>{c.short}</span></a></li>)}
+        {trailBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={chipTitle(b)}><img src={url(b.imageSmall ?? b.image)} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
       </ul>
       <div class="hx-jobs"><ExperienceList /></div>
     </div>
@@ -47,29 +52,22 @@ const trailBadges = skillBadges.filter(b => !b.afterMvp);
   </div>
 </section>
 
-<section class="section container ab-agents" id="agents">
-  <div class="section-heading ag-heading">
-    <div>
-      <h2>Agent Orchestration</h2>
-      <p class="ag-tagline">How AI agents work together.</p>
-      <p>Twenty orchestration and agentic workflow patterns, acted out by the same three agents with a live workflow diagram. The first five are Microsoft Agent Framework orchestrations; the rest are broader architectures, reasoning loops, coordination mechanisms and governance approaches.</p>
-    </div>
-  </div>
-  <AboutRobot />
+<section class="section container ab-agents" id="agents" aria-labelledby="ag-title">
+  <PatternExplorer variant="home" />
 </section>
 
 <section class="section container" id="writing">
   <SectionHeading title="Technical Articles & Insights" subtitle="Practical implementation guides, enterprise architecture patterns, and technical insights across Agentic AI, Microsoft Foundry, Copilot Studio, Power Platform, and Azure."/>
   <div class="blog-controls">
     <div class="blog-controls-row">
-      <label class="blog-search"><span aria-hidden="true">⌕</span><input type="search" id="home-search" placeholder="Search titles, topics and tags..." aria-label="Search articles" /></label>
+      <label class="blog-search"><span aria-hidden="true">⌕</span><input type="search" id="home-search" placeholder="Search titles, descriptions, categories and tags..." aria-label="Search articles" /></label>
       <label class="blog-select"><span>Topic</span>
         <select id="home-tag" aria-label="Filter by topic tag"><option value="">All topics</option>{tags.map(t => <option value={t.toLowerCase()}>{t}</option>)}</select>
       </label>
     </div>
     <div class="category-filters" role="group" aria-label="Filter articles by category">
       <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{posts.length}</small></button>
-      {categories.map(c => <button class="filter-button" type="button" data-category={c} aria-pressed="false">{c} <small>{posts.filter(p => p.data.category === c).length}</small></button>)}
+      {categories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
     </div>
     <div class="blog-status"><span id="home-count" role="status" aria-live="polite">Showing 1–{Math.min(PAGE, posts.length)} of {posts.length} articles</span><button type="button" class="blog-clear" id="home-clear" hidden>Clear filters</button>
       <div class="view-toggle" role="group" aria-label="Article layout">
@@ -125,7 +123,7 @@ const trailBadges = skillBadges.filter(b => !b.afterMvp);
   viewBtns.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
   try { if (localStorage.getItem('blog-view') === 'list') setView('list'); } catch (e) {}
   function reset() { page = 1; update(); }
-  buttons.forEach(function (b) { b.addEventListener('click', function () { category = b.dataset.category || 'All'; reset(); }); });
+  buttons.forEach(function (b) { b.addEventListener('click', function () { category = b.dataset.category || 'All'; reset(); if (b.parentElement.scrollWidth > b.parentElement.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }); });
   search.addEventListener('input', reset);
   tagSel.addEventListener('input', reset);
   clear.addEventListener('click', function () { category = 'All'; search.value = ''; tagSel.value = ''; reset(); });

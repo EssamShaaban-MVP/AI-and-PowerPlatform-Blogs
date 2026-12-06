@@ -1,5 +1,6 @@
 // Generates 1200x630 Open Graph images into public/og/.
 // Run after adding or renaming an article:  npm run og
+// Only some images:  npm run og -- tools   (renders the files whose path starts with the given prefix)
 // Uses only the portrait, the official MVP badge and real page/article text.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +10,9 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public', 'og');
 fs.mkdirSync(path.join(out, 'blog'), { recursive: true });
+fs.mkdirSync(path.join(out, 'tools'), { recursive: true });
+const only = process.argv[2] || '';
+const { tools, TOOLS_PAGE } = await import('../src/data/tools.ts');
 
 const W = 1200, H = 630;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -42,6 +46,7 @@ function frontmatter(file) {
 }
 
 async function render({ file, eyebrow, title, subtitle, titleSize = 60, maxChars = 20 }) {
+  if (only && !file.startsWith(only)) return;
   const lines = wrap(title, maxChars, 4);
   const lineH = Math.round(titleSize * 1.12);
   const titleTop = 200;
@@ -77,6 +82,12 @@ async function render({ file, eyebrow, title, subtitle, titleSize = 60, maxChars
 await render({ file: 'home.jpg', eyebrow: 'Essam Shaaban', title: 'Architecting Intelligent Enterprise Solutions', subtitle: 'Power Platform · Agentic AI · Microsoft Foundry' });
 await render({ file: 'certifications.jpg', eyebrow: 'Microsoft credentials', title: 'Microsoft Certifications', subtitle: 'Verified on Microsoft Learn' });
 await render({ file: 'blog.jpg', eyebrow: 'Technical blog', title: 'Power Platform & AI Blog', subtitle: 'Power Apps · Power Automate · Dataverse · Agentic AI' });
+
+// Tools: the landing page and every available tool (from src/data/tools.ts).
+await render({ file: TOOLS_PAGE.ogImage.replace(/^\/og\//, ''), eyebrow: 'Tools', title: TOOLS_PAGE.title, subtitle: 'Interactive resources for intelligent enterprise solutions', titleSize: 54, maxChars: 22 });
+for (const t of tools.filter((t) => t.status === 'available')) {
+  await render({ file: t.seo.ogImage.replace(/^\/og\//, ''), eyebrow: 'Interactive tool', title: t.name, subtitle: t.seo.ogSubtitle ?? t.category, titleSize: 54, maxChars: 22 });
+}
 
 const blogDir = path.join(root, 'src', 'content', 'blog');
 for (const f of fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))) {

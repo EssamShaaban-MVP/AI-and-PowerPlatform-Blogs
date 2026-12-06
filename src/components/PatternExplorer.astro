@@ -1,0 +1,27 @@
+---
+// Agentic AI Pattern Explorer: the single implementation used on the Home page (featured section) and on its
+// dedicated tool page (/tools/agentic-ai-patterns/). The simulation itself lives in AboutRobot.astro.
+//   variant 'home' – full section heading (h2) plus a link to the tool page
+//   variant 'tool' – no heading (the tool page's ToolLayout provides the h1 and the description)
+import AboutRobot from './AboutRobot.astro';
+import { getTool, toolPath } from '../data/tools';
+interface Props { variant?: 'home' | 'tool' }
+const { variant = 'home' } = Astro.props;
+const tool = getTool('agentic-ai-patterns');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+{variant === 'home' ? (
+  <div class="section-heading ag-heading">
+    <div>
+      <h2 id="ag-title">{tool.name}</h2>
+      <p class="ag-tagline">{tool.tagline}</p>
+      <ul class="ag-keys" aria-label="Pattern types">
+        <li class="is-maf"><b>1–5</b> Microsoft Agent Framework orchestrations</li>
+        <li><b>6–20</b> Broader agentic AI architectural patterns</li>
+      </ul>
+      <p class="ag-sim-note">Every workflow is an interactive simulation with illustrative agents and sample data. No live AI agents or models are called.</p>
+      <a class="ag-open" href={base + toolPath(tool)}>Open the full-page tool <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+) : <h2 class="sr-only">Interactive pattern explorer</h2>}
+<AboutRobot specOpen={variant === 'tool'} deepLink={variant === 'tool'} sharePath={base + toolPath(tool)} />

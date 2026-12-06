@@ -1,0 +1,92 @@
+---
+// Tools landing page: every listed tool from the registry (src/data/tools.ts), with search and category filters.
+// Only available tools are listed, plus any tool deliberately set to 'coming-soon'; 'planned' tools never appear.
+// Available tools carry no status chip (the "Open tool" action says it); only coming-soon cards are labelled.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { listedTools, toolCategories, toolPath, TOOLS_PAGE } from '../../data/tools';
+import { abs, breadcrumbs } from '../../lib/seo';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/']];
+const statusLabel = { available: 'Available', 'coming-soon': 'Coming soon', planned: 'Planned' } as const;
+---
+<Base
+  title={TOOLS_PAGE.seoTitle}
+  description={TOOLS_PAGE.subtitle}
+  image={TOOLS_PAGE.ogImage}
+  imageAlt={TOOLS_PAGE.ogAlt}
+  jsonLd={[
+    breadcrumbs(trail),
+    { '@type': 'CollectionPage', '@id': abs('/tools/') + '#page', url: abs('/tools/'), name: TOOLS_PAGE.title, description: TOOLS_PAGE.subtitle,
+      mainEntity: { '@type': 'ItemList', itemListElement: listedTools.filter(t => t.status === 'available').map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: abs(toolPath(t)) })) } },
+  ]}
+>
+<section class="container tl-page-head tl-landing-head" aria-labelledby="tl-title">
+  <Breadcrumbs items={trail} />
+  <h1 id="tl-title">{TOOLS_PAGE.title}</h1>
+  <p>{TOOLS_PAGE.subtitle}</p>
+</section>
+
+<section class="section container tl-landing" aria-label="Tools">
+  <div class="tl-controls" hidden>
+    <label class="blog-search tl-search"><span aria-hidden="true">⌕</span><input type="search" id="tl-search" placeholder="Search tools by name, description or category..." aria-label="Search tools" /></label>
+    <div class="category-filters tl-filters" role="group" aria-label="Filter tools by category">
+      <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{listedTools.length}</small></button>
+      {toolCategories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
+    </div>
+    <p class="tl-count" id="tl-count" role="status" aria-live="polite">{listedTools.length} {listedTools.length === 1 ? 'tool' : 'tools'}</p>
+  </div>
+
+  <ul class="tl-grid" id="tl-grid">
+    {listedTools.map(t => {
+      const available = t.status === 'available';
+      const Card = available ? 'a' : 'div';
+      return (
+        <li data-category={t.category} data-search={`${t.name} ${t.description} ${t.category}`.toLowerCase()}>
+          <Card class:list={['tl-card', !available && 'is-disabled', t.featured && 'is-featured']} {...(available ? { href: base + toolPath(t) } : { 'aria-disabled': 'true' })}>
+            <div class="tl-card-top">
+              <span class="tl-icon" aria-hidden="true"><Icon name={t.icon} /></span>
+              {!available && <span class:list={['tl-status', `is-${t.status}`]}>{statusLabel[t.status]}</span>}
+            </div>
+            <span class="tl-cat">{t.category}</span>
+            <h2>{t.name}</h2>
+            <p>{t.description}</p>
+            {available
+              ? <span class="tl-open">Open tool<span class="tl-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg></span></span>
+              : <span class="tl-action tl-soon">Coming soon</span>}
+          </Card>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="empty-results" id="tl-empty" hidden>No tools match your search. Try another term or category.</p>
+</section>
+</Base>
+
+<script>
+  // Search + category filter (progressive enhancement: without JavaScript every tool is listed and the controls stay hidden).
+  const controls = document.querySelector<HTMLElement>('.tl-controls');
+  if (controls) {
+    controls.hidden = false;
+    const items = [...document.querySelectorAll<HTMLElement>('#tl-grid > li')];
+    const buttons = [...controls.querySelectorAll<HTMLButtonElement>('.filter-button')];
+    const search = controls.querySelector<HTMLInputElement>('#tl-search')!;
+    const count = controls.querySelector<HTMLElement>('#tl-count')!;
+    const empty = document.querySelector<HTMLElement>('#tl-empty')!;
+    let category = 'All';
+    const update = () => {
+      const term = search.value.toLowerCase().trim();
+      let shown = 0;
+      items.forEach(li => {
+        const on = (category === 'All' || li.dataset.category === category) && (li.dataset.search || '').includes(term);
+        li.hidden = !on; if (on) shown++;
+      });
+      buttons.forEach(b => { const on = b.dataset.category === category; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      count.textContent = `${shown} ${shown === 1 ? 'tool' : 'tools'}`;
+      empty.hidden = shown > 0;
+    };
+    buttons.forEach(b => b.addEventListener('click', () => { category = b.dataset.category || 'All'; update(); }));
+    search.addEventListener('input', update);
+  }
+</script>

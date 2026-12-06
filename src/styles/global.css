@@ -529,3 +529,9 @@ code,kbd,samp,pre{font-family:var(--font-mono)}
 @media(max-width:600px){.about-robot{height:240px}}
 .rb-bubble{max-width:none;width:min(280px,calc(100% - 16px))}
 .rb-bubble:after{left:var(--ax,50%)}
+
+/* External-link icon ("opens a new page"): a box with an arrow pointing out, drawn as an SVG mask, so it renders the same in every font and takes the
+   surrounding text colour. Use <span class="ext-ico" aria-hidden="true"></span> after the link text. */
+.ext-ico{display:inline-block;flex:none;width:.9em;height:.9em;margin-left:.15em;vertical-align:-.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s ease}
+a:hover>.ext-ico,a:focus-visible>.ext-ico{transform:translate(1px,-1px)}
+@media(prefers-reduced-motion:reduce){.ext-ico{transition:none}a:hover>.ext-ico{transform:none}}
