@@ -9,14 +9,14 @@ export const kindLabel = (p: PatternText) => (p.group === 0 ? p.kind : `Agentic 
 
 /** Reading order of the comparison: essentials first. */
 export const COMPARE_GROUPS = [
-  { id: 'glance', label: 'At a glance', keys: ['desc', 'diagram'] },
+  { id: 'glance', label: 'At a glance', keys: ['plain', 'desc', 'diagram'] },
   { id: 'runs', label: 'How it runs', keys: ['exec', 'coord', 'complexity', 'latency', 'scale', 'predict', 'human'] },
   { id: 'tradeoffs', label: 'Strengths and trade-offs', keys: ['adv', 'lim', 'use'] },
   { id: 'build', label: 'Security, technology and documentation', keys: ['sec', 'impl', 'docs'] },
 ] as const;
 
 export const ROW_LABEL: Record<string, string> = {
-  desc: 'Pattern description', diagram: 'Architecture workflow', exec: 'Execution model', coord: 'Coordination mechanism',
+  plain: 'In plain terms', desc: 'Pattern description', diagram: 'Architecture workflow', exec: 'Execution model', coord: 'Coordination mechanism',
   complexity: 'Implementation complexity', latency: 'Relative latency', scale: 'Scalability', predict: 'Predictability',
   human: 'Human intervention', adv: 'Advantages', lim: 'Limitations and trade-offs', use: 'Recommended use cases',
   sec: 'Security and governance', impl: 'Implementation technologies', docs: 'Official documentation',

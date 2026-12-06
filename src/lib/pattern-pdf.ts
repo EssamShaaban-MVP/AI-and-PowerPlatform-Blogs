@@ -485,6 +485,7 @@ export async function downloadComparisonPdf(idA: string, idB: string, site: PdfS
   const cell = (key: string, p: Pair): Block[] => {
     const s = p.s, li = (xs: string[]) => xs.map(x => ({ t: 'li' as const, text: x }));
     switch (key) {
+      case 'plain': return [{ t: 'p', text: p.p.analogy, st: { ...BODY, italic: true } }];
       case 'desc': return [{ t: 'p', text: p.p.desc }, { t: 'gap', h: 3 }, { t: 'p', text: `Good for: ${p.p.use}`, st: { ...BODY, color: C.muted } }];
       case 'exec': return [{ t: 'p', text: s.execution }];
       case 'coord': return [{ t: 'p', text: s.coordination }];

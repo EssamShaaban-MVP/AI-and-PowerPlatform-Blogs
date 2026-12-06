@@ -81,6 +81,7 @@ const sides = [['a', A0], ['b', B0]] as const;
     // ---- The aspects compared, in order. `diff` marks rows whose rated value differs between the two patterns. ----
     type Row = { key: string; label: string; cell: (x: Pair) => Node };   // labels and "differs" rules: src/lib/pattern-compare.ts
     const ROWS: Row[] = [
+      { key: 'plain', label: ROW_LABEL.plain, cell: x => h('p', { class: 'cmp-plain' }, x.p.analogy) },
       { key: 'desc', label: ROW_LABEL.desc, cell: x => h('div', {}, h('p', {}, x.p.desc), h('p', { class: 'cmp-muted' }, h('b', {}, 'Good for: '), x.p.use)) },
       { key: 'diagram', label: ROW_LABEL.diagram, cell: x => {              // vertical layout: fits a half-width column
         const fig = h('figure', { class: 'cmp-fig' });
@@ -110,18 +111,18 @@ const sides = [['a', A0], ['b', B0]] as const;
     const openGroups = new Set(['glance', 'runs']);
     if (import.meta.env.DEV && ROWS.some(r => !GROUPS.some(g => (g.keys as readonly string[]).includes(r.key)))) console.warn('[compare] a row is missing from GROUPS');
 
+    // Column header: an A / B badge (the same colours mark the columns below), the name, then type and support.
     const head = (x: Pair, side: string) => [
-      h('span', { class: 'cmp-side' }, `Pattern ${side}`),
-      h('span', { class: `ag-kind${x.p.group === 0 ? ' is-maf' : ''}` }, kindLabel(x.p)),
-      h('span', { class: 'cmp-title' }, x.p.title),
-      h('span', { class: `ag-support is-${x.s.support}` }, SUPPORT_LABEL[x.s.support]),
+      h('span', { class: 'cmp-title' }, h('b', { class: 'cmp-ab', 'aria-hidden': 'true' }, side), h('span', { class: 'sr-only' }, `Pattern ${side}: `), x.p.title),
+      h('span', { class: 'cmp-sub' }, h('span', { class: 'cmp-kind' }, kindLabel(x.p)), h('span', { class: `ag-support is-${x.s.support}` }, SUPPORT_LABEL[x.s.support])),
     ];
 
     let ids = [...DEF];
     const render = () => {
       const [a, b] = ids.map(pair);
       cols.forEach((th, k) => th.replaceChildren(...head(k ? b : a, k ? 'B' : 'A')));
-      diffList.replaceChildren(...differences(a, b).map(t => h('li', {}, t)));
+      // Each difference starts with its topic ("Coordination: …"): shown in bold so the list can be scanned.
+      diffList.replaceChildren(...differences(a, b).map(t => { const k = t.indexOf(': '); return k > 0 && k < 40 ? h('li', {}, h('strong', {}, t.slice(0, k + 1)), t.slice(k + 1)) : h('li', {}, t); }));
       // Rows are shown in four groups; the first two start open, the others open with one click (nothing is removed).
       tbody.replaceChildren(...GROUPS.flatMap(g => {
         const rows = ROWS.filter(r => (g.keys as readonly string[]).includes(r.key));
@@ -192,6 +193,9 @@ const sides = [['a', A0], ['b', B0]] as const;
     root.querySelector('.cmp-reset')!.addEventListener('click', () => { ids = [...DEF]; render(); writeUrl(true); live.textContent = `Comparison reset. ${live.textContent}`; });
     // Back / forward: only follow entries that carry a comparison (explorer history must not reshuffle the pair).
     addEventListener('popstate', () => { if (new URL(location.href).searchParams.has('compare')) { readUrl(); render(); } });
+    // The column headers stay visible while scrolling the table (desktop): they stick just under the site header.
+    const bar = document.querySelector<HTMLElement>('.header-bar');
+    if (bar) { const setTop = () => root.style.setProperty('--cmp-top', `${bar.offsetHeight}px`); setTop(); new ResizeObserver(setTop).observe(bar); }
     readUrl();
     render();
     document.fonts?.ready.then(render);                                        // re-measure diagram labels with the web font
