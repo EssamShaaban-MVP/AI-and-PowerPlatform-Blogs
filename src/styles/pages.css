@@ -823,6 +823,29 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .ag-code-body code{font-family:inherit}
 @media (max-width:760px){.ag-dev-cols{grid-template-columns:1fr}}
 @media (max-width:600px){.ag-dev-body{padding:4px 14px 14px}.ag-dev-keys{display:none}.ag-dev-tab{padding:0 10px;font-size:12.5px}.ag-code-body pre{font-size:12px;padding:12px}}
+/* ---- Readability: quick-start strip, calmer pattern panel, grouped comparison ---- */
+.ag-start{margin:0 0 18px}
+.ag-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ag-steps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(165deg,var(--card-a),var(--card-b));font-size:14.5px;line-height:1.45;color:var(--text-2)}
+.ag-steps b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--cyan-strong),var(--violet))}
+.ag-steps strong{color:var(--text-1)}
+.ag-steps a{color:var(--cyan-strong);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ag-howto-lead{color:#eef4fc;margin-right:4px}
+.ag-howto-new{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#06231a;background:#3ddc97}
+.ag-howto-new[hidden]{display:none}
+.ag-about .ag-plain{margin:2px 0 14px}
+.ag-about .ag-pdesc{font-size:14px;line-height:1.65}
+.ag-about .ag-use{margin-top:4px}
+.cmp-group>th{padding:0;background:#0a1426;border-bottom:1px solid #1d3250}
+.cmp-group-btn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 18px;border:0;background:none;color:#eef4fc;font:700 13px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer}
+.cmp-group-btn:hover{background:#0d1b31}
+.cmp-group-btn:focus-visible{outline:2px solid #7fdcff;outline-offset:-2px}
+.cmp-group-name{color:#7fbde3}
+.cmp-group-meta{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#8fa6c0}
+.cmp-group-chev{margin-left:auto;width:9px;height:9px;border:solid #7fbde3;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.cmp-group.is-open .cmp-group-chev{transform:rotate(-135deg) translateY(-2px)}
+.cmp-row[hidden]{display:none}
+@media (max-width:760px){.ag-steps{grid-template-columns:1fr;gap:8px}.ag-steps li{padding:10px 12px;font-size:14px}.cmp-group-btn{padding:12px 14px;flex-wrap:wrap;gap:4px 10px}}
 /* ---- Compare patterns (tool page): two patterns side by side; a dark island like the explorer stage ---- */
 .cmp{margin-top:clamp(56px,7vw,88px);scroll-margin-top:90px}
 .cmp-head{margin-bottom:22px}

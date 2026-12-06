@@ -23,5 +23,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a class="ag-open" href={base + toolPath(tool)}>Open the full-page tool <span aria-hidden="true">→</span></a>
     </div>
   </div>
-) : <h2 class="sr-only">Interactive pattern explorer</h2>}
-<AboutRobot specOpen={variant === 'tool'} deepLink={variant === 'tool'} sharePath={base + toolPath(tool)} />
+) : (
+  <div class="ag-start">
+    <h2 class="sr-only">Interactive pattern explorer</h2>
+    <ol class="ag-steps" aria-label="How to use this tool">
+      <li><b aria-hidden="true">1</b><span><strong>Pick a pattern</strong> from the list below</span></li>
+      <li><b aria-hidden="true">2</b><span><strong>Watch it run</strong>, or pause and go step by step</span></li>
+      <li><b aria-hidden="true">3</b><span><strong>Go deeper:</strong> specification, code, or <a href="#compare">compare two patterns</a></span></li>
+    </ol>
+  </div>
+)}
+<AboutRobot specOpen={false} deepLink={variant === 'tool'} sharePath={base + toolPath(tool)} />

@@ -113,7 +113,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       <p class="sr-only ag-run-live" aria-live="off"></p>
     </div>
     <details class="ag-howto">
-      <summary><span class="ag-howto-ico" aria-hidden="true">?</span><span class="ag-howto-title">How to read this simulation</span><span class="ag-spec-toggle" aria-hidden="true"></span></summary>
+      <summary><span class="ag-howto-ico" aria-hidden="true">?</span><span class="ag-howto-title"><span class="ag-howto-lead">New here?</span> How to read this simulation</span><span class="ag-howto-new" hidden>New</span><span class="ag-spec-toggle" aria-hidden="true"></span></summary>
       <div class="ag-howto-body">
         <svg class="ag-lg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
           {Object.entries(MARKER_COLORS).map(([k, c]) => <marker id={`aglg-m-${k}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 z" fill={c} /></marker>)}
@@ -164,12 +164,12 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       <div class="ag-about">
         <span class:list={['ag-kind', { 'is-maf': first.kind === MAF }]}>{kindLabel(first)}</span>
         <h3 class="ag-ptitle">{first.title}</h3>
-        <p class="ag-pdesc">{first.desc}</p>
-        <p class="ag-use"><strong>Good for:</strong> <span>{first.use}</span></p>
         <div class="ag-plain">
           <span class="ag-plain-k">In plain terms</span>
           <p class="ag-analogy">{first.analogy}</p>
         </div>
+        <p class="ag-pdesc">{first.desc}</p>
+        <p class="ag-use"><strong>Good for:</strong> <span>{first.use}</span></p>
         <div class="ag-confuse">
           <span class="ag-plain-k" id="ag-confuse-k">Often confused with</span>
           <ul class="ag-confuse-list" aria-labelledby="ag-confuse-k">
@@ -522,8 +522,11 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     // ---- "How to read this simulation": opens by itself on a first visit, then stays closed once dismissed ----
     const howto = stage.querySelector<HTMLDetailsElement>('.ag-howto')!;
     const HOWTO_KEY = 'ag-howto-seen';
-    try { if (!localStorage.getItem(HOWTO_KEY)) howto.open = true; } catch { /* storage unavailable: stays closed */ }
-    const markSeen = () => { try { localStorage.setItem(HOWTO_KEY, '1'); } catch { /* ignore */ } };
+    // Closed by default (keeps the page light); first-time visitors see a small "New" tag until they open it once.
+    const howtoNew = howto.querySelector<HTMLElement>('.ag-howto-new')!;
+    try { howtoNew.hidden = !!localStorage.getItem(HOWTO_KEY); } catch { /* storage unavailable: no tag */ }
+    const markSeen = () => { howtoNew.hidden = true; try { localStorage.setItem(HOWTO_KEY, '1'); } catch { /* ignore */ } };
+    howto.addEventListener('toggle', () => { if (howto.open) markSeen(); });
     howto.addEventListener('toggle', () => { if (!howto.open) markSeen(); });
     howto.querySelector('.ag-howto-ok')!.addEventListener('click', () => { howto.open = false; markSeen(); howto.querySelector('summary')!.focus(); });
 

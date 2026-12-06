@@ -107,6 +107,16 @@ const sides = [['a', A0], ['b', B0]] as const;
         h('li', {}, h('a', { href: d.url, target: '_blank', rel: 'noopener' }, d.label, h('span', { class: 'ext-ico', 'aria-hidden': 'true' })), d.kind === 'research' ? h('span', { class: 'ag-research' }, 'Research paper') : null))) },
     ];
 
+    // Reading order: the essentials first; detail groups start collapsed to keep the comparison easy to scan.
+    const GROUPS = [
+      { id: 'glance', label: 'At a glance', keys: ['desc', 'diagram'] },
+      { id: 'runs', label: 'How it runs', keys: ['exec', 'coord', 'complexity', 'latency', 'scale', 'predict', 'human'] },
+      { id: 'tradeoffs', label: 'Strengths and trade-offs', keys: ['adv', 'lim', 'use'] },
+      { id: 'build', label: 'Security, technology and documentation', keys: ['sec', 'impl', 'docs'] },
+    ];
+    const openGroups = new Set(['glance', 'runs']);
+    if (import.meta.env.DEV && ROWS.some(r => !GROUPS.some(g => g.keys.includes(r.key)))) console.warn('[compare] a row is missing from GROUPS');
+
     // ---- Key differences: neutral statements about what is structurally or operationally different ----
     const differences = (a: Pair, b: Pair): string[] => {
       const out: string[] = [], A = a.p.tab, B = b.p.tab, ta = diagramTraits(a.p.id), tb = diagramTraits(b.p.id);
@@ -141,12 +151,28 @@ const sides = [['a', A0], ['b', B0]] as const;
       const [a, b] = ids.map(pair);
       cols.forEach((th, k) => th.replaceChildren(...head(k ? b : a, k ? 'B' : 'A')));
       diffList.replaceChildren(...differences(a, b).map(t => h('li', {}, t)));
-      tbody.replaceChildren(...ROWS.map(r => {
-        const differs = !!r.diff?.(a, b);
-        return h('tr', { class: `cmp-row k-${r.key}${differs ? ' is-diff' : ''}` },
-          h('th', { scope: 'row' }, r.label, differs ? h('span', { class: 'cmp-differs' }, 'Differs') : null),
-          h('td', { 'data-name': a.p.tab, 'data-side': 'A' }, r.cell(a)),
-          h('td', { 'data-name': b.p.tab, 'data-side': 'B' }, r.cell(b)));
+      // Rows are shown in four groups; the first two start open, the others open with one click (nothing is removed).
+      tbody.replaceChildren(...GROUPS.flatMap(g => {
+        const rows = ROWS.filter(r => g.keys.includes(r.key));
+        const open = openGroups.has(g.id), diffs = rows.filter(r => r.diff?.(a, b)).length;
+        const btn = h('button', { type: 'button', class: 'cmp-group-btn', 'data-group': g.id, 'aria-expanded': String(open), 'aria-controls': rows.map(r => `cmp-r-${r.key}`).join(' ') },
+          h('span', { class: 'cmp-group-name' }, g.label),
+          h('span', { class: 'cmp-group-meta' }, `${rows.length} aspects${diffs ? ` · ${diffs} differ` : ''}`),
+          h('span', { class: 'cmp-group-chev', 'aria-hidden': 'true' }));
+        btn.addEventListener('click', () => {
+          if (openGroups.has(g.id)) openGroups.delete(g.id); else openGroups.add(g.id);
+          render(); tbody.querySelector<HTMLButtonElement>(`[data-group="${g.id}"]`)?.focus();   // keep keyboard focus on the toggle
+        });
+        const head = h('tr', { class: `cmp-group${open ? ' is-open' : ''}` }, h('th', { colspan: '3', scope: 'colgroup' }, btn));
+        return [head, ...rows.map(r => {
+          const differs = !!r.diff?.(a, b);
+          const tr = h('tr', { class: `cmp-row k-${r.key}${differs ? ' is-diff' : ''}`, id: `cmp-r-${r.key}` },
+            h('th', { scope: 'row' }, r.label, differs ? h('span', { class: 'cmp-differs' }, 'Differs') : null),
+            h('td', { 'data-name': a.p.tab, 'data-side': 'A' }, r.cell(a)),
+            h('td', { 'data-name': b.p.tab, 'data-side': 'B' }, r.cell(b)));
+          tr.hidden = !open;
+          return tr;
+        })];
       }));
       // Neither select can pick the pattern already chosen on the other side.
       selects.forEach((sel, k) => { sel.value = ids[k]; [...sel.options].forEach(o => { o.disabled = o.value === ids[1 - k]; }); });
