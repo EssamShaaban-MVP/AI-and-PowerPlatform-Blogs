@@ -31,6 +31,10 @@ interface Props { specOpen?: boolean; deepLink?: boolean; sharePath?: string; fi
 const { specOpen = false, deepLink = false, sharePath, filters = false } = Astro.props;
 const specs = patterns.map(p => specById.get(p.id)).filter((s): s is NonNullable<typeof s> => !!s);
 if (import.meta.env.DEV && specs.length !== patterns.length) console.warn('[AboutRobot] missing pattern specifications', patterns.map(p => p.id).filter(id => !specById.has(id)));
+// Freshness: review dates are stored as ISO dates in the data (set by hand) and only formatted here.
+const reviewedOn = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const checkedList = (c: { name: string; version?: string }[]) => c.map(x => (x.version ? `${x.name} (${x.version})` : x.name)).join(', ');
+const statusClass = (st: string) => st.toLowerCase().replace(/\s+/g, '-');
 const meter = (l: Level) => ({ Low: 1, Medium: 2, High: 3 })[l];
 // "Avoid when": the first two items of the specification, as one short line.
 const avoidOf = (id: string) => { const a = specById.get(id)?.whenToAvoid ?? []; return a.slice(0, 2).map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join('; ') + (a.length ? '.' : ''); };
@@ -240,6 +244,14 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         <div class="ag-spec-body" data-spec={sp.id} hidden={sp.id !== first.id}>
           <p class="ag-spec-tech">{sp.technical}</p>
           <p class="ag-spec-support"><span class:list={['ag-support', `is-${sp.support}`]}>{SUPPORT_LABEL[sp.support]}</span> {sp.supportNote}</p>
+          <div class="ag-fresh">
+            <p><span class="ag-fresh-k">Last reviewed</span> <time datetime={sp.freshness.reviewed}>{reviewedOn(sp.freshness.reviewed)}</time> · Checked against {checkedList(sp.freshness.checkedAgainst)} · {sp.docs.length} official references</p>
+            {sp.freshness.availability.length > 0 && (
+              <ul class="ag-avail" aria-label="Availability and lifecycle status">
+                {sp.freshness.availability.map(a => <li><a href={a.source.url} target="_blank" rel="noopener" title={`${a.note} Source: ${a.source.label}`}><span class:list={['ag-avail-s', `is-${statusClass(a.status)}`]}>{a.status}</span> {a.tech}<span class="sr-only">. {a.note} (opens Microsoft documentation)</span></a></li>)}
+              </ul>
+            )}
+          </div>
           <dl class="ag-facts">
             <div><dt>Category</dt><dd>{sp.category}</dd></div>
             <div><dt>Execution model</dt><dd>{sp.execution}</dd></div>
@@ -247,6 +259,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
             <div><dt>Complexity</dt><dd><span class="ag-meter" data-n={meter(sp.complexity)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.complexity}</dd></div>
             <div><dt>Relative latency</dt><dd><span class="ag-meter" data-n={meter(sp.latency.level)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.latency.level} · <span class="ag-muted">{sp.latency.note}</span></dd></div>
             <div><dt>Predictability</dt><dd><span class="ag-meter" data-n={meter(sp.predictability.level)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.predictability.level} · <span class="ag-muted">{sp.predictability.note}</span></dd></div>
+            <div class="ag-facts-wide"><dt>Relative operational cost</dt><dd><span class="ag-meter" data-n={meter(sp.cost.level)} aria-hidden="true"><i></i><i></i><i></i></span>{sp.cost.level} · <span class="ag-muted">{sp.cost.note}</span></dd></div>
             <div class="ag-facts-wide"><dt>Scalability</dt><dd>{sp.scalability}</dd></div>
             <div class="ag-facts-wide"><dt>Human intervention</dt><dd><strong>{sp.human.level}</strong> · <span class="ag-muted">{sp.human.note}</span></dd></div>
           </dl>
@@ -260,6 +273,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
             <details class="ag-acc"><summary>Enterprise use cases</summary><ul>{sp.useCases.map(x => <li>{x}</li>)}</ul></details>
             <details class="ag-acc"><summary>Security and governance</summary><ul>{sp.security.map(x => <li>{x}</li>)}</ul></details>
             <details class="ag-acc"><summary>Failure handling and recovery</summary><ul>{sp.failure.map(x => <li>{x}</li>)}</ul></details>
+            <details class="ag-acc"><summary>Implementation considerations</summary><ul>{sp.considerations.map(x => <li>{x}</li>)}</ul></details>
             <details class="ag-acc"><summary>Implementation technologies</summary>
               <table class="ag-impl"><thead><tr><th scope="col">Technology</th><th scope="col">Support</th><th scope="col">How</th></tr></thead>
                 <tbody>{sp.implementations.map(im => <tr><th scope="row">{im.tech}</th><td><span class:list={['ag-support', `is-${im.support}`]}>{SUPPORT_LABEL[im.support]}</span></td><td>{im.note}</td></tr>)}</tbody>

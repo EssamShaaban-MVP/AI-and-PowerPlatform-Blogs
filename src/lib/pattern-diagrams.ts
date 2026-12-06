@@ -223,7 +223,9 @@ export function drawDiagram(svg: SVGSVGElement, idx: number, vertical: boolean, 
 /** Structural traits read from a diagram (used to point out architectural differences in comparisons). */
 export function diagramTraits(id: string) {
   const D = diagramFor(id);
-  const agents = new Set(D.nodes.filter(n => n.k === 'a0' || n.k === 'a1' || n.k === 'a2' || n.k === 'agent').map(n => n.t.split(' · ')[0]));
+  // An agent is identified by its robot (a0/a1/a2 = Bolt/Nova/Pixel), so one agent's several steps (ReAct's reason, act
+  // and observe; Reflection's generate, review and refine) count once. Other agents ('agent') count by name.
+  const agents = new Set(D.nodes.filter(n => n.k === 'a0' || n.k === 'a1' || n.k === 'a2' || n.k === 'agent').map(n => (n.k === 'agent' ? n.t : n.k)));
   return {
     agents: agents.size,                                                       // distinct agents (one agent's stages count once)
     loop: D.edges.some(e => e.k === 'fb'),                                     // feedback / retry loop

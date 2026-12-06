@@ -21,6 +21,10 @@ export type Level = 'Low' | 'Medium' | 'High';
 /** How much a person has to be involved while the pattern runs (not whether oversight is wise: it usually is). */
 export type HumanLevel = 'Optional' | 'Recommended' | 'Required';
 export interface DocLink { label: string; url: string; kind?: 'research' }
+/** Availability or lifecycle status, recorded only as stated in the linked Microsoft documentation. */
+export type Availability = { tech: string; status: 'Generally available' | 'Released' | 'Prerelease' | 'Preview' | 'Early release' | 'Deprecated' | 'Retired'; note: string; source: DocLink };
+/** Freshness metadata. `reviewed` is set by hand when the content is actually reviewed; it is never computed at build time. */
+export interface Freshness { reviewed: string; checkedAgainst: { name: string; version?: string }[]; availability: Availability[] }
 export interface PatternSpec {
   id: string; name: string; category: string;
   support: Support; supportNote: string;
@@ -32,6 +36,11 @@ export interface PatternSpec {
   whenToUse: string[]; whenToAvoid: string[];
   advantages: string[]; limitations: string[];
   useCases: string[]; security: string[]; failure: string[];
+  /** Design decisions to settle before building (limits, state, context, routing, approvals). */ considerations: string[];
+  /** Relative operational cost: a qualitative rating from how many model calls a request typically triggers, not a price. */
+  cost: { level: Level; note: string };
+  /** Content freshness: when the technical content was last reviewed, what it was checked against, and availability notes. */
+  freshness: Freshness;
   implementations: { tech: string; support: Support; note: string }[];
   docs: DocLink[];
 }
@@ -56,7 +65,7 @@ const D = {
   afLooping: L('Agent Framework: bounded looping', 'https://learn.microsoft.com/agent-framework/agents/looping'),
   afEval: L('Agent Framework: evaluation', 'https://learn.microsoft.com/agent-framework/agents/evaluation'),
   azPatterns: L('Azure Architecture Center: AI agent orchestration patterns', 'https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns'),
-  azMakerChecker: L('Azure Architecture Center: maker-checker loops (group chat)', 'https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns#group-chat-orchestration'),
+  azMakerChecker: L('Azure Architecture Center: maker-checker loops (group chat)', 'https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns#maker-checker-loops'),
   azImpl: L('Azure Architecture Center: implementation considerations', 'https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns#implementation-considerations'),
   azAppDesign: L('Well-Architected: orchestration vs. agent collaboration', 'https://learn.microsoft.com/azure/well-architected/ai/application-design'),
   azAgentsScale: L('Azure Architecture Center: dynamic AI agents at scale', 'https://learn.microsoft.com/azure/architecture/solution-ideas/articles/ai-agents-at-scale'),
@@ -68,12 +77,19 @@ const D = {
   csGenOrch: L('Copilot Studio: generative orchestration', 'https://learn.microsoft.com/microsoft-copilot-studio/advanced-generative-actions'),
   csMulti: L('Copilot Studio: multi-agent orchestration patterns', 'https://learn.microsoft.com/microsoft-copilot-studio/guidance/multi-agent-patterns'),
   csOtherAgents: L('Copilot Studio: add other agents (child and connected)', 'https://learn.microsoft.com/microsoft-copilot-studio/authoring-add-other-agents'),
+  csTaskAgents: L('Copilot Studio: task agents (Microsoft Copilot harness)', 'https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/task-agents-overview'),
+  csGenFaq: L('Copilot Studio: generative orchestration FAQ (safeguards)', 'https://learn.microsoft.com/microsoft-copilot-studio/faqs-generative-orchestration'),
+  csFlowApprovals: L('Copilot Studio: multistage and AI approvals in agent flows', 'https://learn.microsoft.com/microsoft-copilot-studio/flows-advanced-approvals'),
   csTriggers: L('Copilot Studio: event triggers', 'https://learn.microsoft.com/microsoft-copilot-studio/authoring-triggers-about'),
   orchSub: L('Microsoft agents architecture: orchestrator and subagent patterns', 'https://learn.microsoft.com/agents/architecture/multi-agent-orchestrator-sub-agent'),
   promptShields: L('Azure AI Content Safety: Prompt Shields', 'https://learn.microsoft.com/azure/ai-services/content-safety/concepts/jailbreak-detection'),
   xpia: L('Defend against indirect prompt injection', 'https://learn.microsoft.com/security/zero-trust/sfi/defend-indirect-prompt-injection'),
   afFunctionTools: L('Agent Framework: function tools', 'https://learn.microsoft.com/agent-framework/agents/tools/function-tools'),
   afHumanLoop: L('Agent Framework: human-in-the-loop (requests and responses)', 'https://learn.microsoft.com/agent-framework/workflows/human-in-the-loop'),
+  afPyChanges: L('Agent Framework: Python 2026 significant changes (release notes)', 'https://learn.microsoft.com/agent-framework/support/upgrade/python-2026-significant-changes'),
+  afHosting: L('Agent Framework: Foundry hosted agents integration', 'https://learn.microsoft.com/agent-framework/hosting/foundry-hosted-agent'),
+  foundryClassicConnected: L('Microsoft Foundry (classic): connected agents (deprecated)', 'https://learn.microsoft.com/azure/foundry-classic/agents/how-to/connected-agents'),
+  laFoundry: L('Azure Logic Apps: automate Microsoft Foundry agents with workflows (preview)', 'https://learn.microsoft.com/azure/logic-apps/automate-foundry-agents-with-workflows'),
   hostedAgents: L('Microsoft Foundry: hosted agents', 'https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents'),
   foundryRbac: L('Microsoft Foundry: role-based access control', 'https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry'),
   foundryFunctions: L('Microsoft Foundry: function calling', 'https://learn.microsoft.com/azure/foundry/agents/how-to/tools/function-calling'),
@@ -90,7 +106,7 @@ export const DOCS = D;
 const AF = 'Microsoft Agent Framework', FD = 'Microsoft Foundry', CS = 'Copilot Studio';
 const MAF = 'Microsoft Agent Framework orchestration';
 
-export const patternSpecs: PatternSpec[] = [
+const SPECS: Omit<PatternSpec, 'considerations' | 'cost' | 'freshness'>[] = [
   {
     id: 'sequential', name: 'Sequential orchestration', category: MAF,
     support: 'native', supportNote: 'Built-in Agent Framework orchestration.',
@@ -109,7 +125,7 @@ export const patternSpecs: PatternSpec[] = [
     failure: ['Checkpoint between stages to resume without replaying earlier work', 'Retry the failed stage with bounded attempts', 'Stop the pipeline on validation failure rather than passing bad data on'],
     implementations: [
       { tech: AF, support: 'native', note: 'Sequential orchestration (built-in); tool approval for HITL' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
       { tech: CS, support: 'building-blocks', note: 'Generative orchestration calls selected agents/tools in sequence' },
     ],
     docs: [D.afSeq, D.azPatterns, D.afCheckpoints],
@@ -132,10 +148,10 @@ export const patternSpecs: PatternSpec[] = [
     failure: ['Define partial-result policy when one branch fails or times out', 'Per-branch timeouts and retries', 'Aggregator handles missing or contradictory inputs explicitly'],
     implementations: [
       { tech: AF, support: 'native', note: 'Concurrent orchestration (built-in); fan-out/fan-in edges for custom graphs' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
-      { tech: CS, support: 'custom', note: 'No built-in parallel fan-out; design explicitly' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
+      { tech: CS, support: 'custom', note: 'No concurrent orchestration primitive; task agents can run independent assignments in parallel, but only in the Microsoft Copilot harness and early-release environments' },
     ],
-    docs: [D.afConc, D.afEdges, D.azPatterns],
+    docs: [D.afConc, D.afEdges, D.azPatterns, D.csTaskAgents],
   },
   {
     id: 'groupchat', name: 'Group chat orchestration', category: MAF,
@@ -155,7 +171,7 @@ export const patternSpecs: PatternSpec[] = [
     failure: ['Cap the number of rounds', 'Termination condition owned by the manager', 'Escalate to a human when the cap is reached'],
     implementations: [
       { tech: AF, support: 'native', note: 'Group chat orchestration with custom managers' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
       { tech: CS, support: 'custom', note: 'No shared multi-agent chat primitive' },
     ],
     docs: [D.afGroup, D.azPatterns],
@@ -179,7 +195,7 @@ export const patternSpecs: PatternSpec[] = [
     implementations: [
       { tech: AF, support: 'native', note: 'Handoff orchestration (mesh); tool approval supported' },
       { tech: CS, support: 'custom', note: 'Connected agents return control to the caller (agent-as-tool), not a full handoff' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
     ],
     docs: [D.afHandoff, D.afToolApproval, D.azPatterns],
   },
@@ -202,7 +218,7 @@ export const patternSpecs: PatternSpec[] = [
     implementations: [
       { tech: AF, support: 'native', note: 'Magentic orchestration with plan review' },
       { tech: CS, support: 'building-blocks', note: 'Orchestrator–subagent pattern with child/connected agents' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
     ],
     docs: [D.afMagentic, D.azPatterns, D.orchSub],
   },
@@ -272,7 +288,7 @@ export const patternSpecs: PatternSpec[] = [
     implementations: [
       { tech: AF, support: 'building-blocks', note: 'Sub-workflows nested as executors, with checkpointing' },
       { tech: CS, support: 'building-blocks', note: 'Child/connected agents; check delegation-depth limits for your harness' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
     ],
     docs: [D.afSub, D.afCheckpoints, D.csOtherAgents],
   },
@@ -341,13 +357,13 @@ export const patternSpecs: PatternSpec[] = [
     implementations: [
       { tech: AF, support: 'building-blocks', note: 'Planning and todos; Magentic task ledger' },
       { tech: CS, support: 'feature', note: 'Generative orchestration builds and executes a plan' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
     ],
     docs: [D.afPlanning, D.afMagentic, D.csGenOrch],
   },
 
   {
-    id: 'evaluator', name: 'Evaluator–optimizer orchestration', category: 'Reasoning & quality pattern',
+    id: 'evaluator', name: 'Evaluator–optimizer orchestration', category: 'Quality control pattern',
     support: 'building-blocks', supportNote: 'Documented by Microsoft as a form of the maker-checker loop; build with group chat or custom loops.',
     technical: 'A generator produces output and an evaluator scores it against criteria; failing outputs return with feedback until they pass or an iteration cap is reached.',
     execution: 'Generate–evaluate loop', complexity: 'Medium', coordination: 'Score threshold controls the loop',
@@ -370,7 +386,7 @@ export const patternSpecs: PatternSpec[] = [
     docs: [D.azMakerChecker, D.afGroup, D.foundryEvals],
   },
   {
-    id: 'makerchecker', name: 'Maker–checker orchestration', category: 'Reasoning & quality pattern',
+    id: 'makerchecker', name: 'Maker–checker orchestration', category: 'Quality control pattern',
     support: 'building-blocks', supportNote: 'A turn-based form of group chat orchestration (Azure Architecture Center).',
     technical: 'A maker proposes a deliverable or action; an independent checker validates it against defined rules and approves it, returns it for rework, or rejects it.',
     execution: 'Turn-based propose–verify loop', complexity: 'Medium', coordination: 'Checker decision: approve, rework or reject',
@@ -388,12 +404,12 @@ export const patternSpecs: PatternSpec[] = [
     implementations: [
       { tech: AF, support: 'building-blocks', note: 'Group chat orchestration with a turn-based manager' },
       { tech: CS, support: 'custom', note: 'Custom flow; human approval for critical actions' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
     ],
     docs: [D.azMakerChecker, D.afGroup],
   },
   {
-    id: 'reflection', name: 'Reflection pattern', category: 'Reasoning & quality pattern',
+    id: 'reflection', name: 'Reflection pattern', category: 'Reasoning technique',
     support: 'custom', supportNote: 'A prompting/loop technique inside one agent; no dedicated platform orchestration.',
     technical: 'One agent generates an answer, critiques its own output and refines it, repeating while improvement is needed.',
     execution: 'Self-critique loop in one agent', complexity: 'Low', coordination: 'None between agents; self-review step',
@@ -416,7 +432,7 @@ export const patternSpecs: PatternSpec[] = [
     docs: [D.afLooping, D.reflexion, D.azMakerChecker],
   },
   {
-    id: 'react', name: 'ReAct (reasoning and acting) pattern', category: 'Reasoning & quality pattern',
+    id: 'react', name: 'ReAct (reasoning and acting) pattern', category: 'Reasoning technique',
     support: 'building-blocks', supportNote: 'Agents’ tool-calling loops follow a reason–act–observe cycle; explicit ReAct prompting is custom.',
     technical: 'The agent alternates reasoning, acting with a tool and observing the result, deciding each next step from what it just learned until the task is done.',
     execution: 'Iterative reason–act–observe loop', complexity: 'Medium', coordination: 'Single agent with tools',
@@ -480,7 +496,7 @@ export const patternSpecs: PatternSpec[] = [
     failure: ['Fixed number of rounds', 'Judge decides or escalates on deadlock', 'Fallback to human decision'],
     implementations: [
       { tech: AF, support: 'building-blocks', note: 'Group chat orchestration with debater and judge roles' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
       { tech: CS, support: 'custom', note: 'Custom logic' },
     ],
     docs: [D.azPatterns, D.afGroup, D.debate],
@@ -527,10 +543,10 @@ export const patternSpecs: PatternSpec[] = [
     failure: ['Persist state at gates to resume without replay', 'Timeouts with a safe default (reject or escalate)', 'Revise loops with a cap'],
     implementations: [
       { tech: AF, support: 'native', note: 'Human-in-the-loop requests and tool approval in workflows and orchestrations' },
-      { tech: CS, support: 'feature', note: 'Generative orchestration seeks approval for sensitive actions' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: CS, support: 'feature', note: 'Makers can require user confirmation before tools that modify data; agent flows add multistage approvals' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
     ],
-    docs: [D.afHitl, D.afToolApproval, D.azImpl, D.afCheckpoints],
+    docs: [D.afHitl, D.afToolApproval, D.azImpl, D.afCheckpoints, D.csGenFaq, D.csFlowApprovals],
   },
   {
     id: 'hybrid', name: 'Hybrid orchestration', category: 'Composite architecture',
@@ -550,12 +566,186 @@ export const patternSpecs: PatternSpec[] = [
     failure: ['Checkpoint between stages', 'Stage-level retries and fallbacks', 'Clear escalation path'],
     implementations: [
       { tech: AF, support: 'building-blocks', note: 'Combine built-in orchestrations, edges and sub-workflows' },
-      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent (visual workflows retired Dec 1, 2026)' },
+      { tech: FD, support: 'building-blocks', note: 'Agent Framework orchestration run as a Foundry hosted agent, or a visual, low-code orchestration that calls Foundry agents from Azure Logic Apps (preview). Foundry’s visual workflows retired Dec 1, 2026' },
       { tech: CS, support: 'building-blocks', note: 'Generative orchestration with child/connected agents and approvals' },
     ],
     docs: [D.azPatterns, D.azAppDesign, D.afSub],
   },
 ];
+
+// ---- Implementation considerations: the design decisions to settle before building each pattern ----
+// Platform-specific points restate Microsoft Learn (linked in each pattern's documentation); the rest is general design
+// guidance, not a platform capability claim.
+const CONSIDERATIONS: Record<string, string[]> = {
+  sequential: [
+    'Define what each stage passes on (a compact result, not the whole transcript) so the context does not grow with every step.',
+    'Make stages idempotent and checkpoint between them so a failed run can resume from the last completed stage.',
+    'Sequential orchestration does not pause for free-form input on its own: use tool approval, or a request port in a custom workflow, where a person must act between stages.',
+  ],
+  concurrent: [
+    'Decide the aggregation rule up front (merge, rank or summarize) and how to handle agents that disagree.',
+    'Set a timeout per branch and decide whether a result can be returned when a branch fails or is late.',
+    'Parallel branches multiply model calls per request: check model quota, rate limits and cost before adding branches.',
+  ],
+  groupchat: [
+    'Choose a speaker-selection strategy (round-robin, prompt-based or custom) and an objective termination condition.',
+    'Keep the group small: Microsoft guidance suggests three or fewer agents so the conversation stays controllable.',
+    'Every agent receives the synchronized history before its turn, so long chats grow the context: cap the number of rounds.',
+  ],
+  handoff: [
+    'Write precise agent descriptions and handoff rules; ambiguous ones cause wrong transfers or agents passing work back and forth.',
+    'Decide what context travels with a handoff and what each specialist is allowed to see and do.',
+    'Handoff is interactive by default: when an agent answers without handing off, control returns to the user, so design for multi-turn conversations.',
+  ],
+  magentic: [
+    'Set the inner-loop limits (maximum rounds, stalls before replanning and plan resets) to bound cost and runtime.',
+    'Decide whether plan review is on; its default differs between Python (off) and .NET (on).',
+    'Use the plan-created, replanned and progress-ledger events for tracing and to show progress to users.',
+  ],
+  single: [
+    'Keep the tool set focused and well described: tool descriptions drive which tool the model chooses.',
+    'Set an iteration or tool-call limit, and require approval for tools with side effects.',
+    'Split into specialized agents only when one agent’s instructions, tools or permissions become hard to manage.',
+  ],
+  supervisor: [
+    'Give each worker a narrow description and explicit inputs and outputs so the supervisor can delegate and combine reliably.',
+    'Decide which agent writes the final answer; in Copilot Studio, tell subagents they are subagents so only one agent responds per turn.',
+    'For Copilot Studio connected agents, decide whether to pass the conversation history: the setting is on by default.',
+  ],
+  hierarchical: [
+    'Keep the tree shallow: every extra level adds model calls, latency and another place where context can be lost.',
+    'Define the contract between levels (task in, result out) and enforce permissions at every level, not only the root.',
+    'Use sub-workflows with checkpointing so one branch can be retried without rerunning the whole tree.',
+  ],
+  router: [
+    'Always define a default route for requests that match no specialist (switch-case edges support a default case).',
+    'Prefer deterministic rules for well-known intents and model-based routing only where intent is ambiguous.',
+    'Log every routing decision and its reason so misroutes can be measured and corrected.',
+  ],
+  swarm: [
+    'Bound the run with a maximum number of transfers or turns; without a controller, peers can pass work around indefinitely.',
+    'Define which peers may contact which, and what each one is allowed to do.',
+    'Plan observability from the start: with no central coordinator, correlation IDs are the only way to follow a task.',
+  ],
+  planner: [
+    'Make the plan a structured, inspectable artifact (for example a todo list), not free text.',
+    'Decide when the executor may ask for a new plan, and cap the number of re-plans.',
+    'In Agent Framework, todo tracking records progress but does not re-invoke the agent: pair it with a bounded loop to run a plan to completion.',
+  ],
+  evaluator: [
+    'Write explicit, testable acceptance criteria for the evaluator; vague criteria produce inconsistent scores.',
+    'Set an iteration cap and a fallback for when it is reached, such as the best version with a quality warning, or escalation to a person.',
+    'Consider a different model or prompt for the evaluator so it does not share the generator’s blind spots.',
+  ],
+  makerchecker: [
+    'Give the checker clear acceptance criteria so its approve, rework and reject decisions are consistent.',
+    'Run the loop as a turn-based sequence driven by the chat manager, with an iteration cap and defined fallback behavior.',
+    'Keep maker and checker identities and permissions separate so the maker can never approve its own work.',
+  ],
+  reflection: [
+    'Cap the number of self-review rounds: each one adds latency and cost, and more rounds do not always improve the result.',
+    'Give the agent concrete review criteria rather than a generic instruction to check its work.',
+    'Switch to an independent reviewer (evaluator–optimizer or maker–checker) when self-review is not enough for the risk involved.',
+  ],
+  react: [
+    'Set a maximum number of reason–act cycles and a timeout for each tool call.',
+    'Treat tool results as untrusted input: they can carry indirect prompt injection.',
+    'Require approval for tools that change data or systems.',
+  ],
+  consensus: [
+    'Choose and document the voting rule (majority, weighted or unanimous) and the tie-break.',
+    'Make voters genuinely independent (different prompts, data or models), or the votes can repeat the same error.',
+    'Decide what happens without a clear majority, for example escalation to a person.',
+  ],
+  debate: [
+    'Define the judge’s decision criteria before the debate starts.',
+    'Cap the number of rounds to control cost and repetition.',
+    'Ask the judge to record its reasoning so the decision can be audited.',
+  ],
+  event: [
+    'Make agent handlers idempotent: event brokers can deliver the same event more than once.',
+    'Validate and filter event payloads before they reach an agent; trigger data can contain unintended or sensitive content.',
+    'With no user present, a tool call can fail when required input is missing: describe inputs clearly and test with representative event payloads.',
+  ],
+  human: [
+    'Decide which actions need approval, who approves, and how long a request may wait before it times out or escalates.',
+    'Persist workflow state with checkpoints so a run can wait for a person and resume later.',
+    'A runtime confirmation is not a business approval: use a formal approval step where policy requires one.',
+  ],
+  hybrid: [
+    'Map each stage to the pattern it uses, and set limits, failure handling and approvals per stage.',
+    'Place automated evaluation before the human step so people review fewer, better candidates.',
+    'Trace the whole run end to end with one correlation ID across stages and agents.',
+  ],
+};
+// ---- Relative operational cost: a qualitative comparison between these patterns, judged from the workflow itself
+// (how many model calls and how much context a typical request involves). Not a price and not a measured benchmark:
+// real cost depends on models, prompts, tools, data volume and traffic. ----
+const C = (level: Level, note: string) => ({ level, note });
+const COST: Record<string, { level: Level; note: string }> = {
+  sequential: C('Medium', 'One model call per stage; grows with the number of stages and the context passed forward.'),
+  concurrent: C('High', 'Every agent runs on every request, plus an aggregation step.'),
+  groupchat: C('High', 'Several turns per round, and each agent re-reads the shared history.'),
+  handoff: C('Medium', 'Usually triage plus one or two specialists; each extra handoff adds calls.'),
+  magentic: C('High', 'Planning, a progress check after each step and re-planning add manager calls on top of the specialists’ work.'),
+  single: C('Low', 'One agent; cost follows the number of tool-calling turns a task needs.'),
+  supervisor: C('Medium', 'Supervisor calls plus one call per delegated worker task.'),
+  hierarchical: C('High', 'Every level adds supervisor calls on top of the workers’ calls.'),
+  router: C('Low', 'A routing step plus one specialist; rule-based routing avoids even the routing model call.'),
+  swarm: C('High', 'Peer-to-peer exchanges are hard to bound; cost depends on how many transfers happen.'),
+  planner: C('Medium', 'One planning call plus one call per step; each re-plan adds more.'),
+  evaluator: C('Medium', 'At least two calls per iteration (generate and evaluate); the iteration cap bounds the total.'),
+  makerchecker: C('Medium', 'At least two calls per round (maker and checker); rework rounds add more.'),
+  reflection: C('Medium', 'One agent, but every review-and-refine round is extra calls.'),
+  react: C('Medium', 'One agent over several reason–act cycles; tools can add their own cost.'),
+  consensus: C('High', 'Every voter answers every request, so cost scales with the number of voters.'),
+  debate: C('High', 'Two debaters over several rounds, plus a judge.'),
+  event: C('Medium', 'Agents run only when events arrive, so cost follows event volume rather than user requests.'),
+  human: C('Low', 'Few extra model calls; the main cost is reviewers’ time and longer-running workflows.'),
+  hybrid: C('High', 'Parallel specialists, an evaluator and human review: the sum of its parts.'),
+};
+// ---- Content freshness ----
+// REVIEWED: the date a person (or a supervised review) last checked the pattern's technical content against the
+// sources below. Update it by hand only after an actual review; never derive it from the build or deploy date.
+// Versions and availability are recorded only as stated in Microsoft Learn on that date (links in `source`).
+const REVIEWED = '2026-12-05';                                                   // full technical review of all 20 patterns
+const AFv = { name: 'Microsoft Agent Framework', version: 'Python 1.26 release line' };
+const FDv = { name: 'Microsoft Foundry Agent Service' }, CSv = { name: 'Copilot Studio' };
+const AV = {
+  afOrch: { tech: 'Agent Framework orchestrations (Python package)', status: 'Released', note: 'Released package since the 1.23 cohort (October 2026).', source: D.afPyChanges },
+  hosted: { tech: 'Foundry hosted agents', status: 'Generally available', note: 'Managed hosting is GA; the Python Agent Framework hosting integration is prerelease.', source: D.afHosting },
+  fdWorkflows: { tech: 'Foundry workflows (visual designer)', status: 'Retired', note: 'Retired December 1, 2026. Microsoft’s migration paths: Agent Framework run as a hosted agent (recommended), Azure Logic Apps for a visual low-code designer, or A2A for simple agent-to-agent calls.', source: D.foundryWorkflows },
+  logicApps: { tech: 'Foundry agents in Azure Logic Apps (Standard)', status: 'Preview', note: 'Call and orchestrate Foundry agents from Logic Apps workflows, with event and schedule triggers, connectors and human approval steps.', source: D.laFoundry },
+  classicConnected: { tech: 'Foundry classic connected agents', status: 'Deprecated', note: 'Agents (classic) retire March 31, 2027; use agents as tools or A2A.', source: D.foundryClassicConnected },
+  taskAgents: { tech: 'Copilot Studio task agents', status: 'Early release', note: 'Available only in early-release environments (Microsoft Copilot harness).', source: D.csTaskAgents },
+} satisfies Record<string, Availability>;
+const F = (checked: Freshness['checkedAgainst'], availability: Availability[] = []): Freshness => ({ reviewed: REVIEWED, checkedAgainst: checked, availability });
+const ALL = [AFv, FDv, CSv];
+const FRESHNESS: Record<string, Freshness> = {
+  sequential: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  concurrent: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.taskAgents]),
+  groupchat: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  handoff: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  magentic: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  single: F(ALL),
+  supervisor: F(ALL, [AV.hosted, AV.classicConnected]),
+  hierarchical: F(ALL, [AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  router: F(ALL),
+  swarm: F(ALL, [AV.afOrch]),
+  planner: F(ALL, [AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  evaluator: F(ALL, [AV.afOrch]),
+  makerchecker: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  reflection: F([AFv, FDv, CSv]),
+  react: F(ALL),
+  consensus: F(ALL, [AV.afOrch]),
+  debate: F(ALL, [AV.afOrch, AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  event: F([CSv, { name: 'Azure Event Grid / Service Bus' }, AFv]),
+  human: F(ALL, [AV.hosted, AV.fdWorkflows, AV.logicApps]),
+  hybrid: F(ALL, [AV.hosted, AV.fdWorkflows, AV.logicApps]),
+};
+export const patternSpecs: PatternSpec[] = SPECS.map(s => ({ ...s, considerations: CONSIDERATIONS[s.id] ?? [], cost: COST[s.id] ?? C('Medium', ''), freshness: FRESHNESS[s.id] }));
+if (import.meta.env?.DEV) patternSpecs.filter(s => !s.freshness).forEach(s => console.warn(`[patterns] no freshness metadata for ${s.id}`));
+if (import.meta.env?.DEV) patternSpecs.filter(s => !s.considerations.length).forEach(s => console.warn(`[patterns] no implementation considerations for ${s.id}`));
 
 export const specById = new Map(patternSpecs.map(s => [s.id, s]));
 
@@ -696,22 +886,22 @@ export const patternCatalog: PatternText[] = ([
     flow: 'Input, then a planner writes an execution plan, then an executor runs it, then Output; the executor returns to the planner when re-planning is needed.',
     roles: [null, ['Planner', 'Writes and revises the execution plan.'], ['Executor', 'Runs each step and reports failures.']] },
 
-  { id: 'evaluator', tab: 'Evaluator–optimizer', group: 2, kind: 'Reasoning & quality pattern', title: 'Evaluator–optimizer orchestration',
+  { id: 'evaluator', tab: 'Evaluator–optimizer', group: 2, kind: 'Quality control pattern', title: 'Evaluator–optimizer orchestration',
     desc: 'A generator produces a result and an evaluator scores it. Feedback loops back to the generator until the quality bar is met.',
     use: 'Content and code where quality can be measured.',
     flow: 'Input, then a generator, then an evaluator and a quality check: pass goes to the output, fail sends feedback to the generator and repeats.',
     roles: [null, ['Generator', 'Drafts, then improves from feedback.'], ['Evaluator', 'Scores each version against criteria.']] },
-  { id: 'makerchecker', tab: 'Maker–checker', group: 2, kind: 'Reasoning & quality pattern', title: 'Maker–checker orchestration',
+  { id: 'makerchecker', tab: 'Maker–checker', group: 2, kind: 'Quality control pattern', title: 'Maker–checker orchestration',
     desc: 'A maker creates a deliverable or proposes an action; an independent checker validates it against set rules: approve, send back for rework, or reject.',
     use: 'Regulated work that needs independent, four-eyes control.',
     flow: 'Input, then a maker agent, then a checker agent validates: approved goes to output, rework returns to the maker, rejected terminates.',
     roles: [['Maker', 'Prepares the payment request.'], null, ['Checker', 'Independently validates it against the rules.']] },
-  { id: 'reflection', tab: 'Reflection', group: 2, kind: 'Reasoning & quality pattern', title: 'Reflection pattern',
+  { id: 'reflection', tab: 'Reflection', group: 2, kind: 'Reasoning technique', title: 'Reflection pattern',
     desc: 'One agent critiques its own draft, finds weaknesses and refines it before answering. Generation, review and refinement stay inside the same agent.',
     use: 'Better answers without adding more agents.',
     flow: 'Input, then one agent generates, reviews itself and refines, repeating review and refinement if needed, then Output.',
     roles: [null, ['Self-reflecting agent', 'Generates, reviews its own work and refines it.'], null] },
-  { id: 'react', tab: 'ReAct', group: 2, kind: 'Reasoning & quality pattern', title: 'ReAct (reasoning and acting) pattern',
+  { id: 'react', tab: 'ReAct', group: 2, kind: 'Reasoning technique', title: 'ReAct (reasoning and acting) pattern',
     desc: 'An agent loops through reasoning, acting with a tool and observing the result, deciding each next step until the task is complete.',
     use: 'Tool-heavy tasks where each step depends on what was just learned.',
     flow: 'Input, then reason, act using tools, observe the result and check if the task is complete: if not, reason again; if yes, Output.',

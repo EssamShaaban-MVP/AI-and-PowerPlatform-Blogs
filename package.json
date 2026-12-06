@@ -13,7 +13,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "og": "node scripts/generate-og.mjs",
-    "thumbs": "node scripts/generate-thumbs.mjs"
+    "thumbs": "node scripts/generate-thumbs.mjs",
+    "check:links": "node scripts/check-pattern-links.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

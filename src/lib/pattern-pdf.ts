@@ -10,7 +10,7 @@
 import { jsPDF } from 'jspdf';
 import { SUPPORT_LABEL, PATTERN_FAMILIES, patternCatalog, type PatternSpec, type Support } from '../data/agentic-patterns';
 import { diagramPng, type ExportInfo } from './diagram-export';
-import { COMPARE_GROUPS, ROW_LABEL, differences, pairOf, kindLabel, type Pair } from './pattern-compare';
+import { COMPARE_GROUPS, ROW_LABEL, RATED, RATED_WORDS, SIDES, differences, extremes, pairOf, kindLabel, type Pair } from './pattern-compare';
 
 export type PdfSite = { siteName: string; toolUrl: string; implBase: string };   // toolUrl: absolute tool page URL
 
@@ -328,6 +328,7 @@ const facts = (s: PatternSpec) => [
   { k: 'Complexity', v: s.complexity, n: LEVEL_N[s.complexity] },
   { k: 'Relative latency', v: levelText(s.latency.level, s.latency.note), n: LEVEL_N[s.latency.level] },
   { k: 'Predictability', v: levelText(s.predictability.level, s.predictability.note), n: LEVEL_N[s.predictability.level] },
+  { k: 'Relative operational cost', v: levelText(s.cost.level, s.cost.note), n: LEVEL_N[s.cost.level] },
   { k: 'Scalability', v: s.scalability },
   { k: 'Human intervention', v: levelText(s.human.level, s.human.note), n: LEVEL_N[s.human.level] },
 ];
@@ -377,6 +378,11 @@ export async function downloadPatternPdf(id: string, site: PdfSite): Promise<str
   w.heading('Technical specification', { minAfter: 120 });
   w.blocks([{ t: 'p', text: s.technical }, { t: 'gap', h: 8 }]);
   w.facts(facts(s));
+  // Content freshness: review date, what was checked, and lifecycle notes as stated in Microsoft documentation.
+  const fr = s.freshness, reviewed = new Date(`${fr.reviewed}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  w.blocks([{ t: 'label', text: 'Content freshness' },
+    { t: 'p', text: `Last reviewed ${reviewed}. Checked against ${fr.checkedAgainst.map(x => (x.version ? `${x.name} (${x.version})` : x.name)).join(', ')}.`, st: { ...BODY, color: C.muted } },
+    ...fr.availability.map(av => ({ t: 'li' as const, text: `${av.tech} - ${av.status}: ${av.note}` }))]);
 
   // 4–5. Decision support
   w.heading('When to use it', { minAfter: 90 });
@@ -388,6 +394,7 @@ export async function downloadPatternPdf(id: string, site: PdfSite): Promise<str
   w.heading('Enterprise use cases'); w.blocks(s.useCases.map(x => ({ t: 'li', text: x })));
   w.heading('Security and governance'); w.blocks(s.security.map(x => ({ t: 'li', text: x })));
   w.heading('Failure handling and recovery'); w.blocks(s.failure.map(x => ({ t: 'li', text: x })));
+  w.heading('Implementation considerations'); w.blocks(s.considerations.map(x => ({ t: 'li', text: x })));
 
   // 9. Platforms
   w.heading('Implementation technologies', { minAfter: 70 });
@@ -434,53 +441,63 @@ export async function downloadPatternPdf(id: string, site: PdfSite): Promise<str
   return name;
 }
 
-/** Two patterns side by side: ratings, key differences, both diagrams and every compared aspect. */
-export async function downloadComparisonPdf(idA: string, idB: string, site: PdfSite): Promise<string> {
-  const a = pairOf(idA), b = pairOf(idB);
-  const [pa, pb] = await Promise.all([diagramPng(a.i, info(a, site), 2), diagramPng(b.i, info(b, site), 2)]);
+/** Two or three patterns side by side: ratings, key differences, every diagram and every compared aspect. */
+export async function downloadComparisonPdf(ids: string[], site: PdfSite): Promise<string> {
+  const pats = ids.slice(0, 3).map(pairOf), n = pats.length;
+  const imgs = await Promise.all(pats.map(p => diagramPng(p.i, info(p, site), 2)));
+  const tabs = pats.map(p => p.p.tab), vs = tabs.join(' vs ');
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-  doc.setProperties({ title: `${a.p.tab} vs ${b.p.tab} - Pattern comparison`, subject: `${a.p.title} compared with ${b.p.title}`, author: site.siteName, creator: 'Agentic AI Pattern Explorer' });
-  const w = new Writer(doc), url = `${site.toolUrl}?compare=${a.p.slug},${b.p.slug}#compare`;
-  cover(w, 'Pattern comparison', `${a.p.tab} vs ${b.p.tab}`, 'Neither pattern is better in general: the right choice depends on your task, risk and constraints.',
+  doc.setProperties({ title: `${vs} - Pattern comparison`, subject: `${pats.map(p => p.p.title).join(', ')} compared`, author: site.siteName, creator: 'Agentic AI Pattern Explorer' });
+  const w = new Writer(doc), url = `${site.toolUrl}?compare=${pats.map(p => p.p.slug).join(',')}#compare`;
+  cover(w, 'Pattern comparison', vs, 'None of these patterns is better in general: the right choice depends on your task, risk and constraints.',
     today(), { text: 'Open this comparison in the interactive explorer  ->', url });
 
-  const gap = 12, colW = (CW - gap) / 2, xs = [M, M + colW + gap], SIDE: RGB[] = [C.accent, C.violet];
+  // Columns: one per pattern, marked by letter (A, B, C) as well as colour.
+  const gap = n === 3 ? 10 : 12, colW = (CW - gap * (n - 1)) / n, xs = pats.map((_, k) => M + k * (colW + gap));
+  const SIDE: RGB[] = [C.accent, C.violet, C.green];
   // Pattern cards: name, type and platform support, side by side.
-  const cardsTop = w.y, pats = [a, b];
-  const heads = pats.map(p => w.split(p.p.title, colW - 24, { size: 12, bold: true, color: C.ink }));
+  const cardsTop = w.y, titleSize = n === 3 ? 10.5 : 12;
+  const heads = pats.map(p => w.split(p.p.title, colW - 24, { size: titleSize, bold: true, color: C.ink }));
   const kinds = pats.map(p => w.split(kindLabel(p.p), colW - 24, SMALL));
-  const ch = 30 + Math.max(...heads.map(h => h.length)) * 15 + Math.max(...kinds.map(k => k.length)) * 12 + 24;
+  const ch = 30 + Math.max(...heads.map(h => h.length)) * 14 + Math.max(...kinds.map(k => k.length)) * 12 + 24;
   pats.forEach((p, k) => {
     const x = xs[k];
     doc.setFillColor(255, 255, 255); doc.setDrawColor(...C.rule); doc.setLineWidth(0.6); doc.roundedRect(x, cardsTop, colW, ch, 5, 5, 'FD');
     doc.setFillColor(...SIDE[k]); doc.rect(x + 0.3, cardsTop + 5, 2.6, ch - 10, 'F');
-    w.font({ ...LABEL, color: SIDE[k] }); doc.text(`PATTERN ${k ? 'B' : 'A'}`, x + 14, cardsTop + 16);
-    w.font({ size: 12, bold: true, color: C.ink }); heads[k].forEach((t, i) => doc.text(t, x + 14, cardsTop + 32 + i * 15));
-    const ky = cardsTop + 32 + heads[k].length * 15;
+    w.font({ ...LABEL, color: SIDE[k] }); doc.text(`PATTERN ${SIDES[k]}`, x + 14, cardsTop + 16);
+    w.font({ size: titleSize, bold: true, color: C.ink }); heads[k].forEach((t, i) => doc.text(t, x + 14, cardsTop + 32 + i * 14));
+    const ky = cardsTop + 32 + heads[k].length * 14;
     w.font(SMALL); kinds[k].forEach((t, i) => doc.text(t, x + 14, ky + i * 12));
     w.pill(SUPPORT_LABEL[p.s.support], x + 14, ky + kinds[k].length * 12 + 10, SUPPORT_COLOR[p.s.support]);
   });
   w.y = cardsTop + ch + 10;
 
-  // 1. Ratings at a glance: one row per rating, a meter for each pattern.
-  w.heading('Ratings at a glance', { minAfter: 110 });
-  const ratings: [string, (p: Pair) => string][] = [['Complexity', p => p.s.complexity], ['Relative latency', p => p.s.latency.level], ['Predictability', p => p.s.predictability.level], ['Human intervention', p => p.s.human.level]];
-  const rk = 140, rc = (CW - rk) / 2;
+  // 1. Ratings at a glance: one row per qualitative rating, a meter and the level in words for each pattern.
+  w.heading('Ratings at a glance', { minAfter: 140 });
+  const ratingKeys = ['complexity', 'latency', 'cost', 'predict', 'human'];
+  const rk = n === 3 ? 118 : 140, rc = (CW - rk) / n;
   doc.setFillColor(...C.navy); doc.rect(M, w.y, CW, 18, 'F');
   w.font({ size: 7.4, bold: true, color: [255, 255, 255] }); doc.text('RATING', M + 10, w.y + 12);
-  pats.forEach((p, k) => doc.text(clean(p.p.tab.toUpperCase()), M + rk + k * rc + 10, w.y + 12));
+  pats.forEach((p, k) => doc.text(clean(`${SIDES[k]} · ${p.p.tab}`.toUpperCase()).slice(0, 26), M + rk + k * rc + 10, w.y + 12));
   w.y += 18;
-  ratings.forEach(([label, get], i) => {
-    if (i % 2 === 1) { doc.setFillColor(...C.zebra); doc.rect(M, w.y, CW, 22, 'F'); }
-    w.font({ size: 8.2, bold: true, color: C.muted }); doc.text(label, M + 10, w.y + 14);
-    pats.forEach((p, k) => { const v = get(p), x = M + rk + k * rc + 10; w.meter(x, w.y + 9, LEVEL_N[v] ?? 0, SIDE[k]); w.font(BODY); doc.text(v, x + 60, w.y + 14); });
-    w.y += 22;
+  ratingKeys.forEach((key, i) => {
+    const marks = extremes(key, pats);
+    if (i % 2 === 1) { doc.setFillColor(...C.zebra); doc.rect(M, w.y, CW, 30, 'F'); }
+    const short: Record<string, string> = { complexity: 'Complexity', latency: 'Latency', cost: 'Operational cost', predict: 'Predictability', human: 'Human oversight' };
+    w.font({ size: 8.2, bold: true, color: C.muted }); doc.text(short[key], M + 10, w.y + 14, { maxWidth: rk - 14 });
+    pats.forEach((p, k) => {
+      const x = M + rk + k * rc + 10, r = RATED[key];
+      w.meter(x, w.y + 9, r.n(p), SIDE[k]); w.font(BODY); doc.text(r.level(p), x + 56, w.y + 14);
+      if (marks[k]) { w.font({ size: 7.4, bold: true, color: C.muted }); doc.text(clean(RATED_WORDS[key][marks[k] === 'high' ? 0 : 1]), x, w.y + 25); }
+    });
+    w.y += 30;
   });
-  doc.setDrawColor(...C.rule); doc.setLineWidth(0.5); doc.line(M, w.y, W - M, w.y); w.y += 6;
+  doc.setDrawColor(...C.rule); doc.setLineWidth(0.5); doc.line(M, w.y, W - M, w.y); w.y += 4;
+  w.blocks([{ t: 'p', text: 'Qualitative ratings compare these patterns with each other; they are not measured benchmarks or prices.', st: { ...SMALL, italic: true } }]);
 
   // 2. Key differences
   w.heading('Key differences');
-  w.blocks(differences(a, b).map(x => ({ t: 'li', text: x })));
+  w.blocks(differences(pats).map(x => ({ t: 'li', text: x })));
 
   const cell = (key: string, p: Pair): Block[] => {
     const s = p.s, li = (xs: string[]) => xs.map(x => ({ t: 'li' as const, text: x }));
@@ -491,49 +508,55 @@ export async function downloadComparisonPdf(idA: string, idB: string, site: PdfS
       case 'coord': return [{ t: 'p', text: s.coordination }];
       case 'complexity': return [{ t: 'p', text: s.complexity }];
       case 'latency': return [{ t: 'p', text: levelText(s.latency.level, s.latency.note) }];
+      case 'cost': return [{ t: 'p', text: levelText(s.cost.level, s.cost.note) }];
       case 'scale': return [{ t: 'p', text: s.scalability }];
       case 'predict': return [{ t: 'p', text: levelText(s.predictability.level, s.predictability.note) }];
       case 'human': return [{ t: 'p', text: levelText(s.human.level, s.human.note) }];
       case 'adv': return li(s.advantages);
-      case 'lim': return li(s.limitations);
+      case 'lim': return [...li(s.limitations), { t: 'label', text: 'Avoid when' }, ...li(s.whenToAvoid)];
+      case 'failure': return li(s.failure);
       case 'use': return [...li(s.useCases), { t: 'label', text: 'Best when' }, ...li(s.whenToUse)];
       case 'sec': return li(s.security);
+      case 'consider': return li(s.considerations);
       case 'impl': return li(s.implementations.map(im => `${im.tech} - ${SUPPORT_LABEL[im.support]}: ${im.note}`));
       case 'docs': return s.docs.map(d => ({ t: 'link' as const, text: d.label, url: d.url }));
       default: return [];
     }
   };
-  // A/B column header, repeated at the top of each group so long groups stay readable.
+  // Column headers (letter and name), repeated at the top of each group so long groups stay readable.
   const abHeader = () => {
     w.ensure(60);
     pats.forEach((p, k) => {
       doc.setFillColor(...tint(SIDE[k], 0.9)); doc.rect(xs[k], w.y, colW, 18, 'F'); doc.setFillColor(...SIDE[k]); doc.rect(xs[k], w.y + 16.5, colW, 1.5, 'F');
-      w.font({ size: 7.6, bold: true, color: SIDE[k] }); doc.text(clean(`${k ? 'B' : 'A'} · ${p.p.tab}`.toUpperCase()), xs[k] + 8, w.y + 12);
+      w.font({ size: 7.6, bold: true, color: SIDE[k] }); doc.text(clean(`${SIDES[k]} · ${p.p.tab}`.toUpperCase()), xs[k] + 8, w.y + 12, { maxWidth: colW - 12 });
     });
     w.y += 22;
   };
 
   for (const g of COMPARE_GROUPS) {
-    w.heading(g.label, { minAfter: g.id === 'glance' ? 120 : 90 });
+    // Keep the group heading, the column headers and the group's first row together on one page.
+    const firstKey = g.keys.find(k => k !== 'diagram');
+    const firstH = firstKey ? Math.max(...pats.map(p => w.layout(cell(firstKey, p), colW).reduce((h, l) => h + w.height(l), 0))) : 0;
+    w.heading(g.label, { minAfter: Math.min(firstH, 320) + 70 });
     if (g.keys.some(k => k !== 'diagram')) abHeader();
     for (const key of g.keys) {
       if (key === 'diagram') {
-        w.ensure(pa.h * Math.min(CW / pa.w, 1) + 64);           // keep the heading with the first diagram
+        w.ensure(imgs[0].h * Math.min(CW / imgs[0].w, 1) + 64);   // keep the heading with the first diagram
         w.subheading(ROW_LABEL.diagram, 0);
-        ([[a, pa, 'A'], [b, pb, 'B']] as const).forEach(([p, img, side]) => w.labeledImage(`Pattern ${side} · ${p.p.tab}`, img.dataUrl, img.w, img.h));
+        pats.forEach((p, k) => w.labeledImage(`Pattern ${SIDES[k]} · ${p.p.tab}`, imgs[k].dataUrl, imgs[k].w, imgs[k].h));
         continue;
       }
       // Keep the row label with its content (when the row fits on a page).
-      const rowH = Math.max(...[a, b].map(p => w.layout(cell(key, p), colW).reduce((h, l) => h + w.height(l), 0)));
+      const rowH = Math.max(...pats.map(p => w.layout(cell(key, p), colW).reduce((h, l) => h + w.height(l), 0)));
       w.ensure(rowH <= H - TOP - BOTTOM - 40 ? rowH + 24 : 44);
       w.blocks([{ t: 'label', text: ROW_LABEL[key], color: C.navy }]);
-      w.columns([cell(key, a), cell(key, b)], xs, colW);
+      w.columns(pats.map(p => cell(key, p)), xs, colW);
       w.y += 5; doc.setDrawColor(...C.rule); doc.setLineWidth(0.4); doc.line(M, w.y, W - M, w.y); w.y += 2;
     }
   }
   w.note('About this report', `Generated on ${today()} from ${site.toolUrl}. Ratings are relative judgements for comparing patterns, not measured benchmarks. The explorer's workflows are illustrative simulations. Confirm platform details in the linked Microsoft Learn documentation.`);
-  chrome(doc, site, `${a.p.tab} vs ${b.p.tab}`);
-  const name = `agentic-ai-patterns-${a.p.slug}-vs-${b.p.slug}.pdf`;
+  chrome(doc, site, vs);
+  const name = `agentic-ai-patterns-${pats.map(p => p.p.slug).join('-vs-')}.pdf`;
   doc.save(name);
   return name;
 }

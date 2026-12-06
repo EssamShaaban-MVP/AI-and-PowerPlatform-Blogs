@@ -6,7 +6,8 @@
 //                  the APIs exist, the composition is untested and needs adapting
 //   conceptual   – implementation approach only (no code): low-code products, or patterns with no framework primitive
 // Rules followed: no invented SDK members; only APIs seen in Microsoft Learn samples (checked December 2026);
-// Foundry's visual workflow designer was retired on December 1, 2026, so Foundry guidance points to hosted agents.
+// Foundry's visual workflow designer was retired on December 1, 2026, so Foundry guidance points to hosted agents, with
+// Azure Logic Apps (preview) as Microsoft's documented visual, low-code alternative for orchestrating Foundry agents.
 import { DOCS as D, type DocLink } from './agentic-patterns';
 
 export type Verification = 'verified' | 'illustrative' | 'conceptual';
@@ -93,11 +94,11 @@ const cs = (verification: Verification, code: string, rest: Omit<ImplTab, 'id' |
 const foundry = (specific: string[], extraDocs: DocLink[] = []): ImplTab => ({
   id: 'foundry', verification: 'conceptual',
   dependencies: ['A Microsoft Foundry project with model deployments', 'Microsoft Agent Framework (Python or .NET) for the orchestration code'],
-  steps: [...specific, 'Run it in Foundry by deploying the Agent Framework code as a hosted agent. Foundry’s visual workflow designer was retired on December 1, 2026, and Microsoft recommends Agent Framework for new orchestrations.'],
+  steps: [...specific, 'Run it in Foundry by deploying the Agent Framework code as a hosted agent. Foundry’s visual workflow designer was retired on December 1, 2026, and Microsoft recommends Agent Framework for new orchestrations.', 'Prefer a visual, low-code designer? Microsoft’s migration guide points to Azure Logic Apps (Standard), which can call and orchestrate Foundry agents as workflow steps (in preview).'],
   flow: ['The hosted agent receives the request in Foundry.', 'Your Agent Framework code runs the orchestration, calling Foundry models and agents.', 'Results return through the hosted agent endpoint; Foundry records traces for evaluation.'],
   config: ['Foundry project, model deployments and the hosted agent definition', 'An Azure role on the project for the people and identities that deploy and call it'],
   security: ['Use the hosted agent’s managed identity, not keys, to reach models, tools and data.', 'Scope Azure RBAC to the project and resources each agent needs.', 'Enable content filtering and Prompt Shields to reduce prompt-injection risk from user input and tool results.'],
-  docs: [D.hostedAgents, D.foundryWorkflows, D.foundryRbac, D.promptShields, ...extraDocs],
+  docs: [D.hostedAgents, D.foundryWorkflows, D.laFoundry, D.foundryRbac, D.promptShields, ...extraDocs],
 });
 const copilot = (steps: string[], flow: string[], extra: Partial<Pick<ImplTab, 'config' | 'security' | 'docs'>> = {}): ImplTab => ({
   id: 'copilot', verification: 'conceptual',
