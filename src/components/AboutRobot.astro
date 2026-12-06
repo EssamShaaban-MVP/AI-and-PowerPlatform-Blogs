@@ -17,6 +17,7 @@ const team = [
 ];
 // Pattern text, families, specifications: src/data/agentic-patterns.ts. Diagrams: src/lib/pattern-diagrams.ts.
 import { site } from '../data/site';
+import { patternPath } from '../lib/pattern-pages';
 import { FILTER_GROUPS } from '../lib/pattern-filters';
 import { PATTERN_FAMILIES as groups, patternCatalog as patterns, specById, SUPPORT_LABEL, type PatternText as P, type Level } from '../data/agentic-patterns';
 const MAF = 'Microsoft Agent Framework orchestration';
@@ -32,6 +33,8 @@ const { specOpen = false, deepLink = false, sharePath, filters = false } = Astro
 const specs = patterns.map(p => specById.get(p.id)).filter((s): s is NonNullable<typeof s> => !!s);
 if (import.meta.env.DEV && specs.length !== patterns.length) console.warn('[AboutRobot] missing pattern specifications', patterns.map(p => p.id).filter(id => !specById.has(id)));
 // Freshness: review dates are stored as ISO dates in the data (set by hand) and only formatted here.
+const pageBase = import.meta.env.BASE_URL.replace(/\/$/, '');
+const refPage = (id: string) => pageBase + patternPath(patterns.find(x => x.id === id)!);
 const reviewedOn = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const checkedList = (c: { name: string; version?: string }[]) => c.map(x => (x.version ? `${x.name} (${x.version})` : x.name)).join(', ');
 const statusClass = (st: string) => st.toLowerCase().replace(/\s+/g, '-');
@@ -245,7 +248,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
           <p class="ag-spec-tech">{sp.technical}</p>
           <p class="ag-spec-support"><span class:list={['ag-support', `is-${sp.support}`]}>{SUPPORT_LABEL[sp.support]}</span> {sp.supportNote}</p>
           <div class="ag-fresh">
-            <p><span class="ag-fresh-k">Last reviewed</span> <time datetime={sp.freshness.reviewed}>{reviewedOn(sp.freshness.reviewed)}</time> · Checked against {checkedList(sp.freshness.checkedAgainst)} · {sp.docs.length} official references</p>
+            <p><span class="ag-fresh-k">Last reviewed</span> <time datetime={sp.freshness.reviewed}>{reviewedOn(sp.freshness.reviewed)}</time> · Checked against {checkedList(sp.freshness.checkedAgainst)} · {sp.docs.length} official references · <a class="ag-fresh-link" href={refPage(sp.id)}>Reference page</a></p>
             {sp.freshness.availability.length > 0 && (
               <ul class="ag-avail" aria-label="Availability and lifecycle status">
                 {sp.freshness.availability.map(a => <li><a href={a.source.url} target="_blank" rel="noopener" title={`${a.note} Source: ${a.source.label}`}><span class:list={['ag-avail-s', `is-${statusClass(a.status)}`]}>{a.status}</span> {a.tech}<span class="sr-only">. {a.note} (opens Microsoft documentation)</span></a></li>)}
@@ -292,7 +295,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       <summary>
         <span class="ag-spec-title">Developer implementation</span>
         <span class="ag-dev-keys" aria-hidden="true">
-          <span class="ag-vbadge is-verified">Verified</span><span class="ag-vbadge is-illustrative">Illustrative</span><span class="ag-vbadge is-conceptual">Conceptual</span>
+          <span class="ag-vbadge is-verified">Official sample</span><span class="ag-vbadge is-illustrative">Illustrative</span><span class="ag-vbadge is-conceptual">Conceptual</span>
         </span>
         <span class="ag-spec-toggle" aria-hidden="true"></span>
       </summary>
@@ -575,7 +578,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     // ---- Developer implementation (expandable; data fetched per pattern on first open, then cached) ----
     // Tabs: Python, C#, Microsoft Foundry, Copilot Studio. Code is pre-highlighted at build time (Shiki github-dark),
     // so the page only inserts trusted, generated markup; all other text is set with textContent.
-    type ImplTabData = { id: string; label: string; verification: string; verificationLabel: string; verificationNote: string; source?: string;
+    type ImplTabData = { id: string; label: string; verification: string; verificationLabel: string; verificationNote: string; verificationShort: string; source?: string; samples?: { label: string; url: string }[];
       dependencies: string[]; steps?: string[]; flow: string[]; config: string[]; security: string[];
       docs: { label: string; url: string; kind?: string }[]; code?: { lang: string; source: string }; html?: string };
     const devEl = stage.querySelector<HTMLDetailsElement>('.ag-dev')!;
@@ -627,6 +630,17 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         code.querySelector('pre')?.setAttribute('tabindex', '0');
         box.append(bar, code); panel.append(wrap);
       }
+      // Official Microsoft samples on GitHub: related references (Microsoft's code), never presented as this site's.
+      if (tab.samples?.length) {
+        const sec = el('div', 'ag-dev-sec'); sec.append(stepHead('Official samples on GitHub'));
+        const ul = el('ul', 'ag-docs ag-dev-samples');
+        tab.samples.forEach(sm => {
+          const li = el('li'); const a = el('a', '', sm.label) as HTMLAnchorElement; a.href = sm.url; a.target = '_blank'; a.rel = 'noopener';
+          a.append(Object.assign(el('span', 'ext-ico'), { ariaHidden: 'true' })); li.append(a); ul.append(li);
+        });
+        sec.append(ul, el('p', 'ag-dev-samples-note', 'Microsoft’s own samples in the microsoft/agent-framework repository. They are related references, may differ from the example above, and have not been run by this site.'));
+        panel.append(sec);
+      }
       if (tab.steps?.length) panel.append(section('How to build it', tab.steps, true));
       panel.append(section('How it runs', tab.flow, true));
       const cols = el('div', 'ag-dev-cols'); cols.append(section('Configure', tab.config), section('Secure it', tab.security)); panel.append(cols);
@@ -648,7 +662,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         const b = el('button', 'ag-dev-tab') as HTMLButtonElement; b.type = 'button'; b.id = `ag-dev-tab-${tab.id}`;
         b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', panel.id);
         // Platform name, then how far its guide was verified (the same colours as the badges).
-        b.append(el('span', 'ag-dev-tab-name', tab.label), el('span', `ag-dev-tab-v is-${tab.verification}`, tab.verification.charAt(0).toUpperCase() + tab.verification.slice(1)));
+        b.append(el('span', 'ag-dev-tab-name', tab.label), el('span', `ag-dev-tab-v is-${tab.verification}`, tab.verificationShort));
         b.title = tab.verificationLabel;
         return b;
       });
@@ -667,7 +681,10 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         });
       });
       list.append(...buttons);
-      devBody.replaceChildren(list, panel);
+      // What each trust label means (shown once, above the platform tabs). No sample is labelled as tested unless it was run.
+      const legend = el('p', 'ag-dev-legend');
+      legend.innerHTML = '<strong>How to read the labels:</strong> <b>Tested runnable</b> means run end to end by this site (none published yet). <b>Official sample</b> means adapted from a Microsoft Learn sample, not run here. <b>Illustrative</b> means documented APIs in an untested composition. <b>Conceptual</b> means an approach without code.';
+      devBody.replaceChildren(legend, list, panel);
       select(Math.max(0, tabs.findIndex(t => t.id === devTab)));
       devFor = id;
     };

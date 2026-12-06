@@ -89,6 +89,13 @@ for (const t of tools.filter((t) => t.status === 'available')) {
   await render({ file: t.seo.ogImage.replace(/^\/og\//, ''), eyebrow: 'Interactive tool', title: t.name, subtitle: t.seo.ogSubtitle ?? t.category, titleSize: 54, maxChars: 22 });
 }
 
+// Agentic AI pattern reference pages (/tools/agent-orchestration/<slug>/): one image per pattern, from the central dataset.
+const { patternCatalog } = await import('../src/data/agentic-patterns.ts');
+fs.mkdirSync(path.join(out, 'patterns'), { recursive: true });
+for (const p of patternCatalog) {
+  await render({ file: `patterns/${p.slug}.jpg`, eyebrow: 'Agentic AI pattern', title: p.title, subtitle: p.kind, titleSize: 52, maxChars: 22 });
+}
+
 const blogDir = path.join(root, 'src', 'content', 'blog');
 for (const f of fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))) {
   const d = frontmatter(path.join(blogDir, f));

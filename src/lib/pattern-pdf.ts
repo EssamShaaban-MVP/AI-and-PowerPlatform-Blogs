@@ -33,7 +33,7 @@ const SMALL: Style = { size: 8.4, color: C.muted };
 const LABEL: Style = { size: 7.6, bold: true, color: C.accent };
 const MONO: Style = { size: 7.4, mono: true, color: C.ink };
 const SUPPORT_COLOR: Record<Support, RGB> = { native: C.green, feature: C.accent, 'building-blocks': C.amber, custom: C.grey };
-const VERIFY_COLOR: Record<string, RGB> = { verified: C.green, illustrative: C.amber, conceptual: C.grey };
+const VERIFY_COLOR: Record<string, RGB> = { tested: C.accent, verified: C.green, illustrative: C.amber, conceptual: C.grey };
 const LEVEL_N: Record<string, number> = { Low: 1, Medium: 2, High: 3, Optional: 1, Recommended: 2, Required: 3 };
 
 // A laid-out line of text: drawn at the writer's cursor, with optional bullet, link or code background.
@@ -343,7 +343,7 @@ const familyOf = (group: number) => PATTERN_FAMILIES[group]?.label ?? '';
 const ROLE_NAMES = ['Bolt', 'Nova', 'Pixel'];
 const ROLE_COLORS: RGB[] = [[30, 150, 200], [118, 96, 214], [24, 160, 140]];
 
-type ImplTab = { label: string; verification: string; verificationLabel: string; verificationNote: string; source?: string; dependencies: string[]; steps?: string[];
+type ImplTab = { label: string; verification: string; verificationLabel: string; verificationNote: string; source?: string; samples?: { label: string; url: string }[]; dependencies: string[]; steps?: string[];
   flow: string[]; config: string[]; security: string[]; docs: { label: string; url: string; kind?: string }[]; code?: { lang: string; source: string } };
 
 /** One pattern: every detail shown in the explorer, plus the developer implementation guide. */
@@ -414,8 +414,8 @@ export async function downloadPatternPdf(id: string, site: PdfSite): Promise<str
   if (impl.length) {
     w.newPage();
     w.heading('Appendix · Developer implementation', { numbered: false });
-    w.blocks([{ t: 'p', text: 'How to build this pattern on each Microsoft platform. Every section is labelled by how far it was verified:', st: { ...BODY, color: C.muted } }, { t: 'gap', h: 6 }]);
-    let x = M; const legend: [string, string][] = [['verified', 'Verified: official Microsoft Learn sample'], ['illustrative', 'Illustrative: documented APIs, untested'], ['conceptual', 'Conceptual: approach only']];
+    w.blocks([{ t: 'p', text: 'How to build this pattern on each Microsoft platform. Every section is labelled by how far it can be trusted. Tested runnable implementations are run end to end by this site; none is published yet.', st: { ...BODY, color: C.muted } }, { t: 'gap', h: 6 }]);
+    let x = M; const legend: [string, string][] = [['verified', 'Official sample: adapted, not run here'], ['illustrative', 'Illustrative: documented APIs, untested'], ['conceptual', 'Conceptual: approach only']];
     w.ensure(20); legend.forEach(([k, l]) => { x += w.pill(l, x, w.y + 9, VERIFY_COLOR[k]) + 8; }); w.y += 20;
     for (const tab of impl) {
       // Title bar: platform name and verification badge.
@@ -428,6 +428,7 @@ export async function downloadPatternPdf(id: string, site: PdfSite): Promise<str
       w.blocks([{ t: 'p', text: tab.source ? `${tab.verificationNote} Based on: ${tab.source}.` : tab.verificationNote, st: { ...SMALL, italic: true } }]);
       w.blocks([{ t: 'label', text: 'What you need' }, ...tab.dependencies.map(x => ({ t: 'li' as const, text: x }))]);
       if (tab.code) w.blocks([{ t: 'label', text: tab.code.lang === 'csharp' ? 'The code · C#' : 'The code · Python' }, { t: 'gap', h: 2 }, { t: 'code', text: tab.code.source }]);
+      if (tab.samples?.length) w.blocks([{ t: 'label', text: 'Official samples on GitHub (Microsoft’s code, not run here)' }, ...tab.samples.map(sm => ({ t: 'link' as const, text: `${sm.label} - github.com/microsoft/agent-framework`, url: sm.url }))]);
       if (tab.steps?.length) w.blocks([{ t: 'label', text: 'How to build it' }, ...tab.steps.map((x, k) => ({ t: 'li' as const, text: x, marker: `${k + 1}.` }))]);
       w.blocks([{ t: 'label', text: 'How it runs' }, ...tab.flow.map((x, k) => ({ t: 'li' as const, text: x, marker: `${k + 1}.` }))]);
       w.blocks([{ t: 'label', text: 'Configure' }, ...tab.config.map(x => ({ t: 'li' as const, text: x }))]);

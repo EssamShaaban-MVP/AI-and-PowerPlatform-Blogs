@@ -1,28 +1,37 @@
 // Developer implementation guidance for the 20 patterns of the Agentic AI Pattern Explorer.
-// One entry per pattern id, with up to four tabs: Python and C# (Microsoft Agent Framework), Microsoft Foundry and
-// Microsoft Copilot Studio. Every tab declares how far it can be trusted:
-//   verified     – framework code taken from (or trimmed from) an official Microsoft Learn sample; `source` names it
+// One entry per pattern id, with up to five tabs: Python and C# (Microsoft Agent Framework), Microsoft Foundry,
+// Azure Logic Apps (only where Microsoft documents a fit) and Microsoft Copilot Studio. Every tab declares how far it
+// can be trusted:
+//   tested       – run end to end by this site against a live service (none published yet; never set without a run)
+//   verified     – "Official sample (adapted)": code trimmed from an official Microsoft Learn sample; `source` names it.
+//                  Not run or tested by this site.
 //   illustrative – pseudocode that composes documented APIs into a pattern Microsoft does not ship as a sample;
 //                  the APIs exist, the composition is untested and needs adapting
 //   conceptual   – implementation approach only (no code): low-code products, or patterns with no framework primitive
+// `samples` links to official Microsoft samples on GitHub (paths checked to exist); they are related references, not
+// this site's code, and are labelled that way.
 // Rules followed: no invented SDK members; only APIs seen in Microsoft Learn samples (checked December 2026);
 // Foundry's visual workflow designer was retired on December 1, 2026, so Foundry guidance points to hosted agents, with
 // Azure Logic Apps (preview) as Microsoft's documented visual, low-code alternative for orchestrating Foundry agents.
 import { DOCS as D, type DocLink } from './agentic-patterns';
 
-export type Verification = 'verified' | 'illustrative' | 'conceptual';
-export type TabId = 'python' | 'csharp' | 'foundry' | 'copilot';
+export type Verification = 'tested' | 'verified' | 'illustrative' | 'conceptual';
+export type TabId = 'python' | 'csharp' | 'foundry' | 'logicapps' | 'copilot';
 export const VERIFICATION_LABEL: Record<Verification, string> = {
-  verified: 'Verified framework example',
+  tested: 'Tested runnable implementation',
+  verified: 'Official sample (adapted)',
   illustrative: 'Illustrative pseudocode',
   conceptual: 'Conceptual guidance',
 };
 export const VERIFICATION_NOTE: Record<Verification, string> = {
-  verified: 'Based on an official Microsoft Learn sample (trimmed for length). Check the linked page for the full, current version.',
+  tested: 'Run end to end by this site against a live service.',
+  verified: 'Adapted from an official Microsoft Learn sample and trimmed for length. Not run or tested by this site: use the linked page and GitHub sample for the full, current version.',
   illustrative: 'Uses documented APIs, but the composition is ours and untested. Treat it as a starting point, not a working sample.',
   conceptual: 'An implementation approach, not code. Configure it in the product or build it with the Agent Framework tabs.',
 };
-export const TAB_LABEL: Record<TabId, string> = { python: 'Python', csharp: 'C#', foundry: 'Microsoft Foundry', copilot: 'Copilot Studio' };
+/** Short form shown on the platform tabs. */
+export const VERIFICATION_SHORT: Record<Verification, string> = { tested: 'Tested', verified: 'Official sample', illustrative: 'Illustrative', conceptual: 'Conceptual' };
+export const TAB_LABEL: Record<TabId, string> = { python: 'Python', csharp: 'C#', foundry: 'Microsoft Foundry', logicapps: 'Azure Logic Apps', copilot: 'Copilot Studio' };
 
 export interface ImplTab {
   id: TabId;
@@ -35,6 +44,7 @@ export interface ImplTab {
   security: string[];
   docs: DocLink[];
   source?: string;                  // verified tabs: the sample the code is based on
+  samples?: { label: string; url: string }[];   // official Microsoft samples on GitHub (related, not this site's code)
 }
 export interface PatternImpl { id: string; tabs: ImplTab[] }
 
@@ -109,7 +119,7 @@ const copilot = (steps: string[], flow: string[], extra: Partial<Pick<ImplTab, '
   docs: extra.docs ?? [D.csGenOrch, D.csMulti, D.csOtherAgents],
 });
 
-export const patternImplementations: PatternImpl[] = [
+const RAW: PatternImpl[] = [
   // ---------------------------------------------------------------- 1 · Sequential
   { id: 'sequential', tabs: [
     py('verified', `${PY_SETUP}
@@ -1089,4 +1099,68 @@ var review = AgentWorkflowBuilder.BuildSequential([evaluator]);
   ] },
 ];
 
+// ---- Official Microsoft samples on GitHub (microsoft/agent-framework), per pattern and tab ----
+// Every path was checked to exist (December 2026). Shown as "related official samples": they are Microsoft's code,
+// not this site's, and they may differ from the trimmed example above.
+const GH = 'https://github.com/microsoft/agent-framework';
+const py_ = (file: string) => ({ label: file.split('/').pop()!, url: `${GH}/blob/main/python/samples/03-workflows/${file}` });
+const cs_ = (dir: string) => ({ label: dir.split('/').pop()!, url: `${GH}/tree/main/dotnet/samples/03-workflows/${dir}` });
+const SAMPLES: Record<string, Partial<Record<TabId, { label: string; url: string }[]>>> = {
+  sequential: { python: [py_('orchestrations/sequential_agents.py')] },
+  concurrent: { python: [py_('orchestrations/concurrent_agents.py')], csharp: [cs_('Concurrent/Concurrent')] },
+  groupchat: { python: [py_('orchestrations/group_chat_simple_selector.py')], csharp: [cs_('Agents/GroupChatToolApproval')] },
+  handoff: { python: [py_('orchestrations/handoff_simple.py')], csharp: [cs_('Orchestration/Handoff')] },
+  magentic: { python: [py_('orchestrations/magentic.py'), py_('orchestrations/magentic_human_plan_review.py')], csharp: [cs_('Orchestration/Magentic')] },
+  supervisor: { python: [py_('tool-approval/agent_as_tool_vs_workflow_approval.py')] },
+  router: { python: [py_('control-flow/switch_case_edge_group.py')], csharp: [cs_('ConditionalEdges/02_SwitchCase')] },
+  evaluator: { python: [py_('control-flow/simple_loop.py')], csharp: [cs_('Loop')] },
+  reflection: { python: [py_('control-flow/simple_loop.py')], csharp: [cs_('Loop')] },
+  consensus: { python: [py_('orchestrations/concurrent_custom_aggregator.py')] },
+  debate: { python: [py_('orchestrations/group_chat_philosophical_debate.py')] },
+  human: { python: [py_('human-in-the-loop/sequential_request_info.py'), py_('tool-approval/sequential_builder_tool_approval.py')], csharp: [cs_('HumanInTheLoop/HumanInTheLoopBasic')] },
+};
+
+// ---- Azure Logic Apps (conceptual), only where Microsoft documents a fitting capability ----
+// Foundry agents can be called and orchestrated from Logic Apps (Standard) workflows; that capability is in preview.
+// Logic Apps is not presented as a built-in implementation of the pattern: it is a visual way to compose it.
+const LA_DEPS = ['An Azure Logic Apps (Standard) workflow', 'A Microsoft Foundry project with the agents to call (calling Foundry agents from Logic Apps is in preview)'];
+const LA_SEC = ['Use managed identities for connections where the connector supports them, instead of stored secrets.', 'Give the workflow’s identity least-privilege access to each Foundry project and system it calls.', 'Treat agent output as untrusted input to later steps: validate it before actions with side effects.'];
+const LA_CONFIG = ['The Foundry project and agent each workflow step calls', 'Connections for the triggers and actions the workflow uses'];
+const logicApps = (steps: string[], flow: string[], docs: DocLink[]): ImplTab => ({
+  id: 'logicapps', verification: 'conceptual', dependencies: LA_DEPS, steps, flow, config: LA_CONFIG, security: LA_SEC,
+  docs: [D.laFoundry, ...docs],
+});
+const LOGIC_APPS: Record<string, ImplTab> = {
+  sequential: logicApps(
+    ['Add a workflow trigger (for example, a request or a schedule).', 'Add one step per stage that calls the stage’s Foundry agent, in the order the pipeline needs.', 'Pass each step’s output as the next step’s input.'],
+    ['The trigger starts the run.', 'Each step calls its agent and waits for the result before the next step runs.', 'The last step’s result is the workflow’s output.'],
+    [D.laAgentWorkflows]),
+  concurrent: logicApps(
+    ['Add parallel branches, one per agent, each calling a Foundry agent with the same input.', 'After the branches, add a step that combines the results.'],
+    ['The trigger starts the run and every branch starts at the same time.', 'The workflow waits for all branches to finish.', 'A final step merges the branch results.'],
+    [D.laBranches]),
+  router: logicApps(
+    ['Classify the request in a first step (a rule, or a call to a classifier agent).', 'Add a switch action with one case per specialist agent, and a default case.'],
+    ['The first step produces a category.', 'The switch runs only the matching case, which calls that specialist’s agent.', 'Unmatched requests take the default case.'],
+    [D.laSwitch]),
+  event: logicApps(
+    ['Use the trigger for the business event or schedule (Logic Apps provides triggers across many connectors).', 'Call the Foundry agent from the workflow, or run it autonomously from the trigger.'],
+    ['An event or schedule fires the trigger.', 'The workflow calls the agent with the event data.', 'Later steps act on the result through connectors.'],
+    [D.laAgentWorkflows]),
+  human: logicApps(
+    ['Have an agent step prepare the proposed action.', 'Add an approval step that waits for a person’s response before the action runs.', 'Branch on the response: run, revise or stop.'],
+    ['The agent proposes the action.', 'The workflow pauses until a person responds, for as long as the process needs.', 'Only an approval lets the action step run.'],
+    [D.laAgentWorkflows]),
+  hybrid: logicApps(
+    ['Combine the building blocks: parallel branches for specialists, a step that merges results, an evaluation step, then an approval step.', 'Call Foundry agents for the reasoning steps and connectors for the deterministic ones.'],
+    ['Specialist agents run in parallel branches.', 'Results are merged and evaluated.', 'A person approves before the final action.'],
+    [D.laBranches, D.laAgentWorkflows]),
+};
+
+export const patternImplementations: PatternImpl[] = RAW.map(p => {
+  const tabs = p.tabs.map(t => (SAMPLES[p.id]?.[t.id] ? { ...t, samples: SAMPLES[p.id][t.id] } : t));
+  const la = LOGIC_APPS[p.id];
+  if (la) tabs.splice(tabs.findIndex(t => t.id === 'foundry') + 1, 0, la);   // after Microsoft Foundry
+  return { id: p.id, tabs };
+});
 export const implById = new Map(patternImplementations.map(p => [p.id, p]));

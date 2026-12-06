@@ -1,0 +1,197 @@
+---
+// One indexable reference page per Agentic AI pattern: /tools/agent-orchestration/<slug>/.
+// Generated at build time from the central dataset (src/data/agentic-patterns.ts):
+// nothing on this page is written separately, so it always matches the interactive explorer and the PDFs.
+// The workflow diagram uses the explorer's own renderer (src/lib/pattern-diagrams.ts).
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { patternCatalog, specById, catalogById, PATTERN_FAMILIES, SUPPORT_LABEL, PARALLEL_PATTERNS } from '../../../data/agentic-patterns';
+import { PATTERN_HUB, PATTERN_HUB_TITLE, patternPath, explorerPath, patternOgImage, patternDescription } from '../../../lib/pattern-pages';
+import { abs, breadcrumbs, personRef } from '../../../lib/seo';
+
+export function getStaticPaths() {
+  return patternCatalog.map(p => ({ params: { slug: p.slug }, props: { id: p.id } }));
+}
+interface Props { id: string }
+const p = catalogById.get(Astro.props.id)!;
+const s = specById.get(p.id)!;
+const idx = patternCatalog.findIndex(x => x.id === p.id);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = patternPath(p);
+const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/'], [PATTERN_HUB_TITLE, PATTERN_HUB], [p.tab, path]];
+const kind = p.group === 0 ? p.kind : `Agentic AI pattern · ${p.kind}`;
+const description = patternDescription(p.id);
+const reviewed = new Date(`${s.freshness.reviewed}T00:00:00Z`);
+const reviewedText = reviewed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const meterN = (l: string) => ({ Low: 1, Medium: 2, High: 3, Optional: 1, Recommended: 2, Required: 3 } as Record<string, number>)[l] ?? 0;
+// Related patterns: the documented look-alikes (with the one real difference), then the rest of the same family.
+const confused = p.confusedWith.map(c => ({ p: catalogById.get(c.id)!, text: c.text }));
+const family = patternCatalog.filter(x => x.group === p.group && x.id !== p.id && !p.confusedWith.some(c => c.id === x.id));
+const roles = p.roles.map((r, k) => (r ? { name: ['Bolt', 'Nova', 'Pixel'][k], role: r[0], text: r[1] } : null)).filter(Boolean) as { name: string; role: string; text: string }[];
+const facts: { k: string; v: string; n?: number }[] = [
+  { k: 'Pattern type', v: s.category },
+  { k: 'Execution model', v: s.execution },
+  { k: 'Coordination', v: s.coordination },
+  { k: 'Runs agents in parallel', v: PARALLEL_PATTERNS.has(p.id) ? 'Yes' : 'No, one step at a time' },
+  { k: 'Implementation complexity', v: s.complexity, n: meterN(s.complexity) },
+  { k: 'Relative latency', v: `${s.latency.level} · ${s.latency.note}`, n: meterN(s.latency.level) },
+  { k: 'Relative operational cost', v: `${s.cost.level} · ${s.cost.note}`, n: meterN(s.cost.level) },
+  { k: 'Predictability', v: `${s.predictability.level} · ${s.predictability.note}`, n: meterN(s.predictability.level) },
+  { k: 'Scalability', v: s.scalability },
+];
+const pageTitle = `${p.title}: trade-offs and implementation | Agentic AI patterns`;
+---
+<Base
+  title={pageTitle}
+  description={description}
+  image={patternOgImage(p)}
+  imageAlt={`${p.title}: workflow, trade-offs and implementation guidance`}
+  jsonLd={[
+    breadcrumbs(trail),
+    { '@type': 'TechArticle', '@id': abs(path) + '#article', headline: p.title, description, url: abs(path), inLanguage: 'en-US',
+      dateModified: s.freshness.reviewed, author: personRef, publisher: personRef, image: abs(patternOgImage(p)),
+      about: ['Agentic AI', 'Multi-agent orchestration', p.title], isPartOf: { '@type': 'CollectionPage', name: PATTERN_HUB_TITLE, url: abs(PATTERN_HUB) },
+      citation: s.docs.map(d => d.url) },
+  ]}
+>
+<article class="pp" aria-labelledby="pp-title">
+  <header class="container pp-head">
+    <Breadcrumbs items={trail} />
+    <span class:list={['pp-kind', p.group === 0 && 'is-maf']}>{kind}</span>
+    <h1 id="pp-title">{p.title}</h1>
+    <p class="pp-lead">{p.desc}</p>
+    <p class="pp-plain"><span class="pp-plain-k">In plain terms</span> {p.analogy}</p>
+    <div class="pp-actions">
+      <a class="button button-primary pp-launch" href={base + explorerPath(p)}>Open in the interactive explorer <span aria-hidden="true">→</span></a>
+      <a class="pp-link" href={base + PATTERN_HUB}>All {patternCatalog.length} patterns</a>
+    </div>
+    <p class="pp-reviewed">Last reviewed <time datetime={s.freshness.reviewed}>{reviewedText}</time> · <span class:list={['ag-support', `is-${s.support}`]}>{SUPPORT_LABEL[s.support]}</span> {s.supportNote}</p>
+  </header>
+
+  <div class="container pp-body">
+    <nav class="pp-toc" aria-label="On this page">
+      <span class="pp-toc-k">On this page</span>
+      <ol>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#when-to-use">When to use it</a></li>
+        <li><a href="#trade-offs">Advantages and limitations</a></li>
+        <li><a href="#governance">Security, oversight and failures</a></li>
+        <li><a href="#implementation">Implementation guidance</a></li>
+        <li><a href="#references">Official references</a></li>
+        <li><a href="#related">Related patterns</a></li>
+      </ol>
+    </nav>
+
+    <div class="pp-main">
+      <section id="how-it-works" class="pp-sec" aria-labelledby="h-how">
+        <h2 id="h-how">How it works</h2>
+        <p>{s.technical}</p>
+        <figure class="pp-flow">
+          <div class="pp-flow-scroll"><svg class="ag-diagram pp-diagram" role="img" aria-label={`Workflow of ${p.title}: ${p.flow}`} data-idx={idx}></svg></div>
+          <figcaption><strong>Workflow:</strong> {p.flow}</figcaption>
+        </figure>
+        {roles.length > 0 && (
+          <Fragment>
+            <h3>Roles in the example</h3>
+            <ul class="pp-roles">{roles.map(r => <li><strong>{r.name} · {r.role}</strong> {r.text}</li>)}</ul>
+          </Fragment>
+        )}
+        <h3>At a glance</h3>
+        <dl class="pp-facts">
+          {facts.map(f => (
+            <div><dt>{f.k}</dt><dd>{f.n ? <span class="ag-meter" data-n={f.n} aria-hidden="true"><i></i><i></i><i></i></span> : null}{f.v}</dd></div>
+          ))}
+        </dl>
+        <p class="pp-note">Complexity, latency, cost and predictability are qualitative ratings that compare these patterns with each other, not measured benchmarks.</p>
+      </section>
+
+      <section id="when-to-use" class="pp-sec" aria-labelledby="h-when">
+        <h2 id="h-when">When to use it</h2>
+        <p><strong>Good for:</strong> {p.use}</p>
+        <div class="pp-cols">
+          <div><h3>Use when</h3><ul class="pp-list is-pos">{s.whenToUse.map(x => <li>{x}</li>)}</ul></div>
+          <div><h3>Avoid when</h3><ul class="pp-list is-neg">{s.whenToAvoid.map(x => <li>{x}</li>)}</ul></div>
+        </div>
+        <h3>Enterprise use cases</h3>
+        <ul class="pp-list">{s.useCases.map(x => <li>{x}</li>)}</ul>
+      </section>
+
+      <section id="trade-offs" class="pp-sec" aria-labelledby="h-trade">
+        <h2 id="h-trade">Advantages and limitations</h2>
+        <div class="pp-cols">
+          <div><h3>Advantages</h3><ul class="pp-list is-pos">{s.advantages.map(x => <li>{x}</li>)}</ul></div>
+          <div><h3>Limitations and trade-offs</h3><ul class="pp-list is-neg">{s.limitations.map(x => <li>{x}</li>)}</ul></div>
+        </div>
+      </section>
+
+      <section id="governance" class="pp-sec" aria-labelledby="h-gov">
+        <h2 id="h-gov">Security, oversight and failure handling</h2>
+        <h3>Security and governance</h3>
+        <ul class="pp-list">{s.security.map(x => <li>{x}</li>)}</ul>
+        <h3>Human oversight</h3>
+        <p><strong>{s.human.level}.</strong> {s.human.note}</p>
+        <h3>Failure handling and recovery</h3>
+        <ul class="pp-list">{s.failure.map(x => <li>{x}</li>)}</ul>
+      </section>
+
+      <section id="implementation" class="pp-sec" aria-labelledby="h-impl">
+        <h2 id="h-impl">Implementation guidance</h2>
+        <h3>Decisions to settle before building</h3>
+        <ul class="pp-list">{s.considerations.map(x => <li>{x}</li>)}</ul>
+        <h3>Supported technologies</h3>
+        <div class="pp-table-wrap">
+          <table class="pp-table">
+            <thead><tr><th scope="col">Technology</th><th scope="col">Support</th><th scope="col">How</th></tr></thead>
+            <tbody>{s.implementations.map(im => <tr><th scope="row">{im.tech}</th><td><span class:list={['ag-support', `is-${im.support}`]}>{SUPPORT_LABEL[im.support]}</span></td><td>{im.note}</td></tr>)}</tbody>
+          </table>
+        </div>
+        {s.freshness.availability.length > 0 && (
+          <Fragment>
+            <h3>Availability notes</h3>
+            <ul class="pp-avail">
+              {s.freshness.availability.map(a => <li><span class="pp-avail-s">{a.status}</span> <strong>{a.tech}.</strong> {a.note} <a href={a.source.url} target="_blank" rel="noopener" aria-label={`Source: ${a.source.label} (opens Microsoft documentation)`}>Source</a></li>)}
+            </ul>
+          </Fragment>
+        )}
+        <p class="pp-cta-inline">Code samples and step-by-step guides for Python, C#, Microsoft Foundry and Copilot Studio are in the <a href={base + explorerPath(p)}>interactive explorer’s Developer implementation section</a>.</p>
+      </section>
+
+      <section id="references" class="pp-sec" aria-labelledby="h-refs">
+        <h2 id="h-refs">Official references</h2>
+        <ul class="pp-refs">
+          {s.docs.map(d => <li><a href={d.url} target="_blank" rel="noopener">{d.label}</a>{d.kind === 'research' && <span class="ag-research">Research paper</span>}</li>)}
+        </ul>
+        <p class="pp-note">Last reviewed {reviewedText} against {s.freshness.checkedAgainst.map(x => (x.version ? `${x.name} (${x.version})` : x.name)).join(', ')}. Platforms change often: confirm details in the linked documentation.</p>
+      </section>
+
+      <section id="related" class="pp-sec" aria-labelledby="h-rel">
+        <h2 id="h-rel">Related patterns</h2>
+        <ul class="pp-related">
+          {confused.map(c => <li><a href={base + patternPath(c.p)}>{c.p.title}</a><p>{c.text}</p></li>)}
+          {family.map(f => <li><a href={base + patternPath(f)}>{f.title}</a><p>Also in {PATTERN_FAMILIES[p.group].label}: {f.desc}</p></li>)}
+        </ul>
+      </section>
+
+      <aside class="pp-final" aria-label="Try it">
+        <h2>See {p.tab} run</h2>
+        <p>Watch the workflow step by step, compare it with up to two other patterns, and download a PDF report.</p>
+        <a class="button button-primary" href={base + explorerPath(p)}>Open {p.tab} in the explorer <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </div>
+</article>
+</Base>
+
+<script>
+  // Draw the workflow diagram with the explorer's renderer: wide layout on larger screens, vertical on phones.
+  import { drawDiagram } from '../../../lib/pattern-diagrams';
+  const svg = document.querySelector<SVGSVGElement>('.pp-diagram');
+  if (svg) {
+    const idx = Number(svg.dataset.idx), label = svg.getAttribute('aria-label') || '';
+    const mq = matchMedia('(max-width: 600px)');
+    const draw = () => drawDiagram(svg, idx, mq.matches, label);
+    draw();
+    mq.addEventListener('change', draw);
+    document.fonts?.ready.then(draw);
+  }
+</script>

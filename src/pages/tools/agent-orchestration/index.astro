@@ -1,0 +1,55 @@
+---
+// Hub for the per-pattern reference pages (/tools/agent-orchestration/): every pattern, grouped by family, generated
+// from the central dataset (src/data/agentic-patterns.ts). Each card links to the pattern's own page.
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { patternCatalog, specById, PATTERN_FAMILIES, SUPPORT_LABEL } from '../../../data/agentic-patterns';
+import { getTool, toolPath } from '../../../data/tools';
+import { PATTERN_HUB, PATTERN_HUB_TITLE, patternPath } from '../../../lib/pattern-pages';
+import { abs, breadcrumbs } from '../../../lib/seo';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const tool = getTool('agentic-ai-patterns');
+const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/'], [PATTERN_HUB_TITLE, PATTERN_HUB]];
+const description = `Reference pages for ${patternCatalog.length} agentic AI patterns: Microsoft Agent Framework orchestrations, agent architectures, quality loops and production patterns, each with trade-offs and implementation guidance.`;
+---
+<Base
+  title={`${PATTERN_HUB_TITLE}: ${patternCatalog.length} reference pages | Essam Shaaban`}
+  description={description}
+  image={tool.seo.ogImage}
+  imageAlt={tool.seo.ogAlt}
+  jsonLd={[
+    breadcrumbs(trail),
+    { '@type': 'CollectionPage', '@id': abs(PATTERN_HUB) + '#page', url: abs(PATTERN_HUB), name: PATTERN_HUB_TITLE, description,
+      mainEntity: { '@type': 'ItemList', itemListElement: patternCatalog.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: abs(patternPath(p)) })) } },
+  ]}
+>
+<section class="container pp-head pp-hub-head" aria-labelledby="pp-hub-title">
+  <Breadcrumbs items={trail} />
+  <h1 id="pp-hub-title">{PATTERN_HUB_TITLE}</h1>
+  <p class="pp-lead">{description}</p>
+  <div class="pp-actions">
+    <a class="button button-primary" href={base + toolPath(tool)}>Open the interactive explorer <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="section container pp-hub" aria-label="Patterns by family">
+  {PATTERN_FAMILIES.map((f, gi) => (
+    <section class="pp-family" aria-labelledby={`pp-fam-${gi}`}>
+      <h2 id={`pp-fam-${gi}`}>{f.label} <span class="pp-family-n">{f.range}</span></h2>
+      <ul class="pp-cards">
+        {patternCatalog.map((p, i) => p.group === gi && (
+          <li>
+            <a class="pp-card" href={base + patternPath(p)}>
+              <span class="pp-card-n">{i + 1}</span>
+              <span class="pp-card-kind">{p.kind}</span>
+              <h3>{p.title}</h3>
+              <p>{p.desc}</p>
+              <span class:list={['ag-support', `is-${specById.get(p.id)!.support}`]}>{SUPPORT_LABEL[specById.get(p.id)!.support]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</section>
+</Base>
