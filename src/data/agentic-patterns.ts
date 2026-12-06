@@ -749,3 +749,31 @@ export const catalogById = new Map(patternCatalog.map(p => [p.id, p]));
 /** Patterns whose agents run at the same time (fan-out, parallel workers, independent voters, asynchronous subscribers). */
 export const PARALLEL_PATTERNS = new Set(['concurrent', 'supervisor', 'hierarchical', 'consensus', 'event', 'hybrid']);
 if (patternCatalog.some(p => !p.analogy || p.confusedWith.some(c => !catalogById.has(c.id)))) throw new Error('[agentic-patterns] every pattern needs an analogy, and look-alikes must reference existing pattern ids');
+
+// ---- Business areas: a shared vocabulary for each pattern's enterprise use cases (used by the explorer's filters) ----
+// Each pattern's areas are taken from its own `useCases` above, so the filter never claims more than the data says.
+export const USE_CASE_AREAS = ['Customer service', 'IT operations', 'Finance & risk', 'Documents & compliance', 'Research & analysis',
+  'Data & reporting', 'Content & communications', 'Sales & CRM', 'Software & architecture'] as const;
+export type UseCaseArea = (typeof USE_CASE_AREAS)[number];
+export const useCaseAreasById: Record<string, readonly UseCaseArea[]> = {
+  sequential: ['Documents & compliance', 'Content & communications', 'Data & reporting'],
+  concurrent: ['Finance & risk', 'Documents & compliance', 'Research & analysis'],
+  groupchat: ['Content & communications', 'Documents & compliance', 'Software & architecture'],
+  handoff: ['Customer service', 'IT operations', 'Finance & risk'],
+  magentic: ['IT operations', 'Research & analysis', 'Data & reporting'],
+  single: ['IT operations', 'Sales & CRM'],
+  supervisor: ['IT operations', 'Documents & compliance', 'Sales & CRM'],
+  hierarchical: ['Data & reporting', 'IT operations'],
+  router: ['Customer service', 'IT operations'],
+  swarm: ['Research & analysis'],
+  planner: ['Data & reporting', 'IT operations', 'Research & analysis'],
+  evaluator: ['Content & communications', 'Software & architecture'],
+  makerchecker: ['Finance & risk', 'IT operations', 'Documents & compliance'],
+  reflection: ['Content & communications', 'Software & architecture'],
+  react: ['Sales & CRM', 'IT operations', 'Customer service'],
+  consensus: ['Finance & risk', 'Content & communications', 'Documents & compliance'],
+  debate: ['Software & architecture', 'Finance & risk', 'Research & analysis'],
+  event: ['Sales & CRM', 'Data & reporting'],
+  human: ['Finance & risk', 'Content & communications', 'IT operations'],
+  hybrid: ['Finance & risk', 'Data & reporting'],
+};

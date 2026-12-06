@@ -84,7 +84,7 @@ await render({ file: 'certifications.jpg', eyebrow: 'Microsoft credentials', tit
 await render({ file: 'blog.jpg', eyebrow: 'Technical blog', title: 'Power Platform & AI Blog', subtitle: 'Power Apps · Power Automate · Dataverse · Agentic AI' });
 
 // Tools: the landing page and every available tool (from src/data/tools.ts).
-await render({ file: TOOLS_PAGE.ogImage.replace(/^\/og\//, ''), eyebrow: 'Tools', title: TOOLS_PAGE.title, subtitle: 'Interactive resources for intelligent enterprise solutions', titleSize: 54, maxChars: 22 });
+await render({ file: TOOLS_PAGE.ogImage.replace(/^\/og\//, ''), eyebrow: 'Tools', title: TOOLS_PAGE.title, subtitle: TOOLS_PAGE.ogSubtitle, titleSize: 54, maxChars: 15 });
 for (const t of tools.filter((t) => t.status === 'available')) {
   await render({ file: t.seo.ogImage.replace(/^\/og\//, ''), eyebrow: 'Interactive tool', title: t.name, subtitle: t.seo.ogSubtitle ?? t.category, titleSize: 54, maxChars: 22 });
 }

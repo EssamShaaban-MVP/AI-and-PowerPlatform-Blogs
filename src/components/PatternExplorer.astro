@@ -51,7 +51,7 @@ const tabOf = (id: string) => patternCatalog[indexOf(id)]?.tab ?? id;
     </details>
   </div>
 )}
-<AboutRobot specOpen={false} deepLink={variant === 'tool'} sharePath={base + toolPath(tool)} />
+<AboutRobot specOpen={false} deepLink={variant === 'tool'} filters={variant === 'tool'} sharePath={base + toolPath(tool)} />
 
 <script>
   // "Start from your goal": open the matching pattern in the explorer (same as clicking its tab) and bring it into view.

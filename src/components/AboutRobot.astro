@@ -17,6 +17,7 @@ const team = [
 ];
 // Pattern text, families, specifications: src/data/agentic-patterns.ts. Diagrams: src/lib/pattern-diagrams.ts.
 import { site } from '../data/site';
+import { FILTER_GROUPS } from '../lib/pattern-filters';
 import { PATTERN_FAMILIES as groups, patternCatalog as patterns, specById, SUPPORT_LABEL, type PatternText as P, type Level } from '../data/agentic-patterns';
 const MAF = 'Microsoft Agent Framework orchestration';
 const first = patterns[0];
@@ -25,8 +26,9 @@ const kindLabel = (p: P) => (p.group === 0 ? p.kind : `Agentic AI pattern · ${p
 // Technical specifications live in src/data/agentic-patterns.ts (one record per pattern id).
 // specOpen: open the specification panel by default (tool page). deepLink: keep ?pattern=<slug> in the URL and
 // honour it on load / back / forward (tool page only). sharePath: the page "Copy link" points to (base path included).
-interface Props { specOpen?: boolean; deepLink?: boolean; sharePath?: string }
-const { specOpen = false, deepLink = false, sharePath } = Astro.props;
+// filters: show the pattern filters above the tabs (tool page; data and rules: src/lib/pattern-filters.ts).
+interface Props { specOpen?: boolean; deepLink?: boolean; sharePath?: string; filters?: boolean }
+const { specOpen = false, deepLink = false, sharePath, filters = false } = Astro.props;
 const specs = patterns.map(p => specById.get(p.id)).filter((s): s is NonNullable<typeof s> => !!s);
 if (import.meta.env.DEV && specs.length !== patterns.length) console.warn('[AboutRobot] missing pattern specifications', patterns.map(p => p.id).filter(id => !specById.has(id)));
 const meter = (l: Level) => ({ Low: 1, Medium: 2, High: 3 })[l];
@@ -58,6 +60,32 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
   </div>
   <p class="ag-notice" role="status" hidden></p>
   <div class="ag-tabsrow">
+    {filters && (
+      <div class="ag-filter">
+        <div class="ag-filterbar">
+          <button type="button" class="ag-filter-toggle" aria-expanded="false" aria-controls="ag-filter-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5Z" /></svg><span>Filter patterns</span><span class="ag-filter-n" hidden></span></button>
+          <p class="ag-filter-count" role="status" aria-live="polite">Showing all {patterns.length} patterns</p>
+          <button type="button" class="ag-filter-clear" hidden>Clear all filters</button>
+        </div>
+        <div class="ag-filter-panel" id="ag-filter-panel" hidden>
+          <p class="ag-filter-note"><strong>How filters combine:</strong> choices within a group widen the results; choices in different groups narrow them. Complexity, latency and predictability are qualitative ratings that compare these patterns with each other, not measured performance guarantees.</p>
+          <div class="ag-fgroups">
+            {FILTER_GROUPS.map(g => (
+              <fieldset class:list={['ag-fgroup', (g.id === 'area' || g.id === 'family') && 'is-wide']}>
+                <legend>{g.label}{g.rated && <span class="ag-frated">Qualitative</span>}{g.hint && <button type="button" class="ag-fhint" aria-label={`About ${g.label}: ${g.hint}`} data-tip={g.hint}>i</button>}</legend>
+                <div class="ag-fopts">
+                  {g.options.map(o => <button type="button" class="ag-fopt" aria-pressed="false" data-group={g.id} data-value={o.value}><span>{o.label}</span><span class="ag-fopt-n" aria-label={`${o.count} patterns`}>{o.count}</span></button>)}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        </div>
+        <div class="ag-filter-empty" hidden>
+          <strong>No pattern matches all of these filters.</strong>
+          <span>Remove a filter to widen the results, or <button type="button" class="ag-filter-clear">clear all filters</button>.</span>
+        </div>
+      </div>
+    )}
     <div class="ag-tabs" role="tablist" aria-label="Agentic AI patterns" aria-describedby="ag-pick">
       {groups.map((g, gi) => (
         <div class:list={['ag-fam', gi === 0 && 'is-maf']} role="presentation">
@@ -263,6 +291,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
 <script>
   import type * as T from 'three';
   import { DIAGRAMS, drawDiagram, svgEl as mk, type NK, type DEdge } from '../lib/pattern-diagrams';
+  import { FILTER_GROUPS, matches } from '../lib/pattern-filters';
 
   const JOKES = [
     'Why did the AI agent cross the road? It was grounded on the other side.',
@@ -546,17 +575,28 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     };
     let devTab = 'python', devFor = '';
     const el = (tag: string, cls = '', text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    // Commands, environment variables, credential classes and .NET namespaces are shown as inline code.
+    const CODE_RE = /pip install [\w.\-[\]=]+|dotnet add package [\w.\-]+|\baz login\b|\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)+\b|\b[A-Z][a-z]+(?:[A-Z][a-z]+)*Credential\b|\b(?:Microsoft|Azure)(?:\.[A-Z][A-Za-z]*)+\b/g;
+    const rich = (text: string) => {
+      const li = el('li'); let at = 0;
+      for (const m of text.matchAll(CODE_RE)) { li.append(text.slice(at, m.index), el('code', 'ag-icode', m[0])); at = m.index! + m[0].length; }
+      li.append(text.slice(at)); return li;
+    };
+    // Each part of a guide is a numbered step, so the panel reads top to bottom like a short how-to.
+    let step = 0;
+    const stepHead = (title: string) => { const h = el('h4', 'ag-dev-h'); h.append(el('span', 'ag-dev-n', String(++step)), title); return h; };
     const section = (title: string, items: string[], ordered = false) => {
-      const box = el('div', 'ag-dev-sec'); box.append(el('h4', '', title));
-      const list = el(ordered ? 'ol' : 'ul'); items.forEach(t => list.append(el('li', '', t))); box.append(list); return box;
+      const box = el('div', 'ag-dev-sec'); box.append(stepHead(title));
+      const list = el(ordered ? 'ol' : 'ul'); items.forEach(t => list.append(rich(t))); box.append(list); return box;
     };
     const renderTab = (tab: ImplTabData, panel: HTMLElement) => {
-      panel.replaceChildren();
-      const head = el('div', 'ag-dev-head');
+      panel.replaceChildren(); step = 0;
+      const head = el('div', `ag-dev-head is-${tab.verification}`);
       head.append(el('span', `ag-vbadge is-${tab.verification}`, tab.verificationLabel), el('p', 'ag-dev-note', tab.source ? `${tab.verificationNote} Based on: ${tab.source}.` : tab.verificationNote));
-      panel.append(head, section('Required technologies', tab.dependencies));
+      panel.append(head, section('What you need', tab.dependencies));
       if (tab.html && tab.code) {
-        const wrap = el('div', 'ag-code');
+        const wrap = el('div', 'ag-dev-sec'); wrap.append(stepHead('The code'));
+        const box = el('div', 'ag-code'); wrap.append(box);
         const bar = el('div', 'ag-code-bar'); bar.append(el('span', 'ag-code-lang', tab.code.lang === 'csharp' ? 'C#' : 'Python'));
         const copy = el('button', 'ag-code-copy', 'Copy code') as HTMLButtonElement; copy.type = 'button';
         copy.setAttribute('aria-label', `Copy the ${tab.label} code`);
@@ -571,12 +611,12 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         bar.append(copy);
         const code = el('div', 'ag-code-body'); code.innerHTML = tab.html;     // build-time Shiki output (trusted)
         code.querySelector('pre')?.setAttribute('tabindex', '0');
-        wrap.append(bar, code); panel.append(wrap);
+        box.append(bar, code); panel.append(wrap);
       }
-      if (tab.steps?.length) panel.append(section('Implementation approach', tab.steps, true));
-      panel.append(section('Execution flow', tab.flow, true));
-      const cols = el('div', 'ag-dev-cols'); cols.append(section('Configuration', tab.config), section('Authentication and security', tab.security)); panel.append(cols);
-      const docs = el('div', 'ag-dev-sec'); docs.append(el('h4', '', 'Official documentation'));
+      if (tab.steps?.length) panel.append(section('How to build it', tab.steps, true));
+      panel.append(section('How it runs', tab.flow, true));
+      const cols = el('div', 'ag-dev-cols'); cols.append(section('Configure', tab.config), section('Secure it', tab.security)); panel.append(cols);
+      const docs = el('div', 'ag-dev-sec'); docs.append(stepHead('Official documentation'));
       const ul = el('ul', 'ag-docs');
       tab.docs.forEach(d => {
         const li = el('li'); const a = el('a', '', d.label) as HTMLAnchorElement; a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
@@ -593,7 +633,8 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       const buttons = tabs.map(tab => {
         const b = el('button', 'ag-dev-tab') as HTMLButtonElement; b.type = 'button'; b.id = `ag-dev-tab-${tab.id}`;
         b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', panel.id);
-        b.append(el('span', '', tab.label), el('i', `ag-vdot is-${tab.verification}`));
+        // Platform name, then how far its guide was verified (the same colours as the badges).
+        b.append(el('span', 'ag-dev-tab-name', tab.label), el('span', `ag-dev-tab-v is-${tab.verification}`, tab.verification.charAt(0).toUpperCase() + tab.verification.slice(1)));
         b.title = tab.verificationLabel;
         return b;
       });
@@ -634,7 +675,9 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     // nav: how a selection reaches the address bar on the tool page: a new history entry (clicks, dropdown), an in-place
     // update (arrow keys, so browsing tabs doesn't flood the history), or none (back / forward, initial load).
     type Nav = 'push' | 'replace' | 'none';
+    let revealTab = (_i: number) => {};                                           // filters: un-hide a pattern picked from elsewhere
     const selectTab = (i: number, focus = false, nav: Nav = 'push') => {
+      revealTab(i);
       if (i === current) return;
       current = i;
       const pt = ptext[i];
@@ -666,10 +709,63 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     tabs.forEach((b, i) => {
       b.addEventListener('click', () => selectTab(i));
       b.addEventListener('keydown', e => {
-        const n = tabs.length, keys: Record<string, number> = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 };
+        // Arrow keys, Home and End move across the visible tabs only (filters can hide some).
+        const vis = tabs.map((_, k) => k).filter(k => !tabs[k].hidden), at = vis.indexOf(i), n = vis.length;
+        if (!n || at < 0) return;
+        const keys: Record<string, number> = { ArrowRight: vis[(at + 1) % n], ArrowLeft: vis[(at - 1 + n) % n], Home: vis[0], End: vis[n - 1] };
         if (e.key in keys) { e.preventDefault(); selectTab(keys[e.key], true, 'replace'); }
       });
     });
+
+    // ---- Pattern filters (tool page): narrow the tabs (and the phone dropdown) by architectural characteristics ----
+    // Groups and values come from the dataset (src/lib/pattern-filters.ts). Within a group: any of; across groups: all of.
+    const filterEl = stage.querySelector<HTMLElement>('.ag-filter');
+    if (filterEl) {
+      const toggle = filterEl.querySelector<HTMLButtonElement>('.ag-filter-toggle')!, panelF = filterEl.querySelector<HTMLElement>('.ag-filter-panel')!;
+      const badge = filterEl.querySelector<HTMLElement>('.ag-filter-n')!, countEl2 = filterEl.querySelector<HTMLElement>('.ag-filter-count')!;
+      const clears = [...filterEl.querySelectorAll<HTMLButtonElement>('.ag-filter-clear')], empty = filterEl.querySelector<HTMLElement>('.ag-filter-empty')!;
+      const optBtns = [...filterEl.querySelectorAll<HTMLButtonElement>('.ag-fopt')];
+      const fams = [...stage.querySelectorAll<HTMLElement>('.ag-fam')];
+      const sel: Record<string, Set<string>> = Object.fromEntries(FILTER_GROUPS.map(g => [g.id, new Set<string>()]));
+      const total = ptext.length;
+      const active = () => Object.values(sel).reduce((n, s) => n + s.size, 0);
+      const apply = (announce = true) => {
+        const shown = ptext.map(p => matches(p.id, sel)), n = shown.filter(Boolean).length, a = active();
+        tabs.forEach((t, k) => { t.hidden = !shown[k]; });
+        fams.forEach(f => { f.hidden = ![...f.querySelectorAll<HTMLElement>('.ag-tab')].some(t => !t.hidden); });
+        if (selectEl) {
+          [...selectEl.options].forEach(o => { const on = shown[Number(o.value)]; o.hidden = !on; o.disabled = !on; });
+          [...selectEl.querySelectorAll('optgroup')].forEach(g => { g.hidden = ![...g.querySelectorAll('option')].some(o => !o.hidden); });
+          selectEl.closest<HTMLElement>('.ag-select-wrap')!.hidden = n === 0;
+        }
+        // Faceted counts: how many patterns each option would show, given the other groups' choices.
+        optBtns.forEach(b => {
+          const g = b.dataset.group!, v = b.dataset.value!, on = sel[g].has(v);
+          const c = ptext.filter(p => matches(p.id, { ...sel, [g]: new Set([v]) })).length;
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.toggle('is-zero', !on && c === 0);
+          const nEl = b.querySelector<HTMLElement>('.ag-fopt-n')!; nEl.textContent = String(c); nEl.setAttribute('aria-label', `${c} ${c === 1 ? 'pattern' : 'patterns'}`);
+        });
+        badge.hidden = a === 0; badge.textContent = String(a);
+        clears[0].hidden = a === 0;
+        empty.hidden = n > 0;
+        countEl2.textContent = a === 0 ? `Showing all ${total} patterns` : `Showing ${n} of ${total} patterns`;
+        countEl2.setAttribute('aria-live', announce ? 'polite' : 'off');
+        // Keep a visible pattern selected: if the open one is filtered out, open the first match.
+        if (n > 0 && !shown[current]) selectTab(shown.indexOf(true), false, 'replace');
+      };
+      toggle.addEventListener('click', () => { const open = panelF.hidden; panelF.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
+      optBtns.forEach(b => b.addEventListener('click', () => {
+        const set = sel[b.dataset.group!], v = b.dataset.value!;
+        if (set.has(v)) set.delete(v); else set.add(v);
+        apply();
+      }));
+      const clearAll = () => { Object.values(sel).forEach(s => s.clear()); apply(); };
+      clears.forEach(c => c.addEventListener('click', () => { clearAll(); toggle.focus(); }));
+      // A pattern opened from elsewhere (goal picker, "Often confused with", a link) is never left hidden by filters.
+      revealTab = i => { if (tabs[i]?.hidden) { Object.values(sel).forEach(s => s.clear()); apply(false); } };
+      apply(false);
+    }
     const bubble = host.querySelector<HTMLElement>('.rb-bubble')!;
     const hits = [...host.querySelectorAll<HTMLButtonElement>('.rb-hit')];
     let started = false, visible = false;

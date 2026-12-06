@@ -1,4 +1,6 @@
-// Tool registry: the single, configuration-driven list behind the Tools section (/tools/).
+// Tool registry: the single, configuration-driven list behind the Tools section (/tools/, "Developer Tools & AI Labs").
+// The landing page renders every card from this list with one reusable component (src/components/ToolCard.astro),
+// so a new tool needs a data entry and its page, never a redesign.
 //
 // Adding a tool
 //   1. Add an entry below (unique id + slug).
@@ -12,6 +14,9 @@
 //   name        – tool name; tagline – one-line promise (Home section and cards)
 //   intro       – optional: the description under the title on the tool page (what the tool is for)
 //   description – concise card text (one or two sentences)
+//   audience    – who it is for / what it helps with (one short line on the card)
+//   tags        – technology tags (3–6 short labels, e.g. platform or language names)
+//   highlights  – optional: 3–5 short "what you get" points, shown when the tool is featured
 //   icon        – name of an icon in src/components/Icon.astro (keeps tool icons consistent)
 //   category    – one of TOOL_CATEGORIES (drives the landing page filters)
 //   status      – 'available'   : listed with an "Open tool" action; its page is built and indexed
@@ -29,6 +34,7 @@ export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 export type ToolStatus = 'available' | 'coming-soon' | 'planned';
 export interface Tool {
   id: string; slug: string; name: string; tagline: string; intro?: string; description: string;
+  audience?: string; tags?: string[]; highlights?: string[];
   icon: string; category: ToolCategory; status: ToolStatus; featured?: boolean; order: number;
   seo: { title: string; description: string; ogImage: string; ogAlt: string; ogSubtitle?: string };
 }
@@ -40,6 +46,9 @@ export const tools: Tool[] = [
     tagline: 'Explore, visualize, and understand 20 agentic AI design patterns through interactive workflow simulations.',
     intro: 'Learn how AI agents work together. Explore 20 agentic AI patterns with step-by-step simulations, side-by-side comparisons and implementation guidance for Microsoft Agent Framework, Foundry and Copilot Studio.',
     description: 'Run 20 agentic AI design patterns, from Microsoft Agent Framework orchestrations to broader architectures, with animated agents and interactive workflow diagrams.',
+    audience: 'Architects, developers and technical leads deciding how AI agents should work together.',
+    tags: ['Microsoft Agent Framework', 'Microsoft Foundry', 'Copilot Studio', 'Multi-agent', 'Python', 'C#'],
+    highlights: ['20 patterns as step-by-step workflow simulations', 'Side-by-side comparison of any two patterns', 'Implementation guidance in Python, C#, Foundry and Copilot Studio', 'Downloadable PDF reports'],
     icon: 'agentic', category: 'Agentic AI', status: 'available', featured: true, order: 1,
     seo: {
       title: 'Agentic AI Pattern Explorer | Tools | Essam Shaaban',
@@ -74,10 +83,14 @@ export const getTool = (id: string) => {
 };
 /** Landing page category filters: only categories that have a listed tool, in TOOL_CATEGORIES order. */
 export const toolCategories = TOOL_CATEGORIES.map(name => ({ name, count: listedTools.filter(t => t.category === name).length })).filter(c => c.count > 0);
+/** The landing page (/tools/). The main navigation keeps the short label "Tools" (src/data/nav.ts). */
 export const TOOLS_PAGE = {
-  title: 'Tools & Interactive Resources',
-  subtitle: 'Explore practical tools for designing, evaluating, and building intelligent enterprise solutions.',
-  seoTitle: 'Tools & Interactive Resources | Essam Shaaban',
+  title: 'Developer Tools & AI Labs',
+  subtitle: 'Hands-on tools for designing, comparing and building AI agents and intelligent enterprise solutions, free to use in your browser.',
+  seoTitle: 'Developer Tools & AI Labs | Essam Shaaban',
   ogImage: '/og/tools.jpg',
-  ogAlt: 'Tools & Interactive Resources — Essam Shaaban',
+  ogSubtitle: 'Interactive tools for AI agents and enterprise solutions',
+  /** Short facts shown under the heading (true of every listed tool). */
+  promises: ['Free to use', 'Runs in your browser', 'No sign-in', 'Grounded in official documentation'],
+  ogAlt: 'Developer Tools & AI Labs — Essam Shaaban',
 };

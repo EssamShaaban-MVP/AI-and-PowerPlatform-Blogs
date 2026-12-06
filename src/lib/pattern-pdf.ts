@@ -419,12 +419,12 @@ export async function downloadPatternPdf(id: string, site: PdfSite): Promise<str
       w.pill(tab.verificationLabel, W - M - 10, w.y + 16.5, VERIFY_COLOR[tab.verification] ?? C.grey, 7.2, 'right');
       w.y += 32;
       w.blocks([{ t: 'p', text: tab.source ? `${tab.verificationNote} Based on: ${tab.source}.` : tab.verificationNote, st: { ...SMALL, italic: true } }]);
-      w.blocks([{ t: 'label', text: 'Required technologies' }, ...tab.dependencies.map(x => ({ t: 'li' as const, text: x }))]);
-      if (tab.code) w.blocks([{ t: 'label', text: tab.code.lang === 'csharp' ? 'Code · C#' : 'Code · Python' }, { t: 'gap', h: 2 }, { t: 'code', text: tab.code.source }]);
-      if (tab.steps?.length) w.blocks([{ t: 'label', text: 'Implementation approach' }, ...tab.steps.map((x, k) => ({ t: 'li' as const, text: x, marker: `${k + 1}.` }))]);
-      w.blocks([{ t: 'label', text: 'Execution flow' }, ...tab.flow.map((x, k) => ({ t: 'li' as const, text: x, marker: `${k + 1}.` }))]);
-      w.blocks([{ t: 'label', text: 'Configuration' }, ...tab.config.map(x => ({ t: 'li' as const, text: x }))]);
-      w.blocks([{ t: 'label', text: 'Authentication and security' }, ...tab.security.map(x => ({ t: 'li' as const, text: x }))]);
+      w.blocks([{ t: 'label', text: 'What you need' }, ...tab.dependencies.map(x => ({ t: 'li' as const, text: x }))]);
+      if (tab.code) w.blocks([{ t: 'label', text: tab.code.lang === 'csharp' ? 'The code · C#' : 'The code · Python' }, { t: 'gap', h: 2 }, { t: 'code', text: tab.code.source }]);
+      if (tab.steps?.length) w.blocks([{ t: 'label', text: 'How to build it' }, ...tab.steps.map((x, k) => ({ t: 'li' as const, text: x, marker: `${k + 1}.` }))]);
+      w.blocks([{ t: 'label', text: 'How it runs' }, ...tab.flow.map((x, k) => ({ t: 'li' as const, text: x, marker: `${k + 1}.` }))]);
+      w.blocks([{ t: 'label', text: 'Configure' }, ...tab.config.map(x => ({ t: 'li' as const, text: x }))]);
+      w.blocks([{ t: 'label', text: 'Secure it' }, ...tab.security.map(x => ({ t: 'li' as const, text: x }))]);
       w.blocks([{ t: 'label', text: 'Documentation' }, ...tab.docs.map(d => ({ t: 'link' as const, text: d.label, url: d.url })), { t: 'gap', h: 6 }]);
     }
   }
