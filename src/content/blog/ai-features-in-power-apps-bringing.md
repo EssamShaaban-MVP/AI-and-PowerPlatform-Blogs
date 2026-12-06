@@ -2,8 +2,8 @@
 title: "AI features in Power Apps"
 description: "Bringing the power of AI Copilot to both app makers and their end-users in Power Apps. With Copilot you can build an app, including the data behind it, just by describing…"
 date: 2023-12-17
-category: "AI & Copilot"
-tags: ["Power Apps","AI Builder","Copilot"]
+category: "Power Apps"
+tags: ["Power Apps","Copilot","AI Builder","Azure OpenAI"]
 readingMinutes: 14
 cover: "/blog-images/ai-features-in-power-apps-bringing/01.webp"
 ---

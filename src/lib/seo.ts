@@ -1,6 +1,7 @@
 // SEO helpers: absolute URLs under the GitHub Pages base path, and JSON-LD builders.
 // Structured data uses only facts already published on this site (no ratings, reviews or invented organizations).
-import { site, mvp } from '../data/site';
+import { site } from '../data/site';
+import { mvp } from '../data/credentials';
 
 const SITE = (import.meta.env.SITE as string | undefined) ?? 'https://example.github.io';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');

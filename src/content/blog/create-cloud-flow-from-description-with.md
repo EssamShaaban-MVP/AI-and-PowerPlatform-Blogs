@@ -2,8 +2,8 @@
 title: "Create a cloud flow from a description with AI!"
 description: "It is a new feature that allows you to create a cloud flow by writing a description of what you want to automate in natural language."
 date: 2023-11-18
-category: "AI & Copilot"
-tags: ["Power Automate","Copilot"]
+category: "Power Automate"
+tags: ["Power Automate","Copilot","Cloud Flows"]
 readingMinutes: 3
 cover: "/blog-images/create-cloud-flow-from-description-with/01.webp"
 ---

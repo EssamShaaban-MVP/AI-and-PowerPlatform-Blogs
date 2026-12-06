@@ -153,8 +153,10 @@ export class LocalProvider implements ResponseProvider {
     const idx = ctx.index;
     const c = idx.certifications.find(x => x.code.toLowerCase().replace('-', '') === code.toLowerCase().replace('-', ''));
     if (!c) return undefined;
-    const status = c.status === 'active' ? 'currently active' : 'no longer active';
-    return { intent: 'certification', matched: 1, suggestions: contextualSuggestions(ctx), text: `${c.code}: ${c.prefix ? c.prefix + ' ' : ''}${c.title} (${c.level}). Earned ${c.earned}${c.expires ? `, valid until ${c.expires}` : ''}. This certification is ${status}.`, links: [pageLink(idx, 'Credentials')!, ...ext('Verify on Microsoft Learn', idx.links.transcript)] };
+    const status = c.status === 'active' ? 'This certification is currently active.'
+      : c.status === 'retired' ? `It expired${c.expires ? ` on ${c.expires}` : ''}, and ${c.issuer} has since retired this certification${c.retired ? ` (${c.retired})` : ''}.`
+      : `It expired${c.expires ? ` on ${c.expires}` : ''}.`;
+    return { intent: 'certification', matched: 1, suggestions: contextualSuggestions(ctx), text: `${c.code}: ${c.prefix ? c.prefix + ' ' : ''}${c.title}, issued by ${c.issuer}${c.level ? ` (${c.level})` : ''}. Earned ${c.earned}${c.status === 'active' && c.expires ? `, valid until ${c.expires}` : ''}. ${status}`, links: [pageLink(idx, 'Credentials')!, ...ext('Verify on Microsoft Learn', idx.links.transcript)] };
   }
 
   private certifications(q: string, ctx: Context, related: Article[]): Reply {
@@ -162,7 +164,8 @@ export class LocalProvider implements ResponseProvider {
     const active = certs.filter(c => c.status === 'active');
     const onlyActive = /\bactive|current|valid\b/i.test(q);
     const shown = onlyActive ? active : certs;
-    const text = `${idx.profile.name} has earned ${certs.length} certification${certs.length === 1 ? '' : 's'}, ${active.length} currently active.\n${shown.map(c => `${c.code}: ${c.title}${c.status === 'active' ? '' : ' (expired)'}`).join('\n')}`;
+    const byIssuer = [...new Set(certs.map(c => c.issuer))].map(i => `${certs.filter(c => c.issuer === i).length} ${i}`).join(', ');
+    const text = `${idx.profile.name} has earned ${certs.length} certification${certs.length === 1 ? '' : 's'} (${byIssuer}), ${active.length} currently active.\n${shown.map(c => `${c.code}: ${c.title}${c.status === 'active' ? '' : ` (${c.status})`}`).join('\n')}`;
     return { intent: 'certifications', matched: shown.length, suggestions: contextualSuggestions(ctx), text, links: [pageLink(idx, 'Credentials')!, ...ext('Verify on Microsoft Learn', idx.links.transcript)], articles: related.filter(a => /certif|credential|learning/i.test(a.title + a.tags.join(' '))).slice(0, 1) };
   }
 

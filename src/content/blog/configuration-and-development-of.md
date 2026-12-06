@@ -2,8 +2,8 @@
 title: "Configuration and Development of Multilingual Chatbots (Copilot)"
 description: "Multilingual bots (Copilot) are chatbots that can communicate with customers in different languages while keeping all the content in a single bot. In many cases, they can…"
 date: 2023-11-19
-category: "AI & Copilot"
-tags: ["Copilot","Chatbots"]
+category: "Copilot Studio"
+tags: ["Copilot Studio","Chatbots","Multilingual"]
 readingMinutes: 3
 cover: "/blog-images/configuration-and-development-of/01.webp"
 ---

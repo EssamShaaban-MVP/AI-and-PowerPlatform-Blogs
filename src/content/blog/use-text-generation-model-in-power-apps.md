@@ -2,8 +2,8 @@
 title: "Use the text generation model in Power Apps"
 description: "Text generation is powered by Azure OpenAI Service, which is built on Generative Pre-trained Transformer (GPT) technology. GPT models are a type of natural language…"
 date: 2023-12-19
-category: "AI & Copilot"
-tags: ["Power Apps","AI Builder"]
+category: "Power Apps"
+tags: ["Power Apps","AI Builder","Azure OpenAI"]
 readingMinutes: 3
 cover: "/blog-images/use-text-generation-model-in-power-apps/01.webp"
 ---

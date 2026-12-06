@@ -2,8 +2,8 @@
 title: "Enhancing Customer Service with AI"
 description: "In today’s fast-paced digital world, customer service is a critical aspect of business operations. With the advent of artificial intelligence (AI), companies have the…"
 date: 2024-04-14
-category: "AI & Copilot"
-tags: ["AI","Customer Service"]
+category: "Power Apps"
+tags: ["Power Apps","AI Builder","Customer Service"]
 readingMinutes: 3
 cover: "/blog-images/enhancing-customer-service-with-ai/01.webp"
 ---

@@ -2,8 +2,8 @@
 title: "Microsoft AI & Agentic AI Learning Paths & Credentials: From Copilot to Agentic AI"
 description: "A practical roadmap of 17 Microsoft learning paths, Academy tracks, Applied Skills and certifications across five tracks, from your first Copilot prompt to enterprise agentic AI."
 date: 2026-05-17
-category: "AI & Copilot"
-tags: ["Agentic AI","Copilot","Certifications"]
+category: "Agentic AI & Architecture"
+tags: ["Agentic AI","Copilot Studio","Microsoft Foundry","GitHub Copilot","Certifications"]
 readingMinutes: 9
 cover: "/blog-images/microsoft-agentic-ai-learning-paths/01.webp"
 coverLinks:

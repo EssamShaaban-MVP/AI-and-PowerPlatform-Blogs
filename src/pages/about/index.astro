@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ProcessTimeline from '../../components/ProcessTimeline.astro';
 import ExpertiseSection from '../../components/ExpertiseSection.astro';
-import { mvp, certifications } from '../../data/site';
+import { mvp, credentialStats } from '../../data/credentials';
 import ExperienceList from '../../components/ExperienceList.astro';
 import { abs, breadcrumbs, personRef } from '../../lib/seo';
 import { getCollection } from 'astro:content';
@@ -11,10 +11,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
 // Quick facts come from the same data as the rest of the site, so they stay accurate.
 const articles = (await getCollection('blog', ({ data }) => !data.draft)).length;
-const activeCerts = certifications.filter(c => c.status === 'active').length;
 const facts = [
   { value: `${mvp.firstAwarded}`, label: `Microsoft MVP since`, sub: mvp.category },
-  { value: `${activeCerts}`, label: 'Active certifications', sub: 'Microsoft & GitHub' },
+  { value: `${credentialStats.activeCertifications}`, label: 'Active certifications', sub: `${credentialStats.activeMicrosoftCertifications} Microsoft · ${credentialStats.activeGithubCertifications} GitHub` },
   { value: `${articles}`, label: 'Technical articles', sub: 'Power Platform & agentic AI' },
 ];
 ---
