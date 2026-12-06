@@ -693,13 +693,9 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .ag-flow{margin:0;padding:16px 18px 12px;min-width:0}
 .ag-flow-cap{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7fbde3}
 /* Download PDF (full pattern report, generated client-side: src/lib/pattern-pdf.ts) */
-.ag-pdf-btn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #2a3f63;background:#0d1b31;color:#dce6f8;font:700 12px/1 var(--font-sans);letter-spacing:.02em;text-transform:none;cursor:pointer;transition:border-color .2s,color .2s}
-.ag-pdf-btn svg{width:15px;height:15px;color:#7fdcff}
-.ag-pdf-btn:hover:not(:disabled){border-color:#7fdcff;color:#fff}
-.ag-pdf-btn:focus-visible{outline:2px solid #7fdcff;outline-offset:2px}
+.ag-pdf-btn svg{width:13px;height:13px;flex:none}
 .ag-pdf-btn:disabled{cursor:progress;opacity:.75}
 .ag-pdf-btn.is-done{border-color:#3ddc9788;color:#3ddc97}.ag-pdf-btn.is-failed{border-color:#ff6b6b88;color:#ffb3b3}
-@media (max-width:600px){.ag-pdf-btn{min-height:36px}}
 .ag-flow-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2a3f63 transparent}
 .ag-diagram{display:block;width:100%;height:auto;min-width:min(var(--dw,700px),560px)}
 .ag-diagram.is-v{min-width:0;max-width:400px;margin:0 auto}
@@ -713,6 +709,7 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .ag-d-edge.on path{stroke-width:2.4}
 .ag-d-node rect,.ag-d-node polygon{fill:#101d31;stroke:#2c4463;stroke-width:1.3;transition:stroke .3s,stroke-width .3s,filter .3s}
 .ag-d-node text{font:600 12px var(--font-sans);fill:#d6e2ef;text-anchor:middle}
+.ag-d-node text.ag-d-note,.ag-d-node.k-tool text.ag-d-note{font:500 10px var(--font-sans);fill:#8fa6c0;opacity:.92}
 .ag-d-node{--glow:#5cc4ff}
 .ag-d-node.k-a0{--glow:#7fdcff}.ag-d-node.k-a1{--glow:#c4b5ff}.ag-d-node.k-a2{--glow:#7ff0e2}
 .ag-d-node.k-a0 rect{stroke:#7fdcff73}.ag-d-node.k-a1 rect,.ag-d-node.k-a1 polygon{stroke:#c4b5ff73}.ag-d-node.k-a2 rect{stroke:#7ff0e273}
@@ -834,8 +831,6 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .ag-howto-new{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#06231a;background:#3ddc97}
 .ag-howto-new[hidden]{display:none}
 .ag-about .ag-plain{margin:2px 0 14px}
-.ag-about .ag-pdesc{font-size:14px;line-height:1.65}
-.ag-about .ag-use{margin-top:4px}
 .cmp-group>th{padding:0;background:#0a1426;border-bottom:1px solid #1d3250}
 .cmp-group-btn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 18px;border:0;background:none;color:#eef4fc;font:700 13px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer}
 .cmp-group-btn:hover{background:#0d1b31}
@@ -845,6 +840,42 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .cmp-group-chev{margin-left:auto;width:9px;height:9px;border:solid #7fbde3;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .cmp-group.is-open .cmp-group-chev{transform:rotate(-135deg) translateY(-2px)}
 .cmp-row[hidden]{display:none}
+.ag-about .ag-pdesc{font-size:15px;line-height:1.7;color:#c3d2e4}
+.ag-about .ag-use{margin-top:6px;font-size:14px;line-height:1.6}
+.ag-about .ag-avoid strong{color:#ffa3a3}
+.ag-about .ag-confuse-list li{font-size:13.5px;line-height:1.65}
+/* Workflow column: the diagram, the same flow in words, then who does what */
+.ag-flow-text{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#0b1628;font-size:13.5px;line-height:1.6;color:#b4c3d6}
+.ag-flow-text strong{color:#7fdcff;font-weight:600}
+.ag-roles-k{margin:18px 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7fbde3}
+.ag-flow .ag-roles{border:1px solid #1d3250;border-radius:12px;overflow:hidden;background:#0a1426}
+.ag-flow .ag-roles li{padding:12px 14px}
+/* "Start from your goal": common needs that open the matching pattern */
+.ag-goals{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(165deg,var(--card-a),var(--card-b));scroll-margin-top:90px}
+.ag-goals>summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;font-size:14.5px;line-height:1.4;color:var(--text-2)}
+.ag-goals>summary::-webkit-details-marker{display:none}
+.ag-goals>summary:after{content:"";flex:none;width:8px;height:8px;margin:0 4px 3px 0;border:solid var(--cyan-strong);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.ag-goals[open]>summary:after{transform:rotate(-135deg);margin-bottom:-3px}
+.ag-goals>summary:focus-visible{outline:2px solid var(--cyan-strong);outline-offset:2px;border-radius:14px}
+.ag-goals-q{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;font-weight:800;color:var(--cyan-strong);border:1.5px solid var(--cyan-strong)}
+.ag-goals-t{flex:1;min-width:0}
+.ag-goals-t strong{color:var(--text-1)}
+.ag-goals-n{margin-left:auto;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text-3);white-space:nowrap}
+.ag-goals-grid{list-style:none;margin:0;padding:4px 16px 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ag-goals-grid>li{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2,transparent)}
+.ag-goal-need{font-size:14px;font-weight:700;line-height:1.35;color:var(--text-1)}
+.ag-goal-picks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ag-goal-go{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background-color .2s}
+.ag-goal-go:hover{border-color:var(--cyan-strong);background:color-mix(in srgb,var(--cyan-strong) 8%,transparent)}
+.ag-goal-go:focus-visible{outline:2px solid var(--cyan-strong);outline-offset:2px}
+.ag-goal-name{font-size:13.5px;font-weight:700;color:var(--cyan-strong)}
+.ag-goal-name:after{content:" →";font-weight:400}
+.ag-goal-when{font-size:12.5px;line-height:1.4;color:var(--text-3)}
+.ag-goals-note{margin:0;padding:10px 16px 14px;font-size:12.5px;color:var(--text-3)}
+@media (max-width:1100px){.ag-goals-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.ag-goals-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 12px}.ag-goals>summary{padding:12px;font-size:14px}.ag-goals-n{display:none}}
+@media (max-width:420px){.ag-goals-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ag-goals>summary:after,.ag-goal-go{transition:none}}
 @media (max-width:760px){.ag-steps{grid-template-columns:1fr;gap:8px}.ag-steps li{padding:10px 12px;font-size:14px}.cmp-group-btn{padding:12px 14px;flex-wrap:wrap;gap:4px 10px}}
 /* ---- Compare patterns (tool page): two patterns side by side; a dark island like the explorer stage ---- */
 .cmp{margin-top:clamp(56px,7vw,88px);scroll-margin-top:90px}

@@ -5,10 +5,14 @@
 //   variant 'tool' – no heading (the tool page's ToolLayout provides the h1 and the description)
 import AboutRobot from './AboutRobot.astro';
 import { getTool, toolPath } from '../data/tools';
+import { patternCatalog } from '../data/agentic-patterns';
+import { GOALS } from '../data/pattern-goals';
 interface Props { variant?: 'home' | 'tool' }
 const { variant = 'home' } = Astro.props;
 const tool = getTool('agentic-ai-patterns');
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const indexOf = (id: string) => patternCatalog.findIndex(p => p.id === id);
+const tabOf = (id: string) => patternCatalog[indexOf(id)]?.tab ?? id;
 ---
 {variant === 'home' ? (
   <div class="section-heading ag-heading">
@@ -27,10 +31,40 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <div class="ag-start">
     <h2 class="sr-only">Interactive pattern explorer</h2>
     <ol class="ag-steps" aria-label="How to use this tool">
-      <li><b aria-hidden="true">1</b><span><strong>Pick a pattern</strong> from the list below</span></li>
+      <li><b aria-hidden="true">1</b><span><strong>Pick a pattern</strong> below, or <a href="#ag-goals" class="ag-goals-open">start from your goal</a></span></li>
       <li><b aria-hidden="true">2</b><span><strong>Watch it run</strong>, or pause and go step by step</span></li>
       <li><b aria-hidden="true">3</b><span><strong>Go deeper:</strong> specification, code, or <a href="#compare">compare two patterns</a></span></li>
     </ol>
+    <details class="ag-goals" id="ag-goals">
+      <summary><span class="ag-goals-q" aria-hidden="true">?</span><span class="ag-goals-t"><strong>Not sure which pattern fits?</strong> Start from what you need to do</span><span class="ag-goals-n">{GOALS.length} common needs</span></summary>
+      <ul class="ag-goals-grid">
+        {GOALS.map(g => (
+          <li>
+            <span class="ag-goal-need">{g.need}</span>
+            <ul class="ag-goal-picks">
+              {g.picks.map(pk => <li><button type="button" class="ag-goal-go" data-id={pk.id}><span class="ag-goal-name">{tabOf(pk.id)}</span><span class="ag-goal-when">{pk.when}</span></button></li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p class="ag-goals-note">These are starting points, not rankings. Compare any two patterns further down the page.</p>
+    </details>
   </div>
 )}
 <AboutRobot specOpen={false} deepLink={variant === 'tool'} sharePath={base + toolPath(tool)} />
+
+<script>
+  // "Start from your goal": open the matching pattern in the explorer (same as clicking its tab) and bring it into view.
+  const goals = document.querySelector<HTMLDetailsElement>('.ag-goals');
+  if (goals) {
+    document.querySelector('.ag-goals-open')?.addEventListener('click', e => { e.preventDefault(); goals.open = true; goals.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); goals.querySelector('summary')?.focus({ preventScroll: true }); });
+    goals.addEventListener('click', e => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('.ag-goal-go'); if (!btn) return;
+      const tab = document.getElementById(`ag-tab-${btn.dataset.id}`) as HTMLButtonElement | null;
+      if (!tab) return;
+      tab.click();
+      document.querySelector('.agent-stage')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      tab.focus({ preventScroll: true });
+    });
+  }
+</script>

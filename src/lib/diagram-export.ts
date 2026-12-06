@@ -64,7 +64,7 @@ export async function buildDiagramSvg(idx: number, info: ExportInfo): Promise<{ 
   host.append(live); document.body.append(host);
   try {
     const drawn = drawDiagram(live, idx, false, info.flow);
-    const D = DIAGRAMS[idx];
+    const D = { ...DIAGRAMS[idx], w: drawn.w, h: drawn.h };
     const usedEdges = new Set(D.edges.map(e => e.k)), usedNodes = new Set(D.nodes.map(n => n.k));
     const sampleEdge = (k: EK) => [...drawn.edges.values()].find(e => e.k === k)?.g;
     const sampleNode = (k: NK) => { const id = D.nodes.find(n => n.k === k)?.id; return id ? drawn.nodes.get(id) : undefined; };

@@ -30,6 +30,8 @@ const { specOpen = false, deepLink = false, sharePath } = Astro.props;
 const specs = patterns.map(p => specById.get(p.id)).filter((s): s is NonNullable<typeof s> => !!s);
 if (import.meta.env.DEV && specs.length !== patterns.length) console.warn('[AboutRobot] missing pattern specifications', patterns.map(p => p.id).filter(id => !specById.has(id)));
 const meter = (l: Level) => ({ Low: 1, Medium: 2, High: 3 })[l];
+// "Avoid when": the first two items of the specification, as one short line.
+const avoidOf = (id: string) => { const a = specById.get(id)?.whenToAvoid ?? []; return a.slice(0, 2).map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join('; ') + (a.length ? '.' : ''); };
 const tabOf = (id: string) => patterns.find(p => p.id === id)?.tab ?? id;
 // "How to read this simulation": samples drawn with the diagram's own classes (.ag-d-edge / .ag-d-node), so the guide
 // always matches the real diagrams. Lit (highlighted) edge colours are shown, as during a run.
@@ -44,13 +46,15 @@ const LEGEND_NODES: [string, string][] = [
 ];
 const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', yes: '#3ddc97', stop: '#ff6b6b' };
 ---
-<div class="agent-stage" data-patterns={JSON.stringify(patterns)} data-deeplink={String(deepLink)} data-share-path={sharePath} data-site-name={site.name}>
+<div class="agent-stage" data-patterns={JSON.stringify(patterns.map(p => ({ ...p, avoid: avoidOf(p.id) })))} data-deeplink={String(deepLink)} data-share-path={sharePath} data-site-name={site.name}>
   <div class="ag-bar">
     <span class="ag-live"><i aria-hidden="true"></i>Interactive simulation</span>
     <p class="ag-pick" id="ag-pick"><span><strong>Select a pattern</strong><span class="ag-pick-more"> to run its workflow simulation</span></span></p>
     <span class="ag-count" aria-live="polite">Pattern <b>1</b> of {patterns.length}</span>
     <button type="button" class="ag-copy" title="Copy a link that opens this pattern"><span class="ag-copy-ico" aria-hidden="true"></span><span class="ag-copy-t">Copy link</span></button>
     <span class="sr-only ag-copy-live" role="status"></span>
+    <button type="button" class="ag-copy ag-pdf-btn" title="Download everything about this pattern as a PDF report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></svg><span class="ag-pdf-t">Download PDF</span></button>
+    <span class="sr-only ag-pdf-live" role="status"></span>
   </div>
   <p class="ag-notice" role="status" hidden></p>
   <div class="ag-tabsrow">
@@ -170,6 +174,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         </div>
         <p class="ag-pdesc">{first.desc}</p>
         <p class="ag-use"><strong>Good for:</strong> <span>{first.use}</span></p>
+        <p class="ag-use ag-avoid"><strong>Avoid when:</strong> <span>{avoidOf(first.id)}</span></p>
         <div class="ag-confuse">
           <span class="ag-plain-k" id="ag-confuse-k">Often confused with</span>
           <ul class="ag-confuse-list" aria-labelledby="ag-confuse-k">
@@ -179,16 +184,16 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       </div>
       <figure class="ag-flow">
         <figcaption class="ag-flow-cap"><span>Workflow</span>
-          <button type="button" class="ag-pdf-btn" title="Download everything about this pattern as a PDF report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></svg><span class="ag-pdf-t">Download PDF</span></button>
-          <span class="sr-only ag-pdf-live" role="status"></span>
         </figcaption>
         <div class="ag-flow-scroll"><svg class="ag-diagram" role="img" aria-label={`Workflow: ${first.flow}`}></svg></div>
-      </figure>
-      <ol class="ag-roles">
-        {team.map((r, i) => (
+        <p class="ag-flow-text"><strong>In words:</strong> <span>{first.flow}</span></p>
+        <h4 class="ag-roles-k" id="ag-roles-k">Who does what</h4>
+        <ol class="ag-roles" aria-labelledby="ag-roles-k">
+          {team.map((r, i) => (
           <li style={`--dot:${r.color}`} hidden={!first.roles[i]}><span class="ag-step" aria-hidden="true">{r.name[0]}</span><div><strong>{r.name} · <span class="ag-role">{first.roles[i]?.[0]}</span></strong><p class="ag-role-text">{first.roles[i]?.[1]}</p></div></li>
-        ))}
-      </ol>
+          ))}
+        </ol>
+      </figure>
     </div>
     <details class="ag-spec" open={specOpen}>
       <summary>
@@ -306,7 +311,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
   if (host) {
     const team: { name: string }[] = JSON.parse(host.dataset.team || '[]');
     const stage = host.closest<HTMLElement>('.agent-stage')!;
-    type PText = { id: string; slug: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: ([string, string] | null)[]; analogy: string; confusedWith: { id: string; text: string }[] };
+    type PText = { id: string; slug: string; tab: string; group: number; kind: string; title: string; desc: string; use: string; flow: string; roles: ([string, string] | null)[]; analogy: string; confusedWith: { id: string; text: string }[]; avoid: string };
     const ptext: PText[] = JSON.parse(stage.dataset.patterns || '[]');
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('.ag-tab')];
     const countEl = stage.querySelector<HTMLElement>('.ag-count b');
@@ -645,6 +650,8 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       stage.querySelector('.ag-ptitle')!.textContent = pt.title;
       stage.querySelector('.ag-pdesc')!.textContent = pt.desc;
       stage.querySelector('.ag-use span')!.textContent = pt.use;
+      stage.querySelector('.ag-avoid span')!.textContent = pt.avoid;
+      stage.querySelector('.ag-flow-text span')!.textContent = pt.flow;
       stage.querySelector('.ag-analogy')!.textContent = pt.analogy;
       renderConfusions(pt);
       stage.querySelectorAll<HTMLElement>('.ag-roles > li').forEach((li, k) => {

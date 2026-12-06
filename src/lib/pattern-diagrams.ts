@@ -5,6 +5,7 @@
 // flow (one-way), bi (information exchanged both ways), cond (conditional route), async (subscription), fb (feedback
 // loop), yes (pass/approved exit), stop (reject/terminate). DIAGRAMS follows the pattern order of patternCatalog.
 import { patternCatalog } from '../data/agentic-patterns';
+import { NODE_NOTES } from '../data/pattern-notes';
 
 export type NK = 'io' | 'a0' | 'a1' | 'a2' | 'agent' | 'tool' | 'hub' | 'dec' | 'human' | 'end' | 'event';
 export type EK = 'flow' | 'bi' | 'cond' | 'async' | 'fb' | 'yes' | 'stop';
@@ -65,7 +66,7 @@ export const diagramFor = (id: string) => DIAGRAMS[patternCatalog.findIndex(p =>
 
 // Phones: the same diagram laid out top to bottom. Steps (clusters of x) become rows and parallel branches
 // (clusters of y) become up to three columns; long names wrap; curved loops get extra room to clear the nodes.
-const VW = 350, VSTEP = 84, VPAD = 42;
+const VW = 350, VSTEP = 100, VPAD = 42, VFIX_STEP = 84;   // hand-tuned positions below use an 84px step; they are scaled to VSTEP
 const clusterOf = (vals: number[], gap: number) => {
   const groups: number[][] = [];
   [...new Set(vals)].sort((a, b) => a - b).forEach(v => { const g = groups[groups.length - 1]; if (g && v - g[0] <= gap) g.push(v); else groups.push([v]); });
@@ -86,7 +87,8 @@ export const toVertical = (D: DG, idx: number): DG => {
   const col = clusterOf(D.nodes.map(n => n.y), 30), row = clusterOf(D.nodes.map(n => n.x), 40);
   const C = Math.max(...D.nodes.map(n => col(n.y))) + 1, R = Math.max(...D.nodes.map(n => row(n.x))) + 1;
   const cx = (c: number) => (C === 1 ? VW / 2 : 58 + ((VW - 116) * c) / (C - 1));
-  const nodes = D.nodes.map(n => { const f = fix.pos?.[n.id]; return { ...n, x: f ? f[0] : cx(col(n.y)), y: f ? f[1] : VPAD + row(n.x) * VSTEP }; });
+  const fy = (y: number) => VPAD + ((y - VPAD) * VSTEP) / VFIX_STEP;
+  const nodes = D.nodes.map(n => { const f = fix.pos?.[n.id]; return { ...n, x: f ? f[0] : cx(col(n.y)), y: f ? fy(f[1]) : VPAD + row(n.x) * VSTEP }; });
   let box: DG['box'];
   if (D.box) {
     const [bx, by, bw, bh, t] = D.box;
@@ -105,6 +107,17 @@ const wrapName = (t: string) => t.split(' · ').flatMap(line => {
   [...line].forEach((ch, k) => { if (ch === ' ' && (at < 0 || Math.abs(k - mid) < Math.abs(at - mid))) at = k; });
   return [line.slice(0, at), line.slice(at + 1)];
 });
+// Notes under a box name: one line, or two when longer than about 18 characters (split at the middle space).
+const wrapNote = (t: string) => {
+  if (t.length <= 18 || !t.includes(' ')) return [t];
+  const mid = t.length / 2; let at = -1;
+  [...t].forEach((ch, k) => { if (ch === ' ' && (at < 0 || Math.abs(k - mid) < Math.abs(at - mid))) at = k; });
+  return [t.slice(0, at), t.slice(at + 1)];
+};
+// Wide layout: rows spread out a little to make room for the notes.
+const SPREAD = 1.3;
+const spread = (D: DG): DG => ({ ...D, h: Math.round(D.h * SPREAD), nodes: D.nodes.map(n => ({ ...n, y: Math.round(n.y * SPREAD) })),
+  box: D.box ? [D.box[0], Math.round(D.box[1] * SPREAD), D.box[2], Math.round(D.box[3] * SPREAD), D.box[4]] : undefined });
 const nodeSize = (n: DN) => (n.k === 'dec' ? { w: n.t.length * 6.6 + 44, h: 44, dec: true } : { w: Math.max(56, n.t.length * 6.4 + 24), h: 30, dec: false });
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -115,13 +128,14 @@ export const svgEl = (tag: string, attrs: Record<string, string | number>, paren
   return el as SVGGraphicsElement;
 };
 export type DEdge = { el: SVGPathElement; len: number; g: SVGGElement; a: string; b: string; k: EK };
-export type Drawn = { edges: Map<string, DEdge>; nodes: Map<string, SVGGElement>; tokenLayer: SVGGElement };
+export type Drawn = { edges: Map<string, DEdge>; nodes: Map<string, SVGGElement>; tokenLayer: SVGGElement; w: number; h: number };
 let uid = 0;
 /** Draw a diagram into an <svg> (replacing its content). `vertical` uses the phone layout of pattern `idx`.
  *  Arrow markers get ids unique to this svg, so several diagrams can share a page. */
 export function drawDiagram(svg: SVGSVGElement, idx: number, vertical: boolean, label: string): Drawn {
   const mk = svgEl;
-  const D = vertical ? toVertical(DIAGRAMS[idx], idx) : DIAGRAMS[idx];
+  const D = vertical ? toVertical(DIAGRAMS[idx], idx) : spread(DIAGRAMS[idx]);
+  const notes = NODE_NOTES[patternCatalog[idx]?.id] ?? {};
   const mid = `ag-m${++uid}`;
   const edgesOut = new Map<string, DEdge>(), nodesOut = new Map<string, SVGGElement>();
   svg.classList.toggle('is-v', vertical);
@@ -145,13 +159,20 @@ export function drawDiagram(svg: SVGSVGElement, idx: number, vertical: boolean, 
   D.nodes.forEach(n => {
     const g = mk('g', { class: `ag-d-node k-${n.k}`, transform: `translate(${n.x} ${n.y})` }, nodeLayer) as SVGGElement;
     const lines = vertical && n.k !== 'dec' ? wrapName(n.t) : [n.t];
-    const text = mk('text', { y: 4 - (lines.length - 1) * 6.5 }, g) as SVGTextElement;
+    // Phones: rows of 'other agent' boxes (hierarchical workers) are too narrow for a note; their names say what they do.
+    const note = n.k === 'dec' || (vertical && n.k === 'agent') ? [] : notes[n.id] ? wrapNote(notes[n.id]) : [];
+    const blockH = lines.length * 13 + (note.length ? note.length * 12 + 3 : 0), top = -blockH / 2;
+    const text = mk('text', { y: (top + 10.5).toFixed(1) }, g) as SVGTextElement;
     if (lines.length === 1) text.textContent = n.t;
     else lines.forEach((ln, k) => { const ts = mk('tspan', { x: 0, dy: k ? 13 : 0 }, text); ts.textContent = ln; });
+    const sub = note.length ? mk('text', { y: (top + lines.length * 13 + 12).toFixed(1), class: 'ag-d-note' }, g) as SVGTextElement : null;
+    note.forEach((ln, k) => { const ts = mk('tspan', { x: 0, dy: k ? 12 : 0 }, sub!); ts.textContent = ln; });
     const est = nodeSize(n);
-    const measured = lines.length === 1 ? text.getComputedTextLength() : Math.max(...[...text.querySelectorAll('tspan')].map(t => (t as SVGTextContentElement).getComputedTextLength()));
-    const base = lines.length > 1 ? { ...est, h: lines.length * 13 + 12 } : est;
-    const s = measured ? (base.dec ? { ...base, w: measured + 46 } : { ...base, w: Math.max(56, measured + 26) }) : base;
+    const widths = [...(lines.length === 1 ? [text] : text.querySelectorAll('tspan')), ...(sub ? sub.querySelectorAll('tspan') : [])]
+      .map(t => (t as SVGTextContentElement).getComputedTextLength());
+    const measured = Math.max(0, ...widths);
+    const base = lines.length > 1 || note.length ? { ...est, h: blockH + 13 } : est;
+    const s = measured ? (base.dec ? { ...base, w: measured + 46 } : { ...base, w: Math.max(56, measured + 24) }) : base;
     size.set(n.id, s);
     g.insertBefore(s.dec ? mk('polygon', { points: `0 ${-s.h / 2} ${s.w / 2} 0 0 ${s.h / 2} ${-s.w / 2} 0` }) : mk('rect', { x: -s.w / 2, y: -s.h / 2, width: s.w, height: s.h, rx: ['io', 'hub', 'end', 'event'].includes(n.k) ? s.h / 2 : 8 }), text);
     nodesOut.set(n.id, g);
@@ -193,7 +214,10 @@ export function drawDiagram(svg: SVGSVGElement, idx: number, vertical: boolean, 
     }
     edgesOut.set(e.id, { el: path, len: path.getTotalLength(), g, a: e.a, b: e.b, k: e.k });
   });
-  return { edges: edgesOut, nodes: nodesOut, tokenLayer };
+  // Taller boxes can reach past the bottom edge: grow the drawing to fit.
+  const h = Math.ceil(Math.max(D.h, ...D.nodes.map(n => n.y + size.get(n.id)!.h / 2 + 8)));
+  if (h !== D.h) svg.setAttribute('viewBox', `0 0 ${D.w} ${h}`);
+  return { edges: edgesOut, nodes: nodesOut, tokenLayer, w: D.w, h };
 }
 
 /** Structural traits read from a diagram (used to point out architectural differences in comparisons). */
