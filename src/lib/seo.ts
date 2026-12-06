@@ -1,9 +1,9 @@
-// SEO helpers: absolute URLs under the GitHub Pages base path, and JSON-LD builders.
+// SEO helpers: absolute URLs on the production domain (site + base from astro.config.mjs), and JSON-LD builders.
 // Structured data uses only facts already published on this site (no ratings, reviews or invented organizations).
 import { site } from '../data/site';
 import { mvp } from '../data/credentials';
 
-const SITE = (import.meta.env.SITE as string | undefined) ?? 'https://example.github.io';
+const SITE = (import.meta.env.SITE as string | undefined) ?? 'https://essamshaaban.com';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /** Absolute URL for a site-relative path, e.g. abs('/about/') -> https://host/base/about/ */
