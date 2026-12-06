@@ -6,10 +6,11 @@
 // stacked card. "Key differences" lists structural and rated differences in neutral terms: no pattern is ranked.
 // The pair is kept in the URL (?compare=<slug>,<slug>) so a comparison can be shared.
 import { PATTERN_FAMILIES, patternCatalog } from '../data/agentic-patterns';
+import { site } from '../data/site';
 const A0 = 'sequential', B0 = 'concurrent';                                   // default pair (also what Reset restores)
 const sides = [['a', A0], ['b', B0]] as const;
 ---
-<section class="cmp" id="compare" aria-labelledby="cmp-title" data-default-a={A0} data-default-b={B0}>
+<section class="cmp" id="compare" aria-labelledby="cmp-title" data-site-name={site.name} data-default-a={A0} data-default-b={B0}>
   <div class="cmp-head">
     <h2 id="cmp-title">Compare patterns</h2>
     <p>Pick any two patterns to see how they differ in structure, behaviour and operational trade-offs. Neither is better in general: the right choice depends on your task, risk and constraints.</p>
@@ -32,6 +33,7 @@ const sides = [['a', A0], ['b', B0]] as const;
         </Fragment>
       ))}
       <button type="button" class="cmp-btn cmp-reset">Reset</button>
+      <button type="button" class="cmp-btn cmp-pdf" title="Download this comparison as a PDF report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></svg><span class="cmp-pdf-t">Download PDF</span></button>
     </div>
     <p class="sr-only cmp-live" role="status" aria-live="polite"></p>
     <div class="cmp-diff" aria-labelledby="cmp-diff-title">
@@ -50,8 +52,9 @@ const sides = [['a', A0], ['b', B0]] as const;
 </section>
 
 <script>
-  import { patternCatalog, specById, catalogById, SUPPORT_LABEL, PARALLEL_PATTERNS, type PatternSpec, type PatternText, type Level } from '../data/agentic-patterns';
-  import { drawDiagram, diagramTraits } from '../lib/pattern-diagrams';
+  import { patternCatalog, catalogById, SUPPORT_LABEL, type Level } from '../data/agentic-patterns';
+  import { drawDiagram } from '../lib/pattern-diagrams';
+  import { COMPARE_GROUPS as GROUPS, ROW_LABEL, ROW_DIFFERS, differences, pairOf as pair, kindLabel, type Pair } from '../lib/pattern-compare';
 
   const root = document.querySelector<HTMLElement>('.cmp');
   if (root) {
@@ -74,14 +77,12 @@ const sides = [['a', A0], ['b', B0]] as const;
     const RANK: Record<Level, number> = { Low: 1, Medium: 2, High: 3 };
     const meter = (n: number) => h('span', { class: 'ag-meter', 'data-n': String(n), 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
     const level = (l: Level, note?: string) => h('div', { class: 'cmp-level' }, meter(RANK[l]), h('strong', {}, l), note ? h('span', { class: 'cmp-muted' }, note) : null);
-    const kindLabel = (p: PatternText) => (p.group === 0 ? p.kind : `Agentic AI pattern · ${p.kind}`);
 
     // ---- The aspects compared, in order. `diff` marks rows whose rated value differs between the two patterns. ----
-    type Pair = { s: PatternSpec; p: PatternText; i: number };
-    type Row = { key: string; label: string; cell: (x: Pair) => Node; diff?: (a: Pair, b: Pair) => boolean };
+    type Row = { key: string; label: string; cell: (x: Pair) => Node };   // labels and "differs" rules: src/lib/pattern-compare.ts
     const ROWS: Row[] = [
-      { key: 'desc', label: 'Pattern description', cell: x => h('div', {}, h('p', {}, x.p.desc), h('p', { class: 'cmp-muted' }, h('b', {}, 'Good for: '), x.p.use)) },
-      { key: 'diagram', label: 'Architecture workflow', cell: x => {              // vertical layout: fits a half-width column
+      { key: 'desc', label: ROW_LABEL.desc, cell: x => h('div', {}, h('p', {}, x.p.desc), h('p', { class: 'cmp-muted' }, h('b', {}, 'Good for: '), x.p.use)) },
+      { key: 'diagram', label: ROW_LABEL.diagram, cell: x => {              // vertical layout: fits a half-width column
         const fig = h('figure', { class: 'cmp-fig' });
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'ag-diagram cmp-diagram'); svg.setAttribute('role', 'img');
@@ -89,56 +90,26 @@ const sides = [['a', A0], ['b', B0]] as const;
         queueMicrotask(() => drawDiagram(svg, x.i, true, `Workflow of ${x.p.title}: ${x.p.flow}`));   // measured once in the DOM
         return fig;
       } },
-      { key: 'exec', label: 'Execution model', cell: x => h('p', {}, x.s.execution) },
-      { key: 'coord', label: 'Coordination mechanism', cell: x => h('p', {}, x.s.coordination) },
-      { key: 'complexity', label: 'Implementation complexity', cell: x => level(x.s.complexity), diff: (a, b) => a.s.complexity !== b.s.complexity },
-      { key: 'latency', label: 'Relative latency', cell: x => level(x.s.latency.level, x.s.latency.note), diff: (a, b) => a.s.latency.level !== b.s.latency.level },
-      { key: 'scale', label: 'Scalability', cell: x => h('p', {}, x.s.scalability) },
-      { key: 'predict', label: 'Predictability', cell: x => level(x.s.predictability.level, x.s.predictability.note), diff: (a, b) => a.s.predictability.level !== b.s.predictability.level },
-      { key: 'human', label: 'Human intervention', cell: x => h('div', { class: 'cmp-level' }, h('span', { class: `cmp-human is-${x.s.human.level.toLowerCase()}` }, x.s.human.level), h('span', { class: 'cmp-muted' }, x.s.human.note)), diff: (a, b) => a.s.human.level !== b.s.human.level },
-      { key: 'adv', label: 'Advantages', cell: x => list(x.s.advantages) },
-      { key: 'lim', label: 'Limitations and trade-offs', cell: x => list(x.s.limitations, 'is-neg') },
-      { key: 'use', label: 'Recommended use cases', cell: x => h('div', {}, list(x.s.useCases), h('h4', {}, 'Best when'), list(x.s.whenToUse)) },
-      { key: 'sec', label: 'Security and governance', cell: x => list(x.s.security) },
-      { key: 'impl', label: 'Implementation technologies', cell: x => h('ul', { class: 'cmp-impl' }, ...x.s.implementations.map(im =>
-        h('li', {}, h('strong', {}, im.tech), h('span', { class: `ag-support is-${im.support}` }, SUPPORT_LABEL[im.support]), h('span', { class: 'cmp-muted' }, im.note)))),
-        diff: (a, b) => a.s.support !== b.s.support },
-      { key: 'docs', label: 'Official documentation', cell: x => h('ul', { class: 'ag-docs cmp-docs' }, ...x.s.docs.map(d =>
+      { key: 'exec', label: ROW_LABEL.exec, cell: x => h('p', {}, x.s.execution) },
+      { key: 'coord', label: ROW_LABEL.coord, cell: x => h('p', {}, x.s.coordination) },
+      { key: 'complexity', label: ROW_LABEL.complexity, cell: x => level(x.s.complexity) },
+      { key: 'latency', label: ROW_LABEL.latency, cell: x => level(x.s.latency.level, x.s.latency.note) },
+      { key: 'scale', label: ROW_LABEL.scale, cell: x => h('p', {}, x.s.scalability) },
+      { key: 'predict', label: ROW_LABEL.predict, cell: x => level(x.s.predictability.level, x.s.predictability.note) },
+      { key: 'human', label: ROW_LABEL.human, cell: x => h('div', { class: 'cmp-level' }, h('span', { class: `cmp-human is-${x.s.human.level.toLowerCase()}` }, x.s.human.level), h('span', { class: 'cmp-muted' }, x.s.human.note)) },
+      { key: 'adv', label: ROW_LABEL.adv, cell: x => list(x.s.advantages) },
+      { key: 'lim', label: ROW_LABEL.lim, cell: x => list(x.s.limitations, 'is-neg') },
+      { key: 'use', label: ROW_LABEL.use, cell: x => h('div', {}, list(x.s.useCases), h('h4', {}, 'Best when'), list(x.s.whenToUse)) },
+      { key: 'sec', label: ROW_LABEL.sec, cell: x => list(x.s.security) },
+      { key: 'impl', label: ROW_LABEL.impl, cell: x => h('ul', { class: 'cmp-impl' }, ...x.s.implementations.map(im =>
+        h('li', {}, h('strong', {}, im.tech), h('span', { class: `ag-support is-${im.support}` }, SUPPORT_LABEL[im.support]), h('span', { class: 'cmp-muted' }, im.note)))) },
+      { key: 'docs', label: ROW_LABEL.docs, cell: x => h('ul', { class: 'ag-docs cmp-docs' }, ...x.s.docs.map(d =>
         h('li', {}, h('a', { href: d.url, target: '_blank', rel: 'noopener' }, d.label, h('span', { class: 'ext-ico', 'aria-hidden': 'true' })), d.kind === 'research' ? h('span', { class: 'ag-research' }, 'Research paper') : null))) },
     ];
 
-    // Reading order: the essentials first; detail groups start collapsed to keep the comparison easy to scan.
-    const GROUPS = [
-      { id: 'glance', label: 'At a glance', keys: ['desc', 'diagram'] },
-      { id: 'runs', label: 'How it runs', keys: ['exec', 'coord', 'complexity', 'latency', 'scale', 'predict', 'human'] },
-      { id: 'tradeoffs', label: 'Strengths and trade-offs', keys: ['adv', 'lim', 'use'] },
-      { id: 'build', label: 'Security, technology and documentation', keys: ['sec', 'impl', 'docs'] },
-    ];
     const openGroups = new Set(['glance', 'runs']);
-    if (import.meta.env.DEV && ROWS.some(r => !GROUPS.some(g => g.keys.includes(r.key)))) console.warn('[compare] a row is missing from GROUPS');
+    if (import.meta.env.DEV && ROWS.some(r => !GROUPS.some(g => (g.keys as readonly string[]).includes(r.key)))) console.warn('[compare] a row is missing from GROUPS');
 
-    // ---- Key differences: neutral statements about what is structurally or operationally different ----
-    const differences = (a: Pair, b: Pair): string[] => {
-      const out: string[] = [], A = a.p.tab, B = b.p.tab, ta = diagramTraits(a.p.id), tb = diagramTraits(b.p.id);
-      const lc = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
-      if (a.s.coordination !== b.s.coordination) out.push(`Coordination: in ${A}, ${lc(a.s.coordination)}. In ${B}, ${lc(b.s.coordination)}.`);
-      if (a.s.support !== b.s.support) out.push(`Platform support: ${A} is “${SUPPORT_LABEL[a.s.support]}”, ${B} is “${SUPPORT_LABEL[b.s.support]}” (see Implementation technologies).`);
-      const pa = PARALLEL_PATTERNS.has(a.p.id), pb = PARALLEL_PATTERNS.has(b.p.id);
-      if (pa !== pb) out.push(`Concurrency: ${pa ? A : B} runs agents at the same time; ${pa ? B : A} works one step at a time.`);
-      if (ta.agents !== tb.agents) out.push(`Agents involved in this example: ${A} uses ${ta.agents}, ${B} uses ${tb.agents}.`);
-      if (ta.loop !== tb.loop) out.push(`Iteration: ${ta.loop ? A : B} has a feedback loop that repeats until a condition is met; ${ta.loop ? B : A} runs through once.`);
-      if (ta.decision !== tb.decision) out.push(`Control flow: ${ta.decision ? A : B} branches on an explicit decision; ${ta.decision ? B : A} follows a fixed structure with no decision point.`);
-      if (ta.async !== tb.async) out.push(`Triggering: ${ta.async ? A : B} reacts to events asynchronously; ${ta.async ? B : A} is started by a request.`);
-      if (ta.tools !== tb.tools) out.push(`Tools: ${ta.tools ? A : B} includes explicit tool calls in its workflow; ${ta.tools ? B : A} does not show any.`);
-      if (ta.terminate !== tb.terminate) out.push(`Outcomes: ${ta.terminate ? A : B} has an explicit reject-and-terminate path; ${ta.terminate ? B : A} has none.`);
-      if (a.s.human.level !== b.s.human.level) out.push(`Human involvement: ${A} ${a.s.human.level.toLowerCase()}, ${B} ${b.s.human.level.toLowerCase()}.`);
-      ([['complexity', 'Implementation complexity', (x: Pair) => x.s.complexity], ['latency', 'Relative latency', (x: Pair) => x.s.latency.level], ['predictability', 'Predictability', (x: Pair) => x.s.predictability.level]] as const)
-        .forEach(([, label, get]) => { if (get(a) !== get(b)) out.push(`${label}: ${A} ${get(a).toLowerCase()}, ${B} ${get(b).toLowerCase()}.`); });
-      if (!out.length) out.push(`${A} and ${B} share the same structural traits and ratings; they differ in how agents coordinate. ${A}: ${a.s.coordination} ${B}: ${b.s.coordination}`);
-      return out;
-    };
-
-    const pair = (id: string): Pair => ({ s: specById.get(id)!, p: catalogById.get(id)!, i: patternCatalog.findIndex(p => p.id === id) });
     const head = (x: Pair, side: string) => [
       h('span', { class: 'cmp-side' }, `Pattern ${side}`),
       h('span', { class: `ag-kind${x.p.group === 0 ? ' is-maf' : ''}` }, kindLabel(x.p)),
@@ -153,8 +124,8 @@ const sides = [['a', A0], ['b', B0]] as const;
       diffList.replaceChildren(...differences(a, b).map(t => h('li', {}, t)));
       // Rows are shown in four groups; the first two start open, the others open with one click (nothing is removed).
       tbody.replaceChildren(...GROUPS.flatMap(g => {
-        const rows = ROWS.filter(r => g.keys.includes(r.key));
-        const open = openGroups.has(g.id), diffs = rows.filter(r => r.diff?.(a, b)).length;
+        const rows = ROWS.filter(r => (g.keys as readonly string[]).includes(r.key));
+        const open = openGroups.has(g.id), diffs = rows.filter(r => ROW_DIFFERS[r.key]?.(a, b)).length;
         const btn = h('button', { type: 'button', class: 'cmp-group-btn', 'data-group': g.id, 'aria-expanded': String(open), 'aria-controls': rows.map(r => `cmp-r-${r.key}`).join(' ') },
           h('span', { class: 'cmp-group-name' }, g.label),
           h('span', { class: 'cmp-group-meta' }, `${rows.length} aspects${diffs ? ` · ${diffs} differ` : ''}`),
@@ -165,7 +136,7 @@ const sides = [['a', A0], ['b', B0]] as const;
         });
         const head = h('tr', { class: `cmp-group${open ? ' is-open' : ''}` }, h('th', { colspan: '3', scope: 'colgroup' }, btn));
         return [head, ...rows.map(r => {
-          const differs = !!r.diff?.(a, b);
+          const differs = !!ROW_DIFFERS[r.key]?.(a, b);
           const tr = h('tr', { class: `cmp-row k-${r.key}${differs ? ' is-diff' : ''}`, id: `cmp-r-${r.key}` },
             h('th', { scope: 'row' }, r.label, differs ? h('span', { class: 'cmp-differs' }, 'Differs') : null),
             h('td', { 'data-name': a.p.tab, 'data-side': 'A' }, r.cell(a)),
@@ -200,6 +171,24 @@ const sides = [['a', A0], ['b', B0]] as const;
     // Picking the pattern already on the other side swaps the two (a pattern is never compared with itself).
     selects.forEach((sel, k) => sel.addEventListener('change', () => { if (sel.value === ids[1 - k]) ids[1 - k] = ids[k]; ids[k] = sel.value; render(); writeUrl(); }));
     root.querySelector('.cmp-swap')!.addEventListener('click', () => { ids.reverse(); render(); writeUrl(); live.textContent = `Swapped. ${live.textContent}`; });
+    // Download PDF: the whole comparison (key differences, both diagrams, every aspect), generated in the browser.
+    const pdfBtn = root.querySelector<HTMLButtonElement>('.cmp-pdf')!, pdfText = pdfBtn.querySelector<HTMLElement>('.cmp-pdf-t')!;
+    pdfBtn.addEventListener('click', async () => {
+      if (pdfBtn.disabled) return;
+      pdfBtn.disabled = true; pdfText.textContent = 'Preparing…'; live.textContent = 'Preparing the comparison PDF.';
+      try {
+        const { downloadComparisonPdf } = await import('../lib/pattern-pdf');
+        const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+        const toolUrl = `${location.origin}${base}/tools/agentic-ai-patterns/`;
+        const file = await downloadComparisonPdf(ids[0], ids[1], { siteName: root.dataset.siteName || document.title, toolUrl, implBase: `${toolUrl}implementation` });
+        pdfBtn.classList.add('is-done'); pdfText.textContent = 'Downloaded'; live.textContent = `Downloaded ${file}.`;
+      } catch {
+        pdfBtn.classList.add('is-failed'); pdfText.textContent = 'PDF failed'; live.textContent = 'The PDF could not be created. Please try again.';
+      } finally {
+        pdfBtn.disabled = false;
+        setTimeout(() => { pdfBtn.classList.remove('is-done', 'is-failed'); pdfText.textContent = 'Download PDF'; }, 2500);
+      }
+    });
     root.querySelector('.cmp-reset')!.addEventListener('click', () => { ids = [...DEF]; render(); writeUrl(true); live.textContent = `Comparison reset. ${live.textContent}`; });
     // Back / forward: only follow entries that carry a comparison (explorer history must not reshuffle the pair).
     addEventListener('popstate', () => { if (new URL(location.href).searchParams.has('compare')) { readUrl(); render(); } });

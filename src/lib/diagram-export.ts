@@ -1,5 +1,5 @@
-// Client-side export of a pattern's workflow diagram as a standalone SVG or high-resolution PNG (no backend, no
-// third-party service). The export is a clean, complete diagram, never a capture of the page or of an animation frame:
+// Client-side rendering of a pattern's workflow diagram as a clean, standalone image for the PDF reports
+// (src/lib/pattern-pdf.ts); no backend and no third-party service. The export is a clean, complete diagram, never a capture of the page or of an animation frame:
 //   1. The diagram is drawn fresh, off-screen, with the shared renderer (no highlighted path, no moving tokens) in its
 //      wide layout, whatever the screen size.
 //   2. Every element gets the page's computed styles inlined, so the file looks exactly like the on-site diagram
@@ -7,7 +7,7 @@
 //   3. It is framed on its own dark background (readable in any viewer, independent of the site's light/dark theme)
 //      with the pattern name and type, a legend of the connector and component types it uses, and a small attribution.
 //   4. The site font (Urbanist) is embedded, so text renders and fits the same everywhere; system fonts are the fallback.
-// PNG: the SVG is rasterised on a canvas at 3× scale (about 2,000–2,600 px wide).
+// diagramPng() rasterises the SVG on a canvas (2× scale) so the PDF can embed it.
 import fontUrl from '@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2?url';
 import { DIAGRAMS, drawDiagram, type EK, type NK } from './pattern-diagrams';
 
@@ -135,23 +135,12 @@ export async function buildDiagramSvg(idx: number, info: ExportInfo): Promise<{ 
   }
 }
 
-const save = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-};
-
-/** Export pattern `idx` as an SVG or PNG file download. Resolves with the file name; rejects if the browser can't. */
-export async function exportDiagram(idx: number, info: ExportInfo, format: 'svg' | 'png', scale = 3): Promise<string> {
+/** Rasterise pattern `idx`'s standalone diagram to a PNG data URL (used to embed the diagram in PDF reports). */
+export async function diagramPng(idx: number, info: ExportInfo, scale = 2): Promise<{ dataUrl: string; w: number; h: number }> {
   const { svg, w, h } = await buildDiagramSvg(idx, info);
-  const base = `agentic-ai-pattern-${info.slug}-workflow`;
-  const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-  if (format === 'svg') { save(svgBlob, `${base}.svg`); return `${base}.svg`; }
-  const url = URL.createObjectURL(svgBlob);
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const img = new Image();
-    img.decoding = 'sync';
     img.src = url;
     await img.decode();
     const canvas = document.createElement('canvas');
@@ -159,9 +148,7 @@ export async function exportDiagram(idx: number, info: ExportInfo, format: 'svg'
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas is unavailable');
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const png = await new Promise<Blob>((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('PNG encoding failed'))), 'image/png'));
-    save(png, `${base}.png`);
-    return `${base}.png`;
+    return { dataUrl: canvas.toDataURL('image/png'), w, h };
   } finally {
     URL.revokeObjectURL(url);
   }

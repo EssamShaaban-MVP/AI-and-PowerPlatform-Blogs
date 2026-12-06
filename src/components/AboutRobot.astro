@@ -95,7 +95,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
         <button type="button" class="ag-ctl" data-ctl="prev" disabled><span class="ag-ctl-ico is-prev" aria-hidden="true"></span><span class="ag-ctl-lbl">Previous step</span></button>
         <button type="button" class="ag-ctl ag-ctl-main" data-ctl="play"><span class="ag-ctl-ico is-pause" aria-hidden="true"></span><span class="ag-ctl-t">Pause</span></button>
         <button type="button" class="ag-ctl" data-ctl="step"><span class="ag-ctl-ico is-step" aria-hidden="true"></span><span class="ag-ctl-lbl">Next step</span></button>
-        <button type="button" class="ag-ctl" data-ctl="restart"><span class="ag-ctl-ico is-restart" aria-hidden="true"></span><span class="ag-ctl-lbl">Restart</span></button>
+        <button type="button" class="ag-ctl" data-ctl="restart"><svg class="ag-ctl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg><span class="ag-ctl-lbl">Restart</span></button>
       </div>
       <fieldset class="ag-speed">
         <legend class="sr-only">Playback speed</legend>
@@ -179,11 +179,8 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       </div>
       <figure class="ag-flow">
         <figcaption class="ag-flow-cap"><span>Workflow</span>
-          <span class="ag-dl" role="group" aria-label="Download this workflow diagram">
-            <button type="button" class="ag-dl-btn" data-dl="svg" title="Download as SVG (scalable)"><span class="ag-dl-ico" aria-hidden="true"></span><span class="ag-dl-t">SVG</span></button>
-            <button type="button" class="ag-dl-btn" data-dl="png" title="Download as high-resolution PNG"><span class="ag-dl-ico" aria-hidden="true"></span><span class="ag-dl-t">PNG</span></button>
-          </span>
-          <span class="sr-only ag-dl-live" role="status"></span>
+          <button type="button" class="ag-pdf-btn" title="Download everything about this pattern as a PDF report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></svg><span class="ag-pdf-t">Download PDF</span></button>
+          <span class="sr-only ag-pdf-live" role="status"></span>
         </figcaption>
         <div class="ag-flow-scroll"><svg class="ag-diagram" role="img" aria-label={`Workflow: ${first.flow}`}></svg></div>
       </figure>
@@ -261,7 +258,6 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
 <script>
   import type * as T from 'three';
   import { DIAGRAMS, drawDiagram, svgEl as mk, type NK, type DEdge } from '../lib/pattern-diagrams';
-  import type { ExportInfo } from '../lib/diagram-export';
 
   const JOKES = [
     'Why did the AI agent cross the road? It was grounded on the other side.',
@@ -451,32 +447,30 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     }
     stage.querySelectorAll<HTMLElement>('.ag-tab, .ag-select').forEach(el => el.addEventListener('click', () => notice('')));
 
-    // Download the selected pattern's workflow diagram (SVG or PNG), generated entirely in the browser. The export code
-    // is loaded on first use only. One export at a time; the buttons show progress and the result is announced.
-    const dlLive = stage.querySelector<HTMLElement>('.ag-dl-live')!;
-    const dlBtns = [...stage.querySelectorAll<HTMLButtonElement>('.ag-dl-btn')];
-    let exporting = false;
-    dlBtns.forEach(btn => btn.addEventListener('click', async () => {
-      if (exporting) return;
-      exporting = true;
-      const fmt = btn.dataset.dl as 'svg' | 'png', label = btn.querySelector<HTMLElement>('.ag-dl-t')!, pt = ptext[current];
-      dlBtns.forEach(b => { b.disabled = true; }); btn.classList.add('is-busy'); label.textContent = '…';
+    // Download PDF: a full report of the selected pattern (summary, diagram, specification, trade-offs, governance,
+    // implementation guide, documentation), generated in the browser. The PDF code loads on first use only.
+    const pdfBtn = stage.querySelector<HTMLButtonElement>('.ag-pdf-btn')!, pdfText = pdfBtn.querySelector<HTMLElement>('.ag-pdf-t')!;
+    const pdfLive = stage.querySelector<HTMLElement>('.ag-pdf-live')!;
+    pdfBtn.addEventListener('click', async () => {
+      if (pdfBtn.disabled) return;
+      pdfBtn.disabled = true; pdfBtn.classList.add('is-busy'); pdfText.textContent = 'Preparing PDF…';
+      pdfLive.textContent = `Preparing the PDF for ${ptext[current].title}.`;
       try {
-        const { exportDiagram } = await import('../lib/diagram-export');
-        const info: ExportInfo = { title: pt.title, kind: pt.group === 0 ? pt.kind : `Agentic AI pattern · ${pt.kind}`, flow: pt.flow, slug: pt.slug,
-          siteName: stage.dataset.siteName || document.title, siteUrl: `${location.host}${sharePath}` };
-        const file = await exportDiagram(current, info, fmt);
-        btn.classList.add('is-done'); dlLive.textContent = `Downloaded ${file}.`;
+        const { downloadPatternPdf } = await import('../lib/pattern-pdf');
+        const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+        const file = await downloadPatternPdf(ptext[current].id, {
+          siteName: stage.dataset.siteName || document.title,
+          toolUrl: new URL(sharePath, location.origin).href,
+          implBase: `${location.origin}${base}/tools/agentic-ai-patterns/implementation`,
+        });
+        pdfBtn.classList.add('is-done'); pdfText.textContent = 'PDF downloaded'; pdfLive.textContent = `Downloaded ${file}.`;
       } catch {
-        btn.classList.add('is-failed');
-        dlLive.textContent = fmt === 'png' ? 'This browser couldn’t create the PNG. Try the SVG download instead.' : 'The download failed. Please try again.';
+        pdfBtn.classList.add('is-failed'); pdfText.textContent = 'PDF failed'; pdfLive.textContent = 'The PDF could not be created. Please try again.';
       } finally {
-        label.textContent = fmt.toUpperCase(); btn.classList.remove('is-busy');
-        dlBtns.forEach(b => { b.disabled = false; });
-        exporting = false;
-        setTimeout(() => btn.classList.remove('is-done', 'is-failed'), 2000);
+        pdfBtn.disabled = false; pdfBtn.classList.remove('is-busy');
+        setTimeout(() => { pdfBtn.classList.remove('is-done', 'is-failed'); pdfText.textContent = 'Download PDF'; }, 2500);
       }
-    }));
+    });
 
     // Copy link: the shareable URL of the selected pattern, with a short confirmation (visible and announced).
     const copyBtn = stage.querySelector<HTMLButtonElement>('.ag-copy')!, copyText = copyBtn.querySelector<HTMLElement>('.ag-copy-t')!;

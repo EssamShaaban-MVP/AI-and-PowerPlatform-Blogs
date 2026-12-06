@@ -591,7 +591,8 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .ag-ctl-ico.is-play{width:0;height:0;border-style:solid;border-width:5.5px 0 5.5px 9px;border-color:transparent transparent transparent #3ddc97}
 .ag-ctl-ico.is-step{width:0;height:0;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent #7fdcff}
 .ag-ctl-ico.is-step:after{content:"";position:absolute;left:0;top:-5px;width:2px;height:10px;background:#7fdcff}
-.ag-ctl-ico.is-restart{border:2px solid #7fdcff;border-right-color:transparent;border-radius:50%}
+/* Restart: a circular "rotate back" arrow (Lucide rotate-ccw) */
+.ag-ctl-svg{flex:none;width:14px;height:14px;color:#7fdcff}
 .ag-ctl-ico.is-prev{width:0;height:0;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent #7fdcff;transform:scaleX(-1)}
 .ag-ctl-ico.is-prev:after{content:"";position:absolute;left:0;top:-5px;width:2px;height:10px;background:#7fdcff}
 .ag-ctl-main{border-color:#3a557c;background:#12233d}
@@ -691,15 +692,14 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 /* Workflow diagram */
 .ag-flow{margin:0;padding:16px 18px 12px;min-width:0}
 .ag-flow-cap{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7fbde3}
-/* Diagram download (SVG / PNG, generated client-side: src/lib/diagram-export.ts) */
-.ag-dl{display:inline-flex;gap:5px;margin-left:auto}
-.ag-dl-btn{display:inline-flex;align-items:center;gap:5px;min-height:26px;min-width:58px;justify-content:center;padding:0 9px;border-radius:999px;border:1px solid #2a3f63;background:#0d1b31;color:#c3d2e4;font:700 11px/1 var(--font-sans);letter-spacing:.04em;cursor:pointer;transition:border-color .2s,color .2s}
-.ag-dl-btn:hover:not(:disabled){border-color:#7fdcff;color:#eef4fc}
-.ag-dl-btn:focus-visible{outline:2px solid #7fdcff;outline-offset:2px}
-.ag-dl-btn:disabled{cursor:progress;opacity:.7}
-.ag-dl-btn.is-done{border-color:#3ddc9788;color:#3ddc97}.ag-dl-btn.is-failed{border-color:#ff6b6b88;color:#ffb3b3}
-.ag-dl-ico{width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10.5l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
-@media (max-width:600px){.ag-dl-btn{min-height:34px;min-width:64px}}
+/* Download PDF (full pattern report, generated client-side: src/lib/pattern-pdf.ts) */
+.ag-pdf-btn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid #2a3f63;background:#0d1b31;color:#dce6f8;font:700 12px/1 var(--font-sans);letter-spacing:.02em;text-transform:none;cursor:pointer;transition:border-color .2s,color .2s}
+.ag-pdf-btn svg{width:15px;height:15px;color:#7fdcff}
+.ag-pdf-btn:hover:not(:disabled){border-color:#7fdcff;color:#fff}
+.ag-pdf-btn:focus-visible{outline:2px solid #7fdcff;outline-offset:2px}
+.ag-pdf-btn:disabled{cursor:progress;opacity:.75}
+.ag-pdf-btn.is-done{border-color:#3ddc9788;color:#3ddc97}.ag-pdf-btn.is-failed{border-color:#ff6b6b88;color:#ffb3b3}
+@media (max-width:600px){.ag-pdf-btn{min-height:36px}}
 .ag-flow-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#2a3f63 transparent}
 .ag-diagram{display:block;width:100%;height:auto;min-width:min(var(--dw,700px),560px)}
 .ag-diagram.is-v{min-width:0;max-width:400px;margin:0 auto}
@@ -852,7 +852,7 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .cmp-head h2{margin:0 0 8px;font-size:var(--fs-section);line-height:1.15;letter-spacing:-.025em;font-weight:650;color:var(--text-1)}
 .cmp-head p{margin:0;max-width:720px;font-size:15.5px;line-height:1.65;color:var(--text-2)}
 .cmp-stage{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0b1830,#081120);box-shadow:var(--shadow-card);color:#dce6f8}
-.cmp-controls{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:end;gap:12px;padding:16px 18px;border-bottom:1px solid #1d3250;background:#0a1426cc}
+.cmp-controls{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto;align-items:end;gap:12px;padding:16px 18px;border-bottom:1px solid #1d3250;background:#0a1426cc}
 .cmp-pick{display:grid;gap:6px;min-width:0}
 .cmp-pick-lbl{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7fbde3}
 .cmp-select{width:100%;min-height:40px;padding:0 36px 0 12px;border-radius:10px;border:1px solid #2a3f63;background:#0d1b31 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237fbde3' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:#eef4fc;font:600 14px var(--font-sans);appearance:none;cursor:pointer}
@@ -862,6 +862,9 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .cmp-btn:hover{border-color:#7fdcff}
 .cmp-btn:focus-visible{outline:2px solid #7fdcff;outline-offset:2px}
 .cmp-swap-ico{font-size:16px;color:#7fdcff}
+.cmp-pdf svg{width:15px;height:15px;color:#7fdcff}
+.cmp-pdf:disabled{cursor:progress;opacity:.75}
+.cmp-pdf.is-done{border-color:#3ddc9788;color:#3ddc97}.cmp-pdf.is-failed{border-color:#ff6b6b88;color:#ffb3b3}
 .cmp-diff{padding:16px 18px;border-bottom:1px solid #1d3250;background:#4cb8ff08}
 .cmp-diff h3{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7fbde3}
 .cmp-diff-list{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;line-height:1.55;color:#c3d2e4}
@@ -910,7 +913,7 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
   .cmp-controls .cmp-pick:nth-of-type(2){grid-column:1}
   .cmp-swap{grid-row:1/3;grid-column:2;align-self:center;width:44px;padding:0}
   .cmp-swap .cmp-btn-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-  .cmp-reset{grid-column:1/-1}
+  .cmp-reset,.cmp-pdf{grid-column:1/-1}
   .cmp-diff{padding:14px}
   .cmp-table,.cmp-table tbody,.cmp-table thead,.cmp-table tr,.cmp-table th,.cmp-table td{display:block;width:auto}
   .cmp-table thead tr{display:grid;grid-template-columns:1fr 1fr}
