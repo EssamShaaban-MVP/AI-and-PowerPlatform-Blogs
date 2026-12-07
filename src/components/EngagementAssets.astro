@@ -2,7 +2,13 @@
 // Loads the engagement stylesheet and client script. Rendered only while engagement is enabled, so a disabled site
 // ships no engagement CSS or JavaScript. (A plain `import` of the CSS would be linked on every page that merely
 // imports a card component, enabled or not.)
+// Every engagement component renders this, so a page with many cards would repeat the stylesheet tag. Astro.locals is
+// shared by all components of one page render, and only the first instance on a page emits the <link>. The
+// check-and-set runs synchronously (no await before it), so concurrent sibling renders cannot both emit it.
+// The processed <script> below is deduplicated per page by Astro itself.
 import cssUrl from '../styles/engagement.css?url';
+const first = !Astro.locals.engagementAssetsRendered;
+Astro.locals.engagementAssetsRendered = true;
 ---
-<link rel="stylesheet" href={cssUrl} />
+{first && <link rel="stylesheet" href={cssUrl} />}
 <script>import '../lib/engagement-client';</script>

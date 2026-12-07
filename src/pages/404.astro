@@ -1,0 +1,30 @@
+---
+// Custom "page not found" page. Astro builds it as dist/404.html, which GitHub Pages serves for any unknown URL with a
+// real HTTP 404 status. It is noindex, kept out of the sitemap (astro.config.mjs) and therefore out of IndexNow, and it
+// contains no engagement components, so it never records views or other engagement activity.
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="Page not found | Essam Shaaban" description="The page you were looking for doesn't exist or has moved." noindex contact={false}>
+<section class="section container nf" aria-labelledby="nf-title">
+  <span class="tiny-label">ERROR 404</span>
+  <h1 id="nf-title">Page not found</h1>
+  <p class="nf-lead">The page you were looking for doesn't exist or has moved. Check the address, or continue from one of these pages.</p>
+  <nav class="nf-links" aria-label="Where to go next">
+    <a class="button button-primary" href={`${base}/`}>Go to the homepage <span aria-hidden="true">→</span></a>
+    <a class="button nf-secondary" href={`${base}/#writing`}>Browse articles</a>
+    <a class="button nf-secondary" href={`${base}/tools/`}>Developer Tools</a>
+  </nav>
+</section>
+</Base>
+
+<style>
+  .nf { min-height: 52vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .nf h1 { margin: 0; font-size: clamp(36px, 6vw, 60px); color: var(--text-1); }
+  .nf-lead { margin: 0; max-width: 56ch; color: var(--text-2); font-size: 17px; line-height: 1.7; }
+  .nf-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  /* Theme-aware secondary action (the site's .button-secondary is designed for dark sections only). */
+  .nf-secondary { color: var(--text-1); background: var(--card-b); border: 1px solid var(--line); }
+  .nf-secondary:hover { border-color: var(--line-hover); }
+  .nf-links a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+</style>
