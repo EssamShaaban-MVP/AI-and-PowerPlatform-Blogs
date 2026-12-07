@@ -1,8 +1,8 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-07T19:56:53.102Z",
- "liveCommit": "01d72f092aeb7e91bca7df6dd682f4053b6afe1e",
+ "notifiedAt": "2026-12-07T19:57:56.433Z",
+ "liveCommit": "7c318dfa4d07836f439b03632de3be428fec584e",
  "pages": {
   "https://essamshaaban.com/": "60f73fc4bcc37e58d69883e100ad0192",
   "https://essamshaaban.com/about/": "c1a3f5accd5c1fae6bf9a6ab211d9475",
@@ -38,7 +38,7 @@
   "https://essamshaaban.com/blog/unlocking-business-potential/": "e00cf301b0f4978e25f4094b9b1d3cfe",
   "https://essamshaaban.com/blog/use-text-generation-model-in-power-apps/": "c7918176c8d8ff2717707fa353fe1fc5",
   "https://essamshaaban.com/credentials/": "e5f1e06718bb1adc315d04babc108415",
-  "https://essamshaaban.com/privacy/": "296fb1627b54bbb78364377c53a6167b",
+  "https://essamshaaban.com/privacy/": "8ee71c971a064e654dbf77f86181605f",
   "https://essamshaaban.com/tools/": "059e48b9d0d69eb441abe34250c6e62b",
   "https://essamshaaban.com/tools/agent-orchestration/": "02c37f057f8d3e478accb8997a409747",
   "https://essamshaaban.com/tools/agent-orchestration/concurrent/": "0c4c710a5e1cc3e6e431e906728ac91d",
