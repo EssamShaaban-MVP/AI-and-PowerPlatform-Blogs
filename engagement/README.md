@@ -7,11 +7,15 @@ Views, Love and moderated comments for essamshaaban.com. The backend is one Clou
 | `https://api.essamshaaban.com/` | Public REST API | Strict CORS (only `https://essamshaaban.com`), Origin check on writes, rate limits, Turnstile on comments |
 | `https://admin.essamshaaban.com/` | Administration portal and admin API | Cloudflare Access at the edge, plus Access JWT verification, an email allowlist and CSRF checks in the Worker |
 
-Status (2026-12-07): **backend deployed and validated in production; the website feature is still disabled.**
+Status (2026-12-07): **live in production.**
 
-- The Worker `essamshaaban-engagement` (version `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d`) serves `https://api.essamshaaban.com/` and `https://admin.essamshaaban.com/`, with the production D1 database and the 31 published items registered.
-- The website still ships with engagement **disabled** (`enabled: false` in `src/data/engagement.ts`), so the public site is unchanged.
-- **Open item:** the daily cron trigger isn't active yet (section 7).
+- The Worker `essamshaaban-engagement` (version `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d`) serves `https://api.essamshaaban.com/` and `https://admin.essamshaaban.com/`.
+- The daily cron `17 3 * * *` is registered.
+- The website feature is enabled (commit `bb59f24`, GitHub Pages deploy succeeded).
+- Still to verify (section 7):
+  - a real Turnstile submission by a person;
+  - the first scheduled cron run.
+- To switch the feature off, see section 13.
 ---
 
 ## 1. Architecture
@@ -130,7 +134,7 @@ Every request needs a valid Access JWT (`Cf-Access-Jwt-Assertion`, added by Clou
 | `POST /api/content/sync` | `{ dryRun?, force? }` |
 | `GET /api/export/{content\|daily\|comments\|events}.csv` | CSV exports: every cell quoted, cells starting with `= + - @ TAB CR` prefixed with `'`, no stored hashes, each export logged |
 
-## 5. Cloudflare resources (state on 2026-12-07)
+## 5. Cloudflare resources (state on 2026-12-07, after activation)
 
 | Resource | State | Identifier |
 |---|---|---|
@@ -143,8 +147,9 @@ Every request needs a valid Access JWT (`Cf-Access-Jwt-Assertion`, added by Clou
 | Worker secrets | All 5 uploaded with the deploy (`--secrets-file`); the staged file was overwritten and deleted | `VISITOR_SALT`, `IP_SALT`, `CSRF_SECRET`, `TURNSTILE_SECRET`, `ADMIN_EMAILS` |
 | Turnstile widget "Essam Website Engagement" | Existing, reused (Managed, `essamshaaban.com`) | site key `0x4AAAAAAGjYmZormIfKDgHU` |
 | Access application "Essam Website Administration" | Existing, reused, not modified | AUD `9286fadc…0b259a`, team domain `mute-cell-340d.cloudflareaccess.com` |
-| workers.dev / preview URLs | Disabled for this Worker (`enabled: false`, `previews_enabled: false`); the account has no workers.dev subdomain | — |
-| Cron trigger `17 3 * * *` | **Not active** (see section 7) | — |
+| workers.dev / preview URLs | Disabled for this Worker (`enabled: false`, `previews_enabled: false`). The account now has a workers.dev subdomain (needed for cron triggers); this Worker's address there returns "Page not found" | — |
+| Cron trigger `17 3 * * *` | **Registered** 2026-12-07 01:47 UTC (`wrangler triggers deploy`); the first run is due 03:17 UTC and is not yet verified | — |
+| Website feature | **Enabled** (`enabled: true`), deployed by GitHub Actions from commit `bb59f24` | — |
 
 The deploy created only the Worker, its two custom domains (with their DNS records and certificates) and the secrets. Nothing else was modified: existing DNS records, Email Routing, MX/SPF/DKIM/DMARC, Sender.net, GitHub Pages, the Turnstile widget and Access all stayed as they were.
 
@@ -187,61 +192,51 @@ The deploy created only the Worker, its two custom domains (with their DNS recor
 
 `VISITOR_SALT` must not change after launch: Love hashes would stop matching, and unique visitors would restart. `IP_SALT` and `CSRF_SECRET` can be rotated at any time.
 
-## 7. Remaining manual items
+## 7. Remaining manual tests
 
-**1. Administrator login test.** This is your step. The corporate network blocks `essamshaaban.com` hostnames, so use another network or device.
+The corporate network blocks `essamshaaban.com`, so do these from another network or device, such as a phone on mobile data.
 
-1. Open `https://admin.essamshaaban.com/` in a private window. Expect the Cloudflare login, because the Access application's identity provider is your Cloudflare account. Sign in with the administrator account.
-2. The portal should show your email at the top right and an Overview with 0 views. Content should list 31 items, Moderation should be empty, and the Audit log should have one `content sync` entry.
-3. **CSRF/authenticated write check:** Content → *Sync from website…*. Expect "Could not download the content manifest". That's correct until the website deploy publishes the manifest, and it proves the Access JWT, the email allowlist and the CSRF token were all accepted.
-4. Optional: in a different private window, sign in with any other Cloudflare/Google account. Access must refuse it, and the Worker would answer 403 anyway.
+**1. Real Turnstile submission, moderation and author reply** (the last unverified production flow):
 
-**2. Cron trigger (needs your decision).**
+1. Open an article, e.g. `https://essamshaaban.com/blog/microsoft-agentic-ai-learning-paths/`, in a normal (non-private) browser window.
+2. Check the bar under the share buttons: the eye count should go up by one on each reload.
+3. Press **Love**, reload, and check that it stays pressed. Press it again to remove it.
+4. Scroll to **Join the Discussion**. Enter a display name (not your own name; author names are reserved) and a short comment, then press **Post comment**.
+   - Turnstile may show a quick check.
+   - Expect "Thank you! Your comment was received and will appear after review."
+   - That confirms a real Turnstile token passed Siteverify, including the production hostname and action checks.
+5. Open `https://admin.essamshaaban.com/` → **Moderation**. The comment is **Pending**. Select it → **Approve**.
+6. Switch to **Approved** → **Reply as author** → write a reply → **Publish reply**.
+7. Reload the article. After up to about 15 seconds (short cache), both comments appear, threaded, with the **Author** badge on your reply. The comment count in the bar reads 2.
+8. Clean up: in Moderation, select the test comment → **Delete** (the reply is hidden with it), or keep it if you like it. Optionally check **Audit log** for the approve, reply and delete entries.
+9. Optional: on the Privacy page (`/privacy/`), turn **visitor statistics** on and off. Off removes the statistics ID immediately; Love keeps working.
 
-- Cloudflare refused the daily schedule with error 10063: *"You need a workers.dev subdomain in order to proceed."* This is an account-level prerequisite. This Worker's own workers.dev URL stays disabled either way.
-- To enable it: open **Workers & Pages** in the dashboard once, which creates the account's `<name>.workers.dev` subdomain automatically. Then run `npx wrangler triggers deploy` from `engagement/`. That changes only triggers, not code or secrets.
-- Until then, these don't run:
-  - retention cleanup (view events after 395 days; rate-limit rows after 2 days);
-  - spam purge after 90 days;
-  - the daily automatic content sync. The admin Sync button still works once the manifest is live.
-- Nothing is lost: counters stay correct. Only the `rate_limits` table grows, by a few rows per visitor network per day.
+**2. Content sync check**: admin portal → Content → **Sync from website…**. Expect "Already in sync (31 items)". The live manifest is verified identical to the database.
 
-**3. Real Turnstile round trip.**
+**3. First scheduled cron run** (due 03:17 UTC daily):
 
-- The production widget loads and renders on `essamshaaban.com`, and Siteverify rejects invalid tokens.
-- A successful real token needs a human browser. Cloudflare didn't solve the challenge automatically in a headless browser, as expected.
-- This is verified during activation (section 8, step 12).
-
-The Access values (AUD tag, team domain) are configured; `tools/verify-access.mjs` remains available for a token-based policy audit.
+- Cloudflare dashboard → Workers & Pages → `essamshaaban-engagement` → **Settings → Triggers / Cron events**: the run should be listed as successful.
+- Under **Logs**, the Worker writes `engagement: retention cleanup` and `engagement: content sync`.
+- It has not been verified yet, because the first run comes after this activation.
 
 ## 8. Deployment plan and progress
 
 | # | Step | State |
 |---|---|---|
-| 1 | Final configuration review (13 pre-deployment checks) | ✅ Done 2026-12-07 (all passed) |
+| 1 | Final configuration review (13 pre-deployment checks) | ✅ 2026-12-07 |
 | 2 | Secrets | ✅ Uploaded with the deploy; staged file overwritten and deleted |
-| 3 | Deploy the Worker (`wrangler deploy --secrets-file …`) | ✅ Version `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d` |
+| 3 | Deploy the Worker | ✅ Version `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d` |
 | 4 | Custom domains | ✅ `api` and `admin` active over HTTPS |
-| 5 | Access login | ✅ Unauthenticated and forged-token requests reach the Cloudflare login. ⏳ Your own sign-in (section 7, item 1) is still pending |
-| 6 | Unauthorized access rejection | ✅ (section 10, production validation) |
-| 7 | Public API + content registration | ✅ 31 items registered; API validated |
-| 8 | Production Turnstile | ◐ Widget loads and invalid tokens are rejected; the real-token round trip is pending until activation |
-| 9 | Database connectivity | ✅ Worker ↔ D1 verified with isolated test data, then cleaned up |
-| — | Cron trigger | ⚠️ Pending your decision (section 7, item 2) |
-| 10 | Turn on the website feature (`enabled: true`) | ⏳ **Needs your approval** |
-| 11 | Deploy the website (commit + push) | ⏳ **Needs your approval** |
-| 12 | Production end-to-end check on a live article | ⏳ After step 11 (see below) |
-| 13 | Rollback | See section 13 |
-
-Step 12 checklist:
-
-- The counters appear, and reloading increases views.
-- Love toggles.
-- A comment goes through the real Turnstile widget and appears in Moderation.
-- Approving it publishes it, and an author reply shows the badge.
-- The Privacy page works.
-- Content → Sync reports "Already in sync".
-- Finally, delete the test comment.
+| 5 | Access login | ✅ Owner signed in; unauthenticated and forged-token requests reach the Cloudflare login |
+| 6 | Unauthorized access rejection | ✅ |
+| 7 | Public API + content registration | ✅ 31 items; live manifest identical |
+| 8 | Production Turnstile | ◐ Widget renders on live article and tool pages; invalid tokens are rejected; a real submission is pending (section 7) |
+| 9 | Database connectivity | ✅ |
+| — | Cron trigger | ✅ Registered; ⏳ first run not yet verified |
+| 10 | Turn on the website feature | ✅ `enabled: true` |
+| 11 | Deploy the website | ✅ Commit `bb59f24`; GitHub Actions build and deploy succeeded |
+| 12 | Production end-to-end check | ✅ Automated parts (section 10); ⏳ your manual test (section 7) |
+| 13 | Rollback | Section 13 |
 
 ## 9. Local development and testing
 
@@ -389,6 +384,47 @@ Local mode uses Cloudflare's Turnstile test keys (always pass) and a throwaway R
 - Browser Rendering: about 2 minutes of the Free plan's daily allowance.
 - Worker: a few hundred requests.
 
+### Activation validation (2026-12-07)
+
+**Pre-activation**:
+
+- The account workers.dev subdomain exists, and the cron trigger is registered (`17 3 * * *`).
+- This Worker's workers.dev URL and previews stay disabled; its workers.dev address returns "Page not found" from Cloudflare's network.
+- `api` still answers, and `admin` still redirects to the Cloudflare login.
+
+**Local, after enabling**:
+
+- `astro check` 0 errors / 0 warnings; Worker `tsc` 0 errors; 148/148 end-to-end checks.
+- Real-browser checks against a local Worker:
+  - views 1→2→3; no browser storage and no IDs before consent;
+  - Love persists, and the two IDs stay separate;
+  - consent on and off;
+  - 30 home cards and 1 tool card filled; tool page bar and "Feedback & Discussion" present; Pattern Explorer present; footer Privacy link present;
+  - a comment through the Turnstile test widget, then approval and an author reply, threaded with the badge and shown as plain text;
+  - the admin portal shows one panel at a time.
+
+**Production build**:
+
+- 59 pages, including `/privacy/`.
+- The bar and discussion are on all 30 articles and the tool page; 30 counted cards on Home.
+- The only API base is `https://api.essamshaaban.com`, and the only site key is the production one.
+- No localhost or test-key references.
+
+**Commit**: `bb59f24`.
+
+- It contains 42 engagement-related files, plus `wrangler` as a dev dependency (100 added lockfile packages, 0 existing packages changed).
+- The staged-content scan found no secret, token, private key or personal email. The only matches were the documented placeholder values and Cloudflare's public test secret.
+- GitHub Actions: build ✅, deploy ✅.
+
+**Live site** (Cloudflare Browser Rendering; its automated browser is intentionally not counted, so no statistics changed):
+
+- **Article and tool pages**: the bar is visible with the live counts (CORS from the real site works) and points at the production API. The engagement stylesheet loads. "Join the Discussion" / "Feedback & Discussion" load approved comments, and the **production Turnstile widget renders in the comment form**. The self-reported-name notice, the form's privacy link and the footer privacy link are present.
+- **Home**: 30/30 cards filled from one batched request. **Tools**: 1/1.
+- **Privacy page**: the consent control is visible.
+- **Unchanged existing routes**: Pattern hub, About, Credentials, sitemap and RSS.
+- The live `/engagement-content.json` is published and identical to the database (31 items), so a sync is a no-op. The sitemap has 57 URLs, including `/privacy/`.
+- **Production data after all testing**: 0 view events, 0 views, 0 comments, 0 Loves.
+
 ## 11. Capacity on the Free plan (limits verified 2026-12-06; re-derived from the actual SQL)
 
 **Free-plan limits**:
@@ -472,10 +508,11 @@ When a daily limit is hit, requests fail until 00:00 UTC. The site degrades grac
 
 ## 13. Rollback
 
-- **Website**: set `enabled: false` in `src/data/engagement.ts` (or revert the commit) and push. The site returns to its previous output with no engagement code.
+- **Website (fastest, no data loss)**: set `enabled: false` in `src/data/engagement.ts` and push. GitHub Actions rebuilds the site without any engagement markup, CSS or JS in a few minutes, while the Worker and data stay intact. To remove the code entirely: `git revert bb59f24` and push.
 - **Worker version**: `npx wrangler deployments list`, then `npx wrangler rollback [version-id]`.
 - **Take the backend offline**: `npx wrangler delete` removes the Worker and its custom domains (and their DNS records). The D1 data is kept. A faster partial option: remove only the custom domains in the dashboard (Workers → essamshaaban-engagement → Settings → Domains & Routes).
 - **Current production version**: `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d` (first deployment; there is no earlier version to roll back to).
+- **Cron only**: remove `[triggers]` from `wrangler.toml` and run `npx wrangler triggers deploy`. That stops the scheduled cleanup and sync.
 - **Data**:
   - Back up with `npx wrangler d1 export engagement --remote --output backup.sql` before risky changes.
   - Restore with D1 Time Travel: `npx wrangler d1 time-travel info engagement`, then `npx wrangler d1 time-travel restore engagement --timestamp=<ISO time>`.
