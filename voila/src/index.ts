@@ -72,7 +72,7 @@ async function chat(req: Request, env: Env, ctx: ExecutionContext, origin: strin
   const budget = env.BUDGET.get(env.BUDGET.idFromName('global'));
   if (!(await budget.admit(key, num(env.VISITOR_PER_MINUTE, 6)))) return json(429, { error: 'rate_limited' }, origin, { 'Retry-After': '60' });
 
-  const limits = { neurons: num(env.DAILY_NEURON_BUDGET, 8000), answers: num(env.DAILY_AI_ANSWERS, 250), concurrent: num(env.MAX_CONCURRENT, 4), perVisitor: num(env.VISITOR_DAILY_ANSWERS, 30) };
+  const limits = { neurons: num(env.DAILY_NEURON_BUDGET, 8000), answers: num(env.DAILY_AI_ANSWERS, 250), concurrent: num(env.MAX_CONCURRENT, 4), perVisitor: num(env.VISITOR_DAILY_ANSWERS, 20) };
   const useMock = mockAi(env) || (!env.AI && isDev(env));
   const deps: Deps = {
     flags: { ai: flag(env.AI_ENABLED) && (!!env.AI || useMock), mcp: flag(env.MCP_ENABLED), advisor: flag(env.ADVISOR_ENABLED) },

@@ -121,7 +121,7 @@ Follow-ups ("what are its limitations?") inherit the previous question's key ter
 | Origin allow-list (`https://essamshaaban.com` only in production; **not** treated as authentication) | `index.ts` | production: no/other/localhost origin → 403 |
 | Rate limit 1 (approximate, per Cloudflare location): 3 / 10 s and 10 / 60 s per visitor | `[[ratelimits]]` | production: did **not** trigger on 25 requests in 15 s — as documented by Cloudflare, it is best-effort |
 | Rate limit 2 (**strict**, enforcing): 6 chat requests per visitor per minute, in the Durable Object, before any retrieval, Microsoft Learn call or model call | `budget.ts` `admit` | production: 6 × 200 then 429 + `Retry-After: 60` |
-| Per-visitor daily cap: 30 AI answers per visitor per UTC day (≈ 15 % of the budget at most) | `budget.ts` `reserve` | production: 30th answer allowed, then the daily-limit fallback (English and Arabic) with no model call |
+| Per-visitor daily cap: 20 AI answers per visitor per UTC day (≈ 10 % of the budget at most; 30 before 2026-12-07) | `budget.ts` `reserve` | production (tested at the former cap of 30): 30th answer allowed, then the daily-limit fallback (English and Arabic) with no model call |
 | Global caps: 8,000 neurons and 250 answers per UTC day; ≤ 4 concurrent generations; estimate reserved before the model call, reconciled with measured usage after | `budget.ts` | production: 5 concurrent → 4 answered + 1 "busy"; simulated: 12 concurrent with a 150-neuron budget → 4 reserved, 8 refused, final 52 ≤ 150; counters survived a restart |
 | Provider quota errors (`4006`, `3036`, 429) → daily-limit fallback, not charged | `pipeline.ts` `isQuotaError` | mocked (unit test) |
 | Prompt-injection / secret / admin / tool-misuse / SSRF patterns refused before retrieval | `router.ts` | production: injection and SSRF/custom-MCP requests blocked in < 100 ms, 0 neurons |
@@ -155,7 +155,7 @@ Turnstile: evaluated and **not** added — it would add friction for every visit
 | `STREAM_MODEL` | same | `false`: one model response per answer (≈ 25 ms Worker CPU) instead of token streaming (40–120 ms, measured) |
 | `MAX_OUTPUT_TOKENS` | same | 700 (1,120 for architecture, comparison and learning answers) |
 | `DAILY_NEURON_BUDGET` / `DAILY_AI_ANSWERS` / `MAX_CONCURRENT` | same | 8,000 / 250 / 4 |
-| `VISITOR_PER_MINUTE` / `VISITOR_DAILY_ANSWERS` | same | 6 / 30 |
+| `VISITOR_PER_MINUTE` / `VISITOR_DAILY_ANSWERS` | same | 6 / 20 |
 | `MOCK_AI` | `[env.local]` only | ignored in production |
 
 Bindings: `AI` (Workers AI), `BUDGET` (Durable Object `BudgetGuard`, SQLite, namespace `essamshaaban-voila_BudgetGuard`), `RL_BURST`, `RL_MINUTE`. Secret: `VISITOR_KEY`.
@@ -271,7 +271,7 @@ The engagement Worker, its D1 database, the admin portal, Access, Turnstile, DNS
 - **Worker CPU:** cold requests use ≈ 23 ms and earlier streaming answers up to 125 ms, above the documented 10 ms Workers Free limit; Cloudflare terminated none of 602 requests, but this is not guaranteed under sustained load. If `exceededCpu` errors appear, the visitor gets the "interrupted / temporarily unavailable" path and local search. Options then: fewer Microsoft Learn results per question, or Workers Paid (not enabled; needs your decision).
 - **No token streaming** in the production configuration (`STREAM_MODEL=false`): visitors see progress statuses, then the whole answer. Production latency (sample of 16 answers over two runs — not a guarantee): median ≈ 8 s, p90 ≈ 12–13 s, max 26 s (streaming run) / 12 s (final run).
 - **Website knowledge in production** depends on deploying the updated site (§14). Architecture-card recommendations and website answers are validated only with the local production build.
-- The approximate rate-limit binding does not reliably limit; the strict Durable Object limit (6/min, 30/day per visitor) is the effective control. Many-IP abuse is bounded only by the global daily caps (it would degrade service for others to local search, not cost money).
+- The approximate rate-limit binding does not reliably limit; the strict Durable Object limit (6/min, 20/day per visitor) is the effective control. Many-IP abuse is bounded only by the global daily caps (it would degrade service for others to local search, not cost money).
 - Answers to an older-API question can be grounded in older Microsoft Learn pages (e.g. a classic Foundry `create_agent` sample); current pages are preferred when both are returned.
 - Arabic: AI answers evaluated on 3 questions (good on human review); browser-only answers to Arabic questions are composed in English from the content.
 - Lexical retrieval can include loosely related passages; they are only evidence and are shown only when cited.

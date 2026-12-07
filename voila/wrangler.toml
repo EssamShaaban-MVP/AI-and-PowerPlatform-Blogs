@@ -61,7 +61,7 @@ DAILY_NEURON_BUDGET = "8000"         # below the 10,000/day free allocation, lea
 DAILY_AI_ANSWERS = "250"           # measured ≈ 26 neurons per answer; the neuron cap above is the binding limit
 MAX_CONCURRENT = "4"
 VISITOR_PER_MINUTE = "6"            # strict, enforced in the BudgetGuard Durable Object (the binding below is approximate)
-VISITOR_DAILY_ANSWERS = "30"        # per visitor (keyed hash of IP + UTC day): one visitor can use at most ~15 % of the budget
+VISITOR_DAILY_ANSWERS = "20"        # per visitor (keyed hash of IP + UTC day): one visitor can use at most ~10 % of the budget
 MAX_OUTPUT_TOKENS = "700"
 # Secret (never in this file): VISITOR_KEY — random HMAC key for visitor hashes (`npx wrangler secret put VISITOR_KEY -c voila/wrangler.toml`).
 
