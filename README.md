@@ -210,10 +210,10 @@ Voilà, the floating robot at the bottom right, is the site's AI architecture an
 | Chat UI (loaded on first hover/focus/click, ~22 KB gzipped + 3 KB CSS) | `src/assistant/chat.ts`, `markdown.ts`, `diagram.ts`, `remote.ts`, styles `src/styles/voila-chat.css` |
 | Local answers (navigation, profile, credentials, passage search, architecture advisor) | `src/assistant/local-provider.ts`, `retrieval.ts`, `advisor.ts` |
 | Small site index, website knowledge base, browser search copy (all generated at build time) | `/assistant-index.json`, `/voila/knowledge.json`, `/voila/search.json` |
-| Generative AI backend (Cloudflare Worker, deployed at `https://ai.essamshaaban.com/`; **not connected to the public site yet**) | `voila/` |
+| Generative AI backend (Cloudflare Worker at `https://ai.essamshaaban.com/`, used by the public site since 2026-12-07) | `voila/` |
 | Name, greeting, feature flags | `src/data/assistant.ts` |
 
-Modes: with no `PUBLIC_VOILA_API` at build time (the default), Voilà answers from the site's own content in the browser and nothing leaves the browser. With `PUBLIC_VOILA_API` set to the Voilà Worker, technical questions get grounded, cited AI answers (this website + Microsoft Learn MCP). `PUBLIC_VOILA_ENABLED=false` removes the assistant entirely.
+Modes: by default (since 2026-12-07) technical questions get grounded, cited AI answers from the Voilà Worker (this website + Microsoft Learn MCP), while navigation, profile and credential questions are still answered in the browser. Building with `PUBLIC_VOILA_API=` (empty) switches to browser-only answers, where nothing leaves the browser. `PUBLIC_VOILA_ENABLED=false` removes the assistant entirely.
 
 The knowledge base is rebuilt from published content on every build, so new, changed and removed articles, patterns and tools are reflected after each deploy with no manual step.
 

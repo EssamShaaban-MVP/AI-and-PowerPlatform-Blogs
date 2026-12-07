@@ -3,7 +3,7 @@
 Voilà is the assistant on essamshaaban.com. It has two layers:
 
 1. **In the browser (live as soon as the site is deployed):** instant answers from the website's own content (navigation, profile, credentials, latest articles), passage-level full-text search across all articles, pattern pages and tools, a deterministic **Agentic AI Architecture Advisor** built on the site's 20 orchestration patterns, page-aware suggestions, and a safe conversation UI. No AI service is contacted and nothing leaves the browser.
-2. **The Voilà AI Worker (this folder) — deployed 2026-12-07 at `https://ai.essamshaaban.com/`:** grounded, cited generative answers that combine this website's knowledge base with the official **Microsoft Learn MCP Server**, using **Cloudflare Workers AI** (`@cf/zai-org/glm-4.7-flash`), with hard daily cost caps. The public website does **not** call it yet: the browser uses it only when the site is built with `PUBLIC_VOILA_API` set, which requires a separate approval.
+2. **The Voilà AI Worker (this folder) — deployed 2026-12-07 at `https://ai.essamshaaban.com/`:** grounded, cited generative answers that combine this website's knowledge base with the official **Microsoft Learn MCP Server**, using **Cloudflare Workers AI** (`@cf/zai-org/glm-4.7-flash`), with hard daily cost caps. The public website uses it since 2026-12-07 (commit after `01d72f0`; `apiBase` default in `src/data/assistant.ts`).
 
 Every result below says how it was obtained: **production** (the deployed Worker, real Workers AI, live Microsoft Learn), **live local** (local Worker with real Workers AI and live Microsoft Learn), **mocked/simulated** (unit tests or a local Worker with a mock model), or **estimate**.
 
@@ -146,7 +146,7 @@ Turnstile: evaluated and **not** added — it would add friction for every visit
 | Setting | Where | Production value / effect |
 |---|---|---|
 | `PUBLIC_VOILA_ENABLED=false` | site build env | removes Voilà from every page |
-| `PUBLIC_VOILA_API=https://ai.essamshaaban.com` | site build env | enables AI answers in the browser (**not set**: public activation needs approval) |
+| `PUBLIC_VOILA_API` | site build env | default `https://ai.essamshaaban.com` (AI answers on); empty value = browser-only |
 | `AI_ENABLED` | `voila/wrangler.toml` `[vars]` | `true`; `false` → sources only, the browser falls back to local search |
 | `MCP_ENABLED` | same | `true`; `false` → website knowledge only |
 | `ADVISOR_ENABLED` | same | `true` |
@@ -244,7 +244,7 @@ node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64
 curl https://ai.essamshaaban.com/v1/health
 ```
 
-**Frontend dependency (not yet done, needs separate approval):** the Worker reads the website knowledge base from `https://essamshaaban.com/voila/knowledge.json`, which is published by the updated Astro site. Until the site is deployed: `/v1/health` reports `knowledge.available: false`; website-knowledge questions return a "website search temporarily unavailable" fallback (the browser then uses local search); architecture answers have no pattern-catalog card and rely on Microsoft Learn only (production example: Group chat + HITL, versus Maker–checker + HITL with the index in the live local evaluation). Website retrieval itself was validated with the locally built production index (live local evaluation, hit@3 100 %). **Live website-knowledge retrieval has not been validated in production yet.** After the site is deployed, every build regenerates the index, and the Worker picks it up within ≈ 5 minutes (≈ 10–20 minutes with Pages caching) — no manual step.
+**Frontend dependency — resolved 2026-12-07:** the site was deployed (`01d72f0`); `/v1/health` reports `knowledge.available: true` and production website retrieval returned the expected pages and the Maker–checker + HITL advisor card. Background: the Worker reads the website knowledge base from `https://essamshaaban.com/voila/knowledge.json`, which is published by the updated Astro site. Until the site is deployed: `/v1/health` reports `knowledge.available: false`; website-knowledge questions return a "website search temporarily unavailable" fallback (the browser then uses local search); architecture answers have no pattern-catalog card and rely on Microsoft Learn only (production example: Group chat + HITL, versus Maker–checker + HITL with the index in the live local evaluation). Website retrieval itself was validated with the locally built production index (live local evaluation, hit@3 100 %). **Live website-knowledge retrieval has not been validated in production yet.** After the site is deployed, every build regenerates the index, and the Worker picks it up within ≈ 5 minutes (≈ 10–20 minutes with Pages caching) — no manual step.
 
 To activate the public assistant later (after approval): set `apiBase` in `src/data/assistant.ts` to `https://ai.essamshaaban.com` (or build with `PUBLIC_VOILA_API`), deploy the site, confirm `/v1/health` shows `knowledge.available: true`, then run `node voila/tools/prod-check.ts`.
 
