@@ -7,15 +7,12 @@ Views, Love and moderated comments for essamshaaban.com. The backend is one Clou
 | `https://api.essamshaaban.com/` | Public REST API | Strict CORS (only `https://essamshaaban.com`), Origin check on writes, rate limits, Turnstile on comments |
 | `https://admin.essamshaaban.com/` | Administration portal and admin API | Cloudflare Access at the edge, plus Access JWT verification, an email allowlist and CSRF checks in the Worker |
 
-Status (2026-12-07): **live in production.**
+Status (2026-12-07): **in production and accepted.**
 
-- The Worker `essamshaaban-engagement` (version `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d`) serves `https://api.essamshaaban.com/` and `https://admin.essamshaaban.com/`.
-- The daily cron `17 3 * * *` is registered.
-- The website feature is enabled (commit `bb59f24`, GitHub Pages deploy succeeded).
-- Still to verify (section 7):
-  - a real Turnstile submission by a person;
-  - the first scheduled cron run.
-- To switch the feature off, see section 13.
+- The backend (Worker version `9dfe05d9-3e0d-4048-ad0b-51f5f8200e1d`) and the website feature (commit `bb59f24`) are live.
+- The owner's manual acceptance tests passed and are confirmed in the production database.
+- The first scheduled maintenance run (03:17 UTC) succeeded.
+- See section 7 for the acceptance record and section 11 for operations.
 ---
 
 ## 1. Architecture
@@ -148,7 +145,7 @@ Every request needs a valid Access JWT (`Cf-Access-Jwt-Assertion`, added by Clou
 | Turnstile widget "Essam Website Engagement" | Existing, reused (Managed, `essamshaaban.com`) | site key `0x4AAAAAAGjYmZormIfKDgHU` |
 | Access application "Essam Website Administration" | Existing, reused, not modified | AUD `9286fadc…0b259a`, team domain `mute-cell-340d.cloudflareaccess.com` |
 | workers.dev / preview URLs | Disabled for this Worker (`enabled: false`, `previews_enabled: false`). The account now has a workers.dev subdomain (needed for cron triggers); this Worker's address there returns "Page not found" | — |
-| Cron trigger `17 3 * * *` | **Registered** 2026-12-07 01:47 UTC (`wrangler triggers deploy`); the first run is due 03:17 UTC and is not yet verified | — |
+| Cron trigger `17 3 * * *` | **Active**: registered 2026-12-07 01:47 UTC; first run 2026-12-07 03:17:22 UTC, status `success`, 5.5 ms CPU | — |
 | Website feature | **Enabled** (`enabled: true`), deployed by GitHub Actions from commit `bb59f24` | — |
 
 The deploy created only the Worker, its two custom domains (with their DNS records and certificates) and the secrets. Nothing else was modified: existing DNS records, Email Routing, MX/SPF/DKIM/DMARC, Sender.net, GitHub Pages, the Turnstile widget and Access all stayed as they were.
@@ -192,32 +189,30 @@ The deploy created only the Worker, its two custom domains (with their DNS recor
 
 `VISITOR_SALT` must not change after launch: Love hashes would stop matching, and unique visitors would restart. `IP_SALT` and `CSRF_SECRET` can be rotated at any time.
 
-## 7. Remaining manual tests
+## 7. Production acceptance (2026-12-07)
 
-The corporate network blocks `essamshaaban.com`, so do these from another network or device, such as a phone on mobile data.
+The owner tested on the live site from a network without the corporate filter. Each result was then checked against the production database (read-only, aggregates only):
 
-**1. Real Turnstile submission, moderation and author reply** (the last unverified production flow):
+| Test | Owner result | Production evidence |
+|---|---|---|
+| Administrator sign-in (Cloudflare Access) | ✅ | Portal loaded with the administrator email; Overview, 30 articles + 1 tool, counters at zero, newsletter disabled |
+| View counting, repeated openings and refreshes | ✅ | Each opening counted; lifetime views = view events = daily totals (34 at the post-cron check), 0 mismatches |
+| Love and Love removal | ✅ | Love total always equals the reaction rows (1 active Love remains from testing) |
+| Real production Turnstile + named comments | ✅ | 2 visitor comments stored (one on the article, one on the tool) after Siteverify |
+| Reserved names | ✅ | "Essam" and "Essam Shaaban" refused on the public form (server 422); author identity only through the portal |
+| Moderation and approval | ✅ | 2 `approve` audit entries; approved comments public |
+| Administrator replies with the verified Author badge | ✅ | 2 author replies (`is_author = 1`, name "Essam Shaaban"), 2 `author_reply` audit entries, threaded under the visitor comments |
+| Public comment counts | ✅ | Article = 2, tool = 2 (comment + reply); 0 counter mismatches |
+| Content synchronization | ✅ | Live manifest identical to the database (31 items) |
+| Private analytics and admin restrictions | ✅ | Admin paths 404 on the API host; Access login required on the admin host |
 
-1. Open an article, e.g. `https://essamshaaban.com/blog/microsoft-agentic-ai-learning-paths/`, in a normal (non-private) browser window.
-2. Check the bar under the share buttons: the eye count should go up by one on each reload.
-3. Press **Love**, reload, and check that it stays pressed. Press it again to remove it.
-4. Scroll to **Join the Discussion**. Enter a display name (not your own name; author names are reserved) and a short comment, then press **Post comment**.
-   - Turnstile may show a quick check.
-   - Expect "Thank you! Your comment was received and will appear after review."
-   - That confirms a real Turnstile token passed Siteverify, including the production hostname and action checks.
-5. Open `https://admin.essamshaaban.com/` → **Moderation**. The comment is **Pending**. Select it → **Approve**.
-6. Switch to **Approved** → **Reply as author** → write a reply → **Publish reply**.
-7. Reload the article. After up to about 15 seconds (short cache), both comments appear, threaded, with the **Author** badge on your reply. The comment count in the bar reads 2.
-8. Clean up: in Moderation, select the test comment → **Delete** (the reply is hidden with it), or keep it if you like it. Optionally check **Audit log** for the approve, reply and delete entries.
-9. Optional: on the Privacy page (`/privacy/`), turn **visitor statistics** on and off. Off removes the statistics ID immediately; Love keeps working.
+The test comments and the remaining Love are genuine production records. Keep or delete them in Moderation as you prefer; deleting is logged in the audit log.
 
-**2. Content sync check**: admin portal → Content → **Sync from website…**. Expect "Already in sync (31 items)". The live manifest is verified identical to the database.
+**Scheduled maintenance**:
 
-**3. First scheduled cron run** (due 03:17 UTC daily):
-
-- Cloudflare dashboard → Workers & Pages → `essamshaaban-engagement` → **Settings → Triggers / Cron events**: the run should be listed as successful.
-- Under **Logs**, the Worker writes `engagement: retention cleanup` and `engagement: content sync`.
-- It has not been verified yet, because the first run comes after this activation.
+- The first run was 2026-12-07 03:17:22 UTC: status `success`, 5.5 ms CPU, no Worker errors that hour (Cloudflare GraphQL Analytics, `workersInvocationsScheduled`).
+- Data after the run: 31 active items, views consistent (0 mismatches), all comments, replies and audit entries intact.
+- Nothing was old enough to purge yet.
 
 ## 8. Deployment plan and progress
 
@@ -230,12 +225,12 @@ The corporate network blocks `essamshaaban.com`, so do these from another networ
 | 5 | Access login | ✅ Owner signed in; unauthenticated and forged-token requests reach the Cloudflare login |
 | 6 | Unauthorized access rejection | ✅ |
 | 7 | Public API + content registration | ✅ 31 items; live manifest identical |
-| 8 | Production Turnstile | ◐ Widget renders on live article and tool pages; invalid tokens are rejected; a real submission is pending (section 7) |
+| 8 | Production Turnstile | ✅ Widget renders; invalid tokens are rejected; real submissions accepted (section 7) |
 | 9 | Database connectivity | ✅ |
-| — | Cron trigger | ✅ Registered; ⏳ first run not yet verified |
+| — | Cron trigger | ✅ Registered; first run succeeded 03:17:22 UTC |
 | 10 | Turn on the website feature | ✅ `enabled: true` |
 | 11 | Deploy the website | ✅ Commit `bb59f24`; GitHub Actions build and deploy succeeded |
-| 12 | Production end-to-end check | ✅ Automated parts (section 10); ⏳ your manual test (section 7) |
+| 12 | Production end-to-end check | ✅ Automated (section 10) and owner acceptance (section 7) |
 | 13 | Rollback | Section 13 |
 
 ## 9. Local development and testing
@@ -492,6 +487,48 @@ Local mode uses Cloudflare's Turnstile test keys (always pass) and a throwaway R
 When a daily limit is hit, requests fail until 00:00 UTC. The site degrades gracefully: counters hide, and comments say they couldn't be loaded or sent.
 
 **Cost**: $0 on the Free plan. Nothing billable was provisioned, and no plan was upgraded.
+
+### Operations and maintenance
+
+**Monitoring**: check once a week, or after a traffic spike.
+
+- `npx wrangler d1 info engagement` (from `engagement/`) shows the database size and rows read/written in the last 24 hours.
+- In the Cloudflare dashboard, Workers & Pages → `essamshaaban-engagement` shows:
+  - **Metrics**: requests, errors and CPU;
+  - **Settings → Trigger events**: daily cron runs;
+  - **Logs**: the Worker's own error messages and cron summaries; per-request logs are off on purpose.
+- Act on the thresholds in the monitoring table above.
+
+**Current usage (2026-12-07)**: well within the Free plan.
+
+| Measure | Usage | Free-plan limit |
+|---|---|---|
+| Worker requests | A few hundred a day | 100,000/day |
+| Worker errors | 0 | — |
+| CPU (median / 99th percentile) | 0.7–1.7 ms / 4.3–5.5 ms | 10 ms |
+| D1 rows read | About 1,300 a day | 5,000,000/day |
+| D1 rows written | About 300 a day | 100,000/day |
+| D1 storage | 147 kB | 500 MB |
+
+**Daily** (automatic, 03:17 UTC): retention cleanup and content sync. Nothing to do. If a run fails, it is retried the next day; counters are never affected.
+
+**Moderation**: new comments appear as **Pending** in the portal and on the Overview badge. Approve, reject or mark spam; reply as author from **Approved**. Reported comments appear under **Reported**.
+
+**New articles or tools**: nothing to do. The website deploy publishes the manifest, and the daily sync registers them. To register them immediately, use Content → *Sync from website…*.
+
+**Secrets**: `wrangler secret put <NAME>` from `engagement/`. Never change `VISITOR_SALT` (section 6).
+
+**Code changes to the Worker**:
+1. Run `node engagement/test/run.mjs`.
+2. Run `npx wrangler deploy` from `engagement/`. Secrets persist across deploys.
+3. Note the new version ID for rollback.
+
+**Database changes**: add a new numbered migration. Before applying it with `npx wrangler d1 migrations apply engagement --remote`, take a backup (`npx wrangler d1 export engagement --remote --output backup.sql`). Never edit `0001_init.sql`.
+
+**Remaining issues**: none blocking.
+
+- The test comments and Love created during acceptance are live data. The owner can keep them or delete them.
+- The corporate network blocks the site and API hostnames, so the owner tests from another network.
 
 ## 12. Limitations
 
