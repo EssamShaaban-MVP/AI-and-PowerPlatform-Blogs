@@ -73,13 +73,27 @@ Actions → **IndexNow** → *Run workflow*, or from a terminal with the GitHub 
 
 Until the initial submission is made, automatic runs submit nothing; they report `awaiting-initial`.
 
-## Initial submission plan (automatable with the GitHub CLI after approval)
+## Production status (2026-12-07)
 
-1. Commit and push. The deploy publishes the key file and `/indexnow-state.json`. The first `IndexNow` run reports `awaiting-initial`.
-2. Verify that the key file shows the key and that `/indexnow-state.json` lists the current eligible URLs (57 today).
-3. Run `mode=dry-run` and review the list.
-4. Run `mode=initial` with `confirm=SUBMIT`. Expect HTTP 200 or 202. The `indexnow-state` branch is created with every URL.
-5. Run `mode=auto`. Expect `up-to-date` (nothing resubmitted).
+| Item | Result |
+|---|---|
+| Commits | `c874362` (IndexNow), `f39ff4e` (engagement documentation) |
+| Pages deployment | Success (build + deploy). The build fingerprinted 57 URLs for `c874362` |
+| Key file | `https://essamshaaban.com/0be0d602ea5338d664c8cdb53ef22c96.txt` serves exactly the key |
+| Live state | `/indexnow-state.json`: commit = deployed `c874362`, 57 URLs, all canonical `https://essamshaaban.com/` pages, no admin/API/technical/noindex URLs, only `version`, `site`, `commit` and `pages` |
+| First automatic run (after the deploy) | `awaiting-initial`: nothing submitted, state not written |
+| Dry run (`mode=dry-run`) | 57 URLs: home, 30 articles, the pattern hub + 20 pattern pages, About, Credentials, Privacy, Tools, Pattern Explorer |
+| **Initial submission** (`mode=initial`, `SUBMIT`) | **HTTP 202** (accepted, key validation pending) on the first attempt; **57 accepted, 0 pending** |
+| Notified state | Branch `indexnow-state` (orphan, `github-actions[bot]`): only `notified-state.json`, 57 URLs identical to the live fingerprints. Writing it triggered no deployment |
+| Unchanged site (`mode=auto`) | `up-to-date`: 0 new / 0 updated / 0 removed; nothing submitted; state unchanged |
+| Schedule | Workflow *IndexNow* active, daily at **04:41 UTC** (not yet run at the time of writing) |
+| Deploy workflow | Unchanged |
+
+HTTP 202 means IndexNow received the URLs and will validate the key file. It is **notification, not indexing**: whether and when pages are crawled and indexed is up to each search engine. Bing Webmaster Tools → IndexNow shows what Bing received.
+
+Failure and recovery behaviour (API outage, cancelled runs, stale state, deletions, partial acceptance, a fully rejected initial submission, rejected state pushes) is covered by isolated automated tests and a local git simulation. It wasn't provoked in production, so no fake pages were created and no content was modified.
+
+Cosmetic: the "Notified state loaded (N URLs)" log line counts one extra line (the `site` field). The notification logic uses the real count.
 
 ## Troubleshooting
 
