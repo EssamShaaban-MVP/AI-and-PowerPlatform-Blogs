@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Engagement Admin | Essam Shaaban</title>
+<link rel="stylesheet" href="admin.css">
+<script src="admin.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">ES</span><span><strong>Engagement</strong><small>Administration</small></span></div>
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-tab="overview" aria-current="page">Overview</button>
+    <button type="button" data-tab="analytics">Analytics</button>
+    <button type="button" data-tab="moderation">Moderation <span class="badge" id="pending-badge" hidden></span></button>
+    <button type="button" data-tab="content">Content</button>
+    <button type="button" data-tab="audit">Audit log</button>
+  </nav>
+  <div class="who">
+    <span id="who" class="muted"></span>
+    <button type="button" id="theme-toggle" class="ghost" aria-label="Switch colour theme">◐</button>
+  </div>
+</header>
+
+<div class="range-bar" role="group" aria-label="Date range">
+  <label>Period
+    <select id="range-preset">
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365">Last 12 months</option>
+      <option value="custom">Custom…</option>
+    </select>
+  </label>
+  <label>From <input type="date" id="range-from"></label>
+  <label>To <input type="date" id="range-to"></label>
+  <span class="muted small">Dates are UTC.</span>
+</div>
+
+<main id="main" tabindex="-1">
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <section id="tab-overview" class="panel" aria-labelledby="h-overview">
+    <h1 id="h-overview">Overview</h1>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <section class="card"><h2>Most viewed in this period</h2><div id="top-list"></div></section>
+      <section class="card"><h2>Comments</h2><div id="comment-summary"></div></section>
+    </div>
+    <p class="note" id="overview-note"></p>
+  </section>
+
+  <section id="tab-analytics" class="panel" aria-labelledby="h-analytics" hidden>
+    <h1 id="h-analytics">Analytics</h1>
+    <div class="filters">
+      <label>Group by <select id="grain"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label>
+      <label>Type <select id="trend-kind"><option value="">All content</option><option value="article">Articles</option><option value="tool">Tools</option></select></label>
+      <div class="seg" role="group" aria-label="Measure">
+        <button type="button" data-metric="views" aria-pressed="true">Views</button>
+        <button type="button" data-metric="visitors" aria-pressed="false">Unique visitors</button>
+      </div>
+    </div>
+    <section class="card">
+      <h2 id="chart-title">Views</h2>
+      <div id="chart" class="chart"></div>
+      <details><summary>Show as table</summary><div id="trend-table"></div></details>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>View event log</h2>
+        <div class="actions"><a class="btn" id="export-events" download>Export events CSV</a><a class="btn" id="export-daily" download>Export daily totals CSV</a></div></div>
+      <p class="muted small">One row per counted page opening. Visitors appear only as pseudonymous labels, and only when they allowed visitor statistics.</p>
+      <div id="events"></div>
+    </section>
+  </section>
+
+  <section id="tab-moderation" class="panel" aria-labelledby="h-moderation" hidden>
+    <h1 id="h-moderation">Moderation</h1>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Status" id="status-filter">
+        <button type="button" data-status="pending" aria-pressed="true">Pending</button>
+        <button type="button" data-status="reported" aria-pressed="false">Reported</button>
+        <button type="button" data-status="approved" aria-pressed="false">Approved</button>
+        <button type="button" data-status="rejected" aria-pressed="false">Rejected</button>
+        <button type="button" data-status="spam" aria-pressed="false">Spam</button>
+        <button type="button" data-status="deleted" aria-pressed="false">Deleted</button>
+        <button type="button" data-status="all" aria-pressed="false">All</button>
+      </div>
+      <label>Search <input type="search" id="comment-q" placeholder="Name or text" maxlength="100"></label>
+      <a class="btn" id="export-comments" download>Export CSV</a>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <span id="bulk-count"></span>
+      <button type="button" data-bulk="approve">Approve</button>
+      <button type="button" data-bulk="reject">Reject</button>
+      <button type="button" data-bulk="spam">Mark spam</button>
+      <button type="button" data-bulk="delete" class="danger">Delete</button>
+      <button type="button" data-bulk="restore">Back to pending</button>
+    </div>
+    <div id="comments"></div>
+  </section>
+
+  <section id="tab-content" class="panel" aria-labelledby="h-content" hidden>
+    <h1 id="h-content">Content</h1>
+    <div class="filters">
+      <label>Search <input type="search" id="content-q" placeholder="Title or id" maxlength="100"></label>
+      <label>Type <select id="content-kind"><option value="">All</option><option value="article">Articles</option><option value="tool">Tools</option></select></label>
+      <label>Sort <select id="content-sort">
+        <option value="rangeViews">Views in period</option><option value="visitors">Visitors in period</option><option value="totalViews">Lifetime views</option>
+        <option value="loves">Loves</option><option value="comments">Comments</option><option value="title">Title</option></select></label>
+      <a class="btn" id="export-content" download>Export CSV</a>
+      <button type="button" id="sync-btn">Sync from website…</button>
+    </div>
+    <div id="content-table"></div>
+  </section>
+
+  <section id="tab-audit" class="panel" aria-labelledby="h-audit" hidden>
+    <h1 id="h-audit">Audit log</h1>
+    <p class="muted">Every moderation decision, author reply, report dismissal, content sync and export.</p>
+    <div id="audit"></div>
+  </section>
+</main>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

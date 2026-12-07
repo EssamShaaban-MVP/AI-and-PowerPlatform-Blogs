@@ -4,6 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { coverSrc, postUrl, withBase } from '../data/blog';
+import EngagementCounts from './EngagementCounts.astro';
+import { engagement, articleContentId } from '../data/engagement';
 interface Props { post: any; headingLevel?: 2 | 3; eager?: boolean; tags?: boolean }
 const { post, headingLevel = 3, eager = false, tags = true } = Astro.props;
 // Cards use the small thumbnail from `npm run thumbs` (public/thumbs/); the full-size cover is the fallback.
@@ -32,6 +34,8 @@ const date = d.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric'
     <Heading>{d.title}</Heading>
     <p>{d.description}</p>
     {tags && d.tags.length > 0 && <div class="tag-row">{d.tags.slice(0, 3).map((t: string) => <span>{t}</span>)}</div>}
-    <span class="text-link">Read article <span aria-hidden="true">→</span></span>
+    {engagement.enabled
+      ? <div class="eng-card-foot"><span class="text-link">Read article <span aria-hidden="true">→</span></span><EngagementCounts contentId={articleContentId(post.id)} /></div>
+      : <span class="text-link">Read article <span aria-hidden="true">→</span></span>}
   </div>
 </a>

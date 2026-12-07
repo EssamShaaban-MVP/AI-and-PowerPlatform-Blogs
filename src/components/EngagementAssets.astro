@@ -1,0 +1,8 @@
+---
+// Loads the engagement stylesheet and client script. Rendered only while engagement is enabled, so a disabled site
+// ships no engagement CSS or JavaScript. (A plain `import` of the CSS would be linked on every page that merely
+// imports a card component, enabled or not.)
+import cssUrl from '../styles/engagement.css?url';
+---
+<link rel="stylesheet" href={cssUrl} />
+<script>import '../lib/engagement-client';</script>

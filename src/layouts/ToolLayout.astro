@@ -6,6 +6,9 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
 import { getTool, toolPath } from '../data/tools';
 import { abs, breadcrumbs, personRef } from '../lib/seo';
+import EngagementBar from '../components/EngagementBar.astro';
+import Discussion from '../components/Discussion.astro';
+import { toolContentId } from '../data/engagement';
 interface Props { id: string }
 const tool = getTool(Astro.props.id);
 const path = toolPath(tool);
@@ -31,10 +34,12 @@ const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/'], [tool.na
     <div>
       <h1 id="tl-title">{tool.name}</h1>
       {(tool.intro || tool.tagline) && <p class="tl-intro">{tool.intro ?? tool.tagline}</p>}
+      {tool.status === 'available' && <EngagementBar contentId={toolContentId(tool.id)} />}
     </div>
   </div>
 </section>
 <section class="section container tl-tool" aria-label={tool.name}>
   <slot />
 </section>
+{tool.status === 'available' && <Discussion contentId={toolContentId(tool.id)} title="Feedback & Discussion" intro="Questions, ideas or corrections about this tool? Share them here. Feedback helps shape what gets built next." />}
 </Base>

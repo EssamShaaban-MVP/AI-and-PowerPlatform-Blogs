@@ -11,6 +11,7 @@ import '../styles/pages.css';
 import ContactCta from '../components/ContactCta.astro';
 import Assistant from '../components/Assistant.astro';
 import { site } from '../data/site';
+import { engagement } from '../data/engagement';
 import { pages } from '../data/nav';
 import { abs, graph, website, personRef } from '../lib/seo';
 interface Props {
@@ -138,7 +139,7 @@ const verify = site.seo ?? {};
   <footer class="footer">
     {contact && <ContactCta />}
     <div class="container footer-main">
-      <p class="footer-name">© {new Date().getFullYear()} Essam Shaaban</p>
+      <p class="footer-name">© {new Date().getFullYear()} Essam Shaaban{engagement.enabled && <> · <a class="footer-privacy" href={href(engagement.privacyPath)}>Privacy</a></>}</p>
       <a class="footer-top" href="#top" title="Back to top"><span>Back to top</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
     </div>
   </footer>

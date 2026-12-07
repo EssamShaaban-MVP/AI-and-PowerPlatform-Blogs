@@ -1,0 +1,46 @@
+---
+// "Join the Discussion" (articles) / "Feedback & Discussion" (tools): approved comments with one level of replies,
+// author replies marked with a badge, a moderated comment form protected by Cloudflare Turnstile, and reporting.
+// Comment text is always rendered as plain text.
+import EngagementAssets from './EngagementAssets.astro';
+import { engagement } from '../data/engagement';
+interface Props { contentId: string; title: string; intro: string; id?: string }
+const { contentId, title, intro, id = 'discussion' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const uid = id.replace(/[^a-z0-9-]/gi, '');
+---
+{engagement.enabled && (
+  <section class="eng-discussion container" id={id} aria-labelledby={`${uid}-title`} data-eng-discussion data-eng-api={engagement.apiBase} data-content-id={contentId} data-sitekey={engagement.turnstileSiteKey}>
+    <div class="eng-d-head">
+      <h2 id={`${uid}-title`}>{title} <span class="eng-d-count" data-eng-ccount></span></h2>
+      <p>{intro}</p>
+    </div>
+    <ul class="eng-list" data-eng-list aria-busy="true" aria-label="Comments">
+      <li class="eng-empty">Loading comments…</li>
+    </ul>
+    <form class="eng-form" data-eng-form novalidate>
+      <h3>Leave a comment</h3>
+      <p class="eng-replying" data-eng-replying hidden></p>
+      <div class="eng-field">
+        <label for={`${uid}-name`}>Display name</label>
+        <input id={`${uid}-name`} name="displayName" type="text" autocomplete="nickname" required minlength="2" maxlength="50" aria-describedby={`${uid}-name-hint ${uid}-name-err`} />
+        <span class="eng-hint" id={`${uid}-name-hint`}>Shown with your comment. Names are self-reported and not verified.</span>
+        <span class="eng-err" id={`${uid}-name-err`} aria-live="polite"></span>
+      </div>
+      <div class="eng-field">
+        <label for={`${uid}-body`}>Comment</label>
+        <textarea id={`${uid}-body`} name="body" rows="5" required minlength="2" maxlength="2000" aria-describedby={`${uid}-body-hint ${uid}-body-err`}></textarea>
+        <span class="eng-hint" id={`${uid}-body-hint`}><span data-eng-counter>0 / 2000</span> · Plain text only; links are not clickable.</span>
+        <span class="eng-err" id={`${uid}-body-err`} aria-live="polite"></span>
+      </div>
+      <div class="eng-hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+      <div class="eng-turnstile" data-eng-turnstile></div>
+      <div class="eng-form-foot">
+        <button type="submit" class="button button-primary">Post comment</button>
+        <p class="eng-fine">No account or email needed. Comments are reviewed before they appear. <a href={`${base}${engagement.privacyPath}`}>Privacy notice</a></p>
+      </div>
+      <p class="eng-status" data-eng-status role="status" aria-live="polite"></p>
+    </form>
+  </section>
+)}
+{engagement.enabled && <EngagementAssets />}

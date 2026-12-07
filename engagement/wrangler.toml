@@ -1,0 +1,60 @@
+# Website Engagement System: one Cloudflare Worker serving
+#   https://api.essamshaaban.com/    public REST API (views, Love, comments) used by essamshaaban.com
+#   https://admin.essamshaaban.com/  administration portal (protected by Cloudflare Access + JWT check in the Worker)
+# Local development: `npx wrangler dev` (see README.md). Nothing here is created remotely until you run the
+# provisioning commands in README.md.
+name = "essamshaaban-engagement"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = false          # no *.workers.dev URL; only the custom domains below
+preview_urls = false
+
+# Custom domains (Cloudflare creates the DNS records and certificates on first deploy).
+routes = [
+  { pattern = "api.essamshaaban.com", custom_domain = true },
+  { pattern = "admin.essamshaaban.com", custom_domain = true },
+]
+
+# Admin portal files are bundled into the Worker as text.
+rules = [{ type = "Text", globs = ["**/admin-ui/*.html", "**/admin-ui/*.css", "**/admin-ui/*.js"], fallthrough = false }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "engagement"
+database_id = "b37b38c5-f309-4b93-a767-bec8a9611b7f"   # production database, created 2026-12-06 (region ENAM)
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]       # daily at 03:17 UTC: retention cleanup + content sync
+
+[observability]
+enabled = true
+
+# Keep the Worker's own console logs (they contain no personal data) but turn off automatic per-request invocation
+# logs, which would otherwise record request metadata such as the visitor IP (CF-Connecting-IP) and the admin
+# Access JWT. Raw IP addresses are never stored by this system.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[vars]
+ENVIRONMENT = "production"
+SITE_ORIGINS = "https://essamshaaban.com"              # comma-separated origins allowed to call the public API
+API_HOST = "api.essamshaaban.com"
+ADMIN_HOST = "admin.essamshaaban.com"
+CONTENT_MANIFEST_URL = "https://essamshaaban.com/engagement-content.json"
+ACCESS_TEAM_DOMAIN = "mute-cell-340d.cloudflareaccess.com"         # Zero Trust team domain (issuer https://mute-cell-340d.cloudflareaccess.com)
+ACCESS_AUD = "9286fadca5f7b4ee7648f80c8775826d28fe4adf50784474d22931c89e0b259a"  # "Essam Website Administration" AUD tag
+AUTHOR_NAME = "Essam Shaaban"
+TURNSTILE_HOSTNAMES = "essamshaaban.com"
+RETENTION_DAYS = "395"                                   # individual view events; daily totals are kept
+NEWSLETTER_ENABLED = "false"                             # Sender.net integration is prepared but disabled
+
+# Secrets (never in this file or in GitHub). Set with `npx wrangler secret put <NAME>`:
+#   VISITOR_SALT      random 32+ bytes; keys the pseudonymous browser hashes
+#   IP_SALT           random 32+ bytes; keys the daily-rotating rate-limit hashes
+#   CSRF_SECRET       random 32+ bytes; signs admin CSRF tokens
+#   TURNSTILE_SECRET  Turnstile widget secret key
+#   ADMIN_EMAILS      comma-separated administrator email addresses (must match the Access policy)
+#   SENDER_API_TOKEN  (optional, only when the newsletter is enabled later)
+# Local development reads them from engagement/.dev.vars (git-ignored); see .dev.vars.example.

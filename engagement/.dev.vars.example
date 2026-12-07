@@ -1,0 +1,14 @@
+# Local development values for `npx wrangler dev` (copy to .dev.vars; never commit .dev.vars).
+# The test runner (node test/run.mjs) writes its own temporary .dev.vars and restores yours afterwards.
+ENVIRONMENT=development
+SITE_ORIGINS=http://localhost:4321
+CONTENT_MANIFEST_URL=http://localhost:4321/engagement-content.json
+VISITOR_SALT=dev-visitor-salt-change-me-0123456789
+IP_SALT=dev-ip-salt-change-me-0123456789
+CSRF_SECRET=dev-csrf-secret-change-me-0123456789
+# Cloudflare Turnstile test secret that always passes (pair with site key 1x00000000000000000000AA)
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+ADMIN_EMAILS=admin@example.test
+ACCESS_TEAM_DOMAIN=dev.cloudflareaccess.test
+ACCESS_AUD=dev-audience
+# ACCESS_JWKS={"keys":[...]}   (public keys used to verify locally generated admin tokens; development only)

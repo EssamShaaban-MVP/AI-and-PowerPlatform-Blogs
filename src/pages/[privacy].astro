@@ -1,0 +1,64 @@
+---
+// Privacy Notice for the Website Engagement System, published at /privacy/ only while engagement is enabled
+// (src/data/engagement.ts), so the site never describes features that are not live. Keep it in sync with the
+// Worker in /engagement (retention periods, data fields) whenever either changes.
+import Base from '../layouts/Base.astro';
+import { engagement } from '../data/engagement';
+import { site } from '../data/site';
+import EngagementAssets from '../components/EngagementAssets.astro';
+export function getStaticPaths() {
+  return engagement.enabled ? [{ params: { privacy: 'privacy' } }] : [];
+}
+const updated = 'December 6, 2026';
+const email = site.links.email;
+---
+<Base title="Privacy Notice | Essam Shaaban" description="How essamshaaban.com counts views, stores Loves and handles comments, and the choices you have." contact={false}>
+<article class="container privacy section">
+  <h1>Privacy Notice</h1>
+  <p>Last updated: {updated}</p>
+  <p>This notice explains what information essamshaaban.com processes when you read articles, use tools, press <strong>Love</strong> or post a comment. You don't need an account or an email address for any of this. The site has no advertising, doesn't sell data, doesn't use browser fingerprinting and doesn't set engagement cookies.</p>
+
+  <h2>Your choice: visitor statistics</h2>
+  <p>Every page opening is counted anonymously, whatever you choose here; declining changes nothing about how views are counted. To also estimate how many <em>different</em> readers visit (and how often they return), this browser can keep a random <strong>visitor-statistics identifier</strong>. That's off unless you turn it on here, and switching it off deletes the identifier from this browser straight away.</p>
+  <div class="eng-consent" data-eng-consent data-eng-api={engagement.apiBase} hidden>
+    <label><input type="checkbox" /> <span>Allow visitor statistics in this browser</span></label>
+    <p data-eng-consent-msg role="status" aria-live="polite"></p>
+    <button type="button" class="eng-btn-sm" data-eng-clear>Remove the visitor-statistics identifier</button>
+    <button type="button" class="eng-btn-sm" data-eng-clear-love>Remove the Love identifier</button>
+  </div>
+  <noscript><p>This setting needs JavaScript. Without JavaScript, nothing is counted.</p></noscript>
+  <p>If your browser sends a Global Privacy Control or Do Not Track signal, visitor statistics stay off.</p>
+
+  <h2>What is processed and why</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Feature</th><th scope="col">What is stored</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><td>Page views</td><td>Which article or tool was opened, when, and a random number created for that single page opening (so a retry isn't counted twice). Nothing is stored in your browser for this.</td><td>Public view counts and anonymous totals.</td></tr>
+      <tr><td>Visitor statistics (only if you allow it)</td><td>A random visitor-statistics identifier in your browser's local storage (<code>eng-visitor-id</code>), sent only with page views. The server stores only a keyed, one-way code derived from it, never the identifier itself.</td><td>Estimate unique and returning readers. Seen only by the site owner, as totals and short pseudonymous labels.</td></tr>
+      <tr><td>Love</td><td>A separate random Love identifier in your browser's local storage (<code>eng-reaction-id</code>), created only when you first press Love or report a comment. It isn't the visitor-statistics identifier, is never sent with page views and isn't used for statistics. The server stores a keyed one-way code for each item you Love, computed differently from statistics codes so the two can't be matched.</td><td>One Love per browser per item, and so you can undo it. Only the total is public. This identifier is needed for the Love button to work, so it isn't covered by the statistics choice; you can remove it with the button above.</td></tr>
+      <tr><td>Comments</td><td>The display name and text you submit, and when. Names are self-reported and not verified.</td><td>Comments are reviewed before publication. Approved comments and names are public.</td></tr>
+      <tr><td>Reports</td><td>The reason you chose and a keyed one-way code (from the Love identifier) that prevents duplicate reports.</td><td>Flag comments for review.</td></tr>
+      <tr><td>Abuse protection</td><td>Your IP address is used briefly to apply rate limits but isn't stored. Rate-limit records hold only a keyed code that changes every day.</td><td>Prevent spam and abuse.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Spam protection (Cloudflare Turnstile)</h2>
+  <p>The comment form uses Cloudflare Turnstile to tell people from automated spam. It loads only when you reach or use the comment form. Cloudflare processes technical signals for this check under its own <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>.</p>
+
+  <h2>How long data is kept</h2>
+  <ul>
+    <li>Individual view records: about 13 months (395 days). After that only daily totals per article or tool remain.</li>
+    <li>Visitor-statistics records: deleted 395 days after the browser's last counted visit.</li>
+    <li>Rejected, spam and deleted comments: removed after 90 days.</li>
+    <li>Approved comments: kept while the article or tool is online, unless you ask for removal.</li>
+    <li>Rate-limit records: deleted after 2 days.</li>
+  </ul>
+
+  <h2>Who processes the data</h2>
+  <p>The website is hosted on GitHub Pages. The engagement service (counters, Love, comments) runs on Cloudflare Workers with a Cloudflare D1 database, and Cloudflare Turnstile protects the comment form. Access to the administration portal is limited to the site owner.</p>
+
+  <h2>Your rights and requests</h2>
+  <p>You can remove either identifier at any time with the buttons above or by clearing this site's data in your browser. Because the server only holds one-way codes, removing an identifier means past Loves or statistics can't be linked to your browser again (existing Loves stay in the totals). To correct or remove a comment you wrote, email <a href={`mailto:${email}`}>{email}</a> with a link to the page and the comment's name and date.</p>
+</article>
+</Base>
+<EngagementAssets />

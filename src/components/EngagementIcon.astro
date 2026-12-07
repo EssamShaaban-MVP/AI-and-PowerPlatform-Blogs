@@ -1,0 +1,10 @@
+---
+// Small line icons for the engagement counters (eye = views, heart = Love, speech bubble = comments).
+interface Props { name: 'eye' | 'heart' | 'comment' }
+const { name } = Astro.props;
+---
+<svg class={`eng-ico eng-ico-${name}`} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {name === 'eye' && <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>}
+  {name === 'heart' && <path class="eng-heart-path" d="M12 20.3s-7.8-4.6-9.3-9.6C1.7 7.3 3.9 4.2 7.2 4.2c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.5 3.1 4.5 6.5-1.5 5-9.3 9.6-9.3 9.6Z" />}
+  {name === 'comment' && <path d="M20.5 11.6c0 4.2-3.8 7.4-8.5 7.4-1.2 0-2.3-.2-3.3-.6L3.5 20l1.4-3.9C4 14.8 3.5 13.3 3.5 11.6 3.5 7.4 7.3 4.2 12 4.2s8.5 3.2 8.5 7.4Z" />}
+</svg>

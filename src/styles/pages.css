@@ -1409,3 +1409,4 @@ a.tl-card:hover .tl-open-ico,a.tl-card:focus-visible .tl-open-ico{transform:tran
 @media (max-width:900px){.pp-body{grid-template-columns:1fr;gap:20px}.pp-toc{position:static}.pp-toc ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.pp-cols,.pp-facts{grid-template-columns:1fr}.pp-facts div:nth-child(odd){border-right:0}.pp-table tbody th{white-space:normal}.pp-flow{padding:10px}}
 @media (prefers-reduced-motion:reduce){.pp-card{transition:none}.pp-card:hover{transform:none}}
+.footer-privacy{color:inherit;text-decoration:underline;text-underline-offset:3px}.footer-privacy:hover{color:var(--text-1)}
