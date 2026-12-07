@@ -9,7 +9,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/generate-thumbs.mjs && astro build",
+    "build": "node scripts/generate-thumbs.mjs && astro build && node scripts/indexnow/cli.mjs state",
+    "test:indexnow": "node --test \"scripts/indexnow/*.test.mjs\"",
+    "indexnow": "node scripts/indexnow/cli.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "og": "node scripts/generate-og.mjs",

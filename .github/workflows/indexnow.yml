@@ -1,0 +1,127 @@
+name: IndexNow
+
+# Notifies IndexNow (Bing and the other participating engines) about new, updated and removed pages.
+#
+# Reliability model (scripts/indexnow/README.md):
+#   - live state:     /indexnow-state.json of the version in production (written by every site build)
+#   - notified state: notified-state.json on the `indexnow-state` branch = what IndexNow last accepted (200/202)
+#   Every run submits the difference and advances the notified state only for accepted URLs, so anything missed
+#   (cancelled run, API outage, exhausted retries, stale or unavailable state, deleted pages) stays pending and is
+#   recovered automatically by the next run. Runs never touch the website deployment.
+on:
+  # After every successful production deployment.
+  workflow_run:
+    workflows: ["Deploy Astro to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  # Daily safety net: retries anything still pending even when nothing new is deployed.
+  schedule:
+    - cron: '41 4 * * *'
+  # Fallbacks and the one-time initial submission.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: auto = reconcile now; dry-run = preview; initial = one-time full submission; urls = notify specific URLs
+        type: choice
+        options: [auto, dry-run, initial, urls]
+        default: dry-run
+      urls:
+        description: For mode=urls - comma or space separated https://essamshaaban.com/... URLs
+        type: string
+        default: ''
+      confirm:
+        description: Type SUBMIT to send in mode=initial or mode=urls
+        type: string
+        default: ''
+
+permissions: {}
+
+# Exactly one notification run at a time, never cancelled mid-run, so the notified state is never overwritten by an
+# overlapping run. A queued run may be superseded by a newer one; nothing is lost because every run reconciles the
+# complete live state against the notified state.
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    # Deployment-triggered runs only for successful deployments of main (production did not change otherwise).
+    # Trusted deployments only: successful, of main, from this repository (the deploy workflow has no PR trigger).
+    if: >-
+      github.event_name != 'workflow_run' || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # read the scripts and update the indexnow-state branch (GITHUB_TOKEN only)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/indexnow
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Load the notified state
+        run: |
+          if git fetch --depth=1 origin indexnow-state 2>/dev/null; then
+            git show FETCH_HEAD:notified-state.json > "$RUNNER_TEMP/notified.json"
+            echo "Notified state loaded ($(grep -c '"https://' "$RUNNER_TEMP/notified.json") URLs)."
+          else
+            echo "No notified state yet (the initial submission has not been made)."
+          fi
+
+      - name: Notify
+        id: notify
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
+          URLS: ${{ inputs.urls }}
+          CONFIRM: ${{ inputs.confirm }}
+          EXPECT_COMMIT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+        run: |
+          NOTIFIED="$RUNNER_TEMP/notified.json"; NEXT="$RUNNER_TEMP/next.json"
+          case "$MODE" in
+            auto)    node scripts/indexnow/cli.mjs notify --mode auto --notified "$NOTIFIED" --expect-commit "$EXPECT_COMMIT" --out-state "$NEXT" ;;
+            dry-run) node scripts/indexnow/cli.mjs notify --mode dry-run --notified "$NOTIFIED" --live-attempts 1 ;;
+            initial)
+              if [ "$CONFIRM" != "SUBMIT" ]; then echo "::error title=IndexNow::Type SUBMIT to run the initial submission."; exit 1; fi
+              node scripts/indexnow/cli.mjs notify --mode initial --confirm --notified "$NOTIFIED" --out-state "$NEXT" --live-attempts 1 ;;
+            urls)
+              if [ "$CONFIRM" = "SUBMIT" ]; then node scripts/indexnow/cli.mjs manual --urls "$URLS" --confirm --strict
+              else node scripts/indexnow/cli.mjs manual --urls "$URLS"; fi ;;
+            *) echo "::error::Unknown mode $MODE"; exit 1 ;;
+          esac
+
+      # Writes a single-file commit (notified-state.json only) with git plumbing; never a force push. If the push is
+      # rejected, nothing is lost: the accepted URLs are simply resubmitted by the next run.
+      # Pushes made with GITHUB_TOKEN do not trigger workflows, and no workflow listens to this branch.
+      - name: Save the notified state
+        if: steps.notify.outputs.advanced == 'true'
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          MESSAGE: "IndexNow: notified state after ${{ steps.notify.outputs.status }} (${{ github.event_name }})"
+        run: |
+          BLOB=$(git hash-object -w "$RUNNER_TEMP/next.json")
+          TREE=$(printf '100644 blob %s\tnotified-state.json\n' "$BLOB" | git mktree)
+          if git fetch --depth=1 origin indexnow-state 2>/dev/null; then
+            COMMIT=$(git commit-tree "$TREE" -p FETCH_HEAD -m "$MESSAGE")
+          else
+            COMMIT=$(git commit-tree "$TREE" -m "$MESSAGE")
+          fi
+          git push origin "$COMMIT:refs/heads/indexnow-state"
+          echo "Notified state saved ($COMMIT)."
+
+      - name: Report failed notifications
+        if: steps.notify.outputs.status == 'failed' || steps.notify.outputs.status == 'partial'
+        run: |
+          echo "::error title=IndexNow::Some URLs were not accepted. They remain pending and are retried automatically on the next run (next deployment or the daily schedule)."
+          exit 1
