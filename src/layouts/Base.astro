@@ -35,9 +35,7 @@ const links = pages.filter(p => !p.hidden).map(p => [p.name, p.path, !!p.soon, p
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = abs(image);
 const current = Astro.url.pathname.replace(base.replace(/\/$/, ''), '') || '/';
-// Articles ('/#writing') is a section of the home page: it is current on article pages (/blog/...); on the home page
-// the scroll tracking script below switches between Home and Articles.
-const isCurrent = (path: string) => path === '/' ? current === '/' : path === '/#writing' ? current.startsWith('/blog/') : current.startsWith(path);
+const isCurrent = (path: string) => path === '/' ? current === '/' : current.startsWith(path);
 // Every page carries the WebSite entity; pages add their own entities through `jsonLd`.
 const ld = JSON.stringify(graph(website, ...jsonLd)).replace(/</g, '\\u003c');
 const verify = site.seo ?? {};
@@ -185,26 +183,6 @@ if (deskNav && pill) {
   movePill();
 }
 
-// Home page: highlight "Articles" in the menu while the articles section is on screen, "Home" otherwise.
-const writing = document.getElementById('writing');
-if (writing) {
-  const menuLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a, .mobile-nav a'));
-  const homeLinks = menuLinks.filter(a => { const u = new URL(a.href); return u.hash === '' && u.pathname === location.pathname; });
-  const articleLinks = menuLinks.filter(a => new URL(a.href).hash === '#writing');
-  const mark = (inArticles: boolean) => {
-    articleLinks.forEach(a => inArticles ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    homeLinks.forEach(a => inArticles ? a.removeAttribute('aria-current') : a.setAttribute('aria-current', 'page'));
-  };
-  let lockUntil = 0;   // after a menu click, keep the clicked tab selected while the page smooth-scrolls to it
-  const update = () => { if (Date.now() >= lockUntil) mark(writing.getBoundingClientRect().top < innerHeight * 0.4); };
-  articleLinks.forEach(a => a.addEventListener('click', () => { lockUntil = Date.now() + 1200; mark(true); }));
-  homeLinks.forEach(a => a.addEventListener('click', () => { lockUntil = Date.now() + 1200; mark(false); }));
-  let ticking = false;
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } }, { passive: true });
-  addEventListener('resize', update);
-  addEventListener('scrollend', () => { lockUntil = 0; update(); });
-  update();
-}
 // Scroll reveals, part 2 (part 1, in <head>, tagged the elements with .rv / data-rv as the page loaded): each element
 // eases in once as it reaches the screen. Elements that come into view together and share a parent follow one another
 // (90ms apart, up to 6 steps), so a heading leads its text and a row of cards arrives in sequence; something arriving

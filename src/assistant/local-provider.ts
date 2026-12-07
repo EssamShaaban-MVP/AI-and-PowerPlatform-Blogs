@@ -93,7 +93,7 @@ export class LocalProvider implements ResponseProvider {
     return this.fallback(ctx);
   }
 
-  private articlesLink(idx: Index): ReplyLink { return pageLink(idx, 'Articles') ?? { label: 'All articles', url: idx.base + '/#writing' }; }
+  private articlesLink(idx: Index): ReplyLink { return pageLink(idx, 'Articles') ?? { label: 'All articles', url: idx.base + '/blog/' }; }
 
   private help(ctx: Context): Reply {
     return { intent: 'help', matched: 0, suggestions: contextualSuggestions(ctx), text: 'I\'m a website assistant. I can search the technical articles, show the latest ones, and answer questions about expertise, projects, certifications, community work and how to get in touch.\nI only use the public content of this website.' };
