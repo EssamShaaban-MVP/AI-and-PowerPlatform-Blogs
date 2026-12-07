@@ -1,0 +1,134 @@
+# Voilà AI Worker: the website assistant's AI and knowledge-retrieval backend (separate from the engagement Worker).
+#
+# Production: Worker essamshaaban-voila at https://ai.essamshaaban.com/ (deployed 2026-12-07). See voila/README.md, "Deployment".
+#
+#   Local development (no Cloudflare account or model needed):  npm run voila:dev      (uses [env.local])
+#   Production deploy (after approval):                          npx wrangler deploy -c voila/wrangler.toml
+name = "essamshaaban-voila"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+
+# Custom domain (Cloudflare creates the DNS record and certificate). Approved 2026-12-07; first deployed 2026-12-07.
+routes = [{ pattern = "ai.essamshaaban.com", custom_domain = true }]
+
+# Workers AI (Free plan: 10,000 neurons/day included; requests beyond that fail — they are not billed on Workers Free).
+[ai]
+binding = "AI"
+
+# Daily hard budget + concurrency guard (one SQLite-backed Durable Object; available on Workers Free).
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetGuard"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BudgetGuard"]
+
+# Per-visitor rate limits (Workers Rate Limiting API; approximate, per Cloudflare location).
+[[ratelimits]]
+name = "RL_BURST"
+namespace_id = "41001"
+simple = { limit = 3, period = 10 }
+
+[[ratelimits]]
+name = "RL_MINUTE"
+namespace_id = "41002"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true
+
+# Console logs contain route/mode labels only (never message text). Per-request invocation logs would record request
+# metadata such as the visitor IP, so they stay off, as in the engagement Worker.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[vars]
+ENVIRONMENT = "production"
+SITE_ORIGINS = "https://essamshaaban.com"
+SITE_URL = "https://essamshaaban.com"
+KNOWLEDGE_URL = "https://essamshaaban.com/voila/knowledge.json"
+AI_ENABLED = "true"
+MCP_ENABLED = "true"
+ADVISOR_ENABLED = "true"
+ANALYTICS_ENABLED = "false"          # Voilà Insights: future phase, not implemented
+STREAM_MODEL = "false"               # non-streaming: ~25–30 ms Worker CPU per answer vs 40–120 ms streaming (measured in production)
+MODEL = "@cf/zai-org/glm-4.7-flash"     # chosen by the live evaluation of 2026-12-07 (voila/eval/results/); runner-up: @cf/google/gemma-4-26b-a4b-it
+DAILY_NEURON_BUDGET = "8000"         # below the 10,000/day free allocation, leaving headroom for other Workers AI use
+DAILY_AI_ANSWERS = "250"           # measured ≈ 26 neurons per answer; the neuron cap above is the binding limit
+MAX_CONCURRENT = "4"
+VISITOR_PER_MINUTE = "6"            # strict, enforced in the BudgetGuard Durable Object (the binding below is approximate)
+VISITOR_DAILY_ANSWERS = "30"        # per visitor (keyed hash of IP + UTC day): one visitor can use at most ~15 % of the budget
+MAX_OUTPUT_TOKENS = "700"
+# Secret (never in this file): VISITOR_KEY — random HMAC key for visitor hashes (`npx wrangler secret put VISITOR_KEY -c voila/wrangler.toml`).
+
+# ---- Local development: no Workers AI binding (answers come from MOCK_AI), knowledge from the local preview ----
+[env.local]
+name = "essamshaaban-voila-local"
+[env.local.vars]
+ENVIRONMENT = "development"
+SITE_ORIGINS = "http://127.0.0.1:4321,http://localhost:4321"
+SITE_URL = "https://essamshaaban.com"
+KNOWLEDGE_URL = "http://127.0.0.1:4321/voila/knowledge.json"
+AI_ENABLED = "true"
+MCP_ENABLED = "true"
+ADVISOR_ENABLED = "true"
+ANALYTICS_ENABLED = "false"
+MOCK_AI = "true"
+MODEL = "@cf/zai-org/glm-4.7-flash"
+DAILY_NEURON_BUDGET = "8000"
+DAILY_AI_ANSWERS = "150"
+MAX_CONCURRENT = "4"
+MAX_OUTPUT_TOKENS = "700"
+
+[[env.local.durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetGuard"
+
+[[env.local.ratelimits]]
+name = "RL_BURST"
+namespace_id = "41001"
+simple = { limit = 3, period = 10 }
+
+[[env.local.ratelimits]]
+name = "RL_MINUTE"
+namespace_id = "41002"
+simple = { limit = 10, period = 60 }
+
+# ---- Model evaluation (needs `wrangler login`; uses real Workers AI inference within the free allocation) ----
+[env.eval]
+name = "essamshaaban-voila-eval"
+[env.eval.ai]
+binding = "AI"
+[env.eval.vars]
+ENVIRONMENT = "development"
+SITE_ORIGINS = "http://127.0.0.1:4321,http://localhost:4321"
+SITE_URL = "https://essamshaaban.com"
+KNOWLEDGE_URL = "http://127.0.0.1:4321/voila/knowledge.json"
+AI_ENABLED = "true"
+MCP_ENABLED = "true"
+ADVISOR_ENABLED = "true"
+ANALYTICS_ENABLED = "false"
+MOCK_AI = "false"
+MODEL = "@cf/zai-org/glm-4.7-flash"
+DAILY_NEURON_BUDGET = "3000"
+DAILY_AI_ANSWERS = "60"
+MAX_CONCURRENT = "2"
+MAX_OUTPUT_TOKENS = "700"
+
+[[env.eval.durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetGuard"
+
+[[env.eval.ratelimits]]
+name = "RL_BURST"
+namespace_id = "41001"
+simple = { limit = 3, period = 10 }
+
+[[env.eval.ratelimits]]
+name = "RL_MINUTE"
+namespace_id = "41002"
+simple = { limit = 30, period = 60 }

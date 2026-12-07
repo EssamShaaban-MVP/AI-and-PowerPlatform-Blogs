@@ -16,7 +16,12 @@
     "check": "astro check",
     "og": "node scripts/generate-og.mjs",
     "thumbs": "node scripts/generate-thumbs.mjs",
-    "check:links": "node scripts/check-pattern-links.mjs"
+    "check:links": "node scripts/check-pattern-links.mjs",
+    "voila:test": "node --import ./voila/test/ts-resolve.mjs --test \"voila/test/*.test.ts\"",
+    "voila:check": "tsc -p voila/tsconfig.json",
+    "voila:dev": "wrangler dev -c voila/wrangler.toml --env local --ip 127.0.0.1 --port 8788",
+    "voila:live-mcp": "node voila/tools/live-mcp.ts",
+    "voila:eval": "node voila/tools/eval.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

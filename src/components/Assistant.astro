@@ -1,13 +1,30 @@
 ---
 // Floating website assistant: a waving robot, an optional greeting bubble (dismissible) and, on click, the chat.
-// Only this markup and a tiny script load up front; the chat code, panel styles and the knowledge index are
-// fetched the first time the visitor opens the assistant (see src/assistant/).
+// Only this markup and a tiny script load up front; the chat code, panel styles and the site index are fetched the
+// first time the visitor opens the assistant (see src/assistant/). Nothing contacts an AI service until the visitor
+// sends a question, and only when PUBLIC_VOILA_API is configured (src/data/assistant.ts).
+//
+// Page context for context-aware suggestions and answers: derived here from the URL at build time (never from the
+// DOM or visitor data): page type and, for articles, patterns and tools, their id.
 import AssistantRobot from './AssistantRobot.astro';
 import { assistant } from '../data/assistant';
+import { engagement } from '../data/engagement';
 import '../styles/assistant.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(base.length).replace(/\/?$/, '/');
+const seg = path.split('/').filter(Boolean);
+const [pageType, pageId] =
+  path === '/' ? ['home', ''] :
+  seg[0] === 'blog' && seg[1] && !/^\d+$/.test(seg[1]) && seg[1] !== 'page' ? ['article', seg[1]] :
+  seg[0] === 'blog' ? ['blog', ''] :
+  seg[0] === 'tools' && seg[1] === 'agent-orchestration' && seg[2] ? ['pattern', seg[2]] :
+  seg[0] === 'tools' && seg[1] === 'agentic-ai-patterns' && !seg[2] ? ['explorer', ''] :
+  seg[0] === 'tools' && seg[1] ? ['tool', seg[1]] :
+  seg[0] === 'tools' ? ['tools', ''] :
+  seg[0] === 'credentials' ? ['credentials', ''] :
+  seg[0] === 'about' ? ['about', ''] : ['other', ''];
 ---
-<div class="assistant" id="assistant" data-index={`${base}/assistant-index.json`} data-name={assistant.name}>
+{assistant.enabled && <div class="assistant" id="assistant" data-index={`${base}/assistant-index.json`} data-knowledge={`${base}/voila/search.json`} data-privacy={engagement.enabled ? `${base}/privacy/` : `${base}/`} data-api={assistant.apiBase} data-page-type={pageType} data-page-id={pageId} data-name={assistant.name}>
   <div class="assistant-bubble" hidden>
     <button class="assistant-bubble-main" type="button" aria-label={`${assistant.greeting} ${assistant.tagline} Open the assistant.`}>
       <strong>{assistant.greeting}</strong>
@@ -22,9 +39,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <button class="assistant-launcher" type="button" aria-label={`Open ${assistant.name}, the website assistant`} aria-haspopup="dialog" aria-expanded="false" title={`Ask ${assistant.name}`}>
     <AssistantRobot />
   </button>
-</div>
+</div>}
 <script>
-  const root = document.getElementById('assistant') as HTMLElement;
+  const root = document.getElementById('assistant') as HTMLElement | null;
+  if (root) { // absent when PUBLIC_VOILA_ENABLED=false
   const btn = root.querySelector('.assistant-launcher') as HTMLButtonElement;
   const bubble = root.querySelector('.assistant-bubble') as HTMLElement;
 
@@ -121,4 +139,5 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     hideTimer = window.setTimeout(hideBubble, 16000);
     chime();
   }, 1600);
+  }
 </script>

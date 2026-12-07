@@ -9,6 +9,9 @@ import { mvp, certifications } from '../data/credentials';
 import { impact } from '../data/impact';
 import { areas, tech } from '../data/expertise';
 import { pages } from '../data/nav';
+import { patternCatalog } from '../data/agentic-patterns';
+import { availableTools, toolPath } from '../data/tools';
+import { patternPath, explorerPath } from '../lib/pattern-pages';
 import type { Index } from '../assistant/types';
 
 export async function GET() {
@@ -48,6 +51,9 @@ export async function GET() {
     technologies: tech.map(t => t[0]),
     projects: projects.map(p => ({ title: p.title, type: p.type, description: p.description, tags: [...p.tags] })),
     certifications: certifications.map(c => ({ code: c.code!, title: c.name, prefix: '', issuer: c.issuer, level: c.level ?? '', status: c.status, earned: c.issued, expires: c.expires ?? null, retired: c.retired ?? null })),
+    patterns: patternCatalog.map(p => ({ id: p.id, slug: p.slug, title: p.title, tab: p.tab, kind: p.kind, desc: p.desc, use: p.use, url: url(patternPath(p)), explorerUrl: url(explorerPath(p)) })),
+    tools: availableTools.map(t => ({ id: t.id, name: t.name, tagline: t.tagline, url: url(toolPath(t)) })),
+    knowledgeUrl: url('/voila/search.json'),
     links: {
       linkedin: opt(site.links.linkedin),
       email: opt(site.links.email),
