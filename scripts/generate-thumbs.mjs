@@ -28,3 +28,23 @@ for (const cover of new Set(covers)) {
   made++;
 }
 console.log(`thumbnails: ${made} written, ${skipped} up to date`);
+
+// Right-sized variants for images that are displayed much smaller than their files (pages pick them up only when the
+// file exists, via src/lib/images.ts):
+//   - raster credential badges: 48px (hero chips, shown at 22px) and 240px (credentials page, shown at up to 120px)
+//   - the hero portrait: an 800px step between the existing 600px and 1040px files (phones need about 770px)
+const variants = [];
+for (const f of fs.readdirSync(path.join(pub, 'badges')).filter(n => /\.(png|jpe?g|webp)$/i.test(n))) {
+  for (const size of [48, 240]) variants.push([`badges/${f}`, `thumbs/badges/${f.replace(/\.[a-z0-9]+$/i, '')}-${size}.webp`, { width: size, height: size, fit: 'inside' }]);
+}
+variants.push(['essam-shaaban-cutout.webp', 'thumbs/essam-shaaban-cutout-800.webp', { width: 800 }]);
+let vMade = 0, vSkipped = 0;
+for (const [from, to, resize] of variants) {
+  const src = path.join(pub, from), out = path.join(pub, to);
+  if (!fs.existsSync(src)) continue;
+  if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs) { vSkipped++; continue; }
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  await sharp(src).resize({ ...resize, withoutEnlargement: true }).webp({ quality: 82, effort: 6, alphaQuality: 90 }).toFile(out);
+  vMade++;
+}
+console.log(`image variants: ${vMade} written, ${vSkipped} up to date`);

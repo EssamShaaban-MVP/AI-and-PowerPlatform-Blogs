@@ -1,5 +1,5 @@
 ---
-// Agentic AI Pattern Explorer (Home page): a 3D robot team (Three.js / WebGL) simulating 20 orchestration and agentic
+// Agentic AI Pattern Explorer (tool page /tools/agentic-ai-patterns/): a 3D robot team (Three.js / WebGL) simulating 20 orchestration and agentic
 // workflow patterns. Each pattern has its own 3D choreography and its own workflow diagram (inline SVG); both run on
 // one timeline, so the diagram's moving tokens always show what the robots are doing.
 // - Patterns 1–5 are the Microsoft Agent Framework orchestrations. The others are broader architectures, reasoning
@@ -803,9 +803,14 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
     let kick = () => {};                                                          // (re)starts the render loop once ready
     const fail = () => { const sec = host.closest<HTMLElement>('section') ?? host; sec.hidden = true; };
 
-    // The 3D library is large and its first setup is CPU-heavy, so start only as the stage approaches the screen
-    // and the browser is idle: it never competes with the page's first load.
-    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 120));
+    // The 3D library is large and its first setup is CPU-heavy, so start only as the stage approaches the screen,
+    // after the page has finished loading, and when the browser is idle: it never competes with the page's first load.
+    const idle = (fn: () => void) => {
+      const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 200));
+      if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+    };
+    // Lets the browser handle input and paint between setup stages (one long task becomes several short ones).
+    const yieldToMain = () => new Promise<void>(r => setTimeout(r, 0));
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && !started) { started = true; idle(() => init().catch(fail)); }
@@ -828,12 +833,14 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.95;
+      await yieldToMain();
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       const room = new RoomEnvironment();
       scene.environment = pmrem.fromScene(room, 0.04).texture;                 // studio reflections
       pmrem.dispose(); (room as unknown as { dispose?: () => void }).dispose?.();
+      await yieldToMain();
 
       const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
       camera.position.set(0, 2.9, 12.5);

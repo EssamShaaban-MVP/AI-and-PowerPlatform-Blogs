@@ -1409,4 +1409,10 @@ a.tl-card:hover .tl-open-ico,a.tl-card:focus-visible .tl-open-ico{transform:tran
 @media (max-width:900px){.pp-body{grid-template-columns:1fr;gap:20px}.pp-toc{position:static}.pp-toc ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.pp-cols,.pp-facts{grid-template-columns:1fr}.pp-facts div:nth-child(odd){border-right:0}.pp-table tbody th{white-space:normal}.pp-flow{padding:10px}}
 @media (prefers-reduced-motion:reduce){.pp-card{transition:none}.pp-card:hover{transform:none}}
+/* Home teaser for the pattern explorer (src/components/PatternTeaser.astro) */
+.ag-teaser{margin-top:24px}
+.ag-teaser-more{border-style:dashed}
+.ag-teaser-go{margin-top:auto;font-size:14px;font-weight:700;color:var(--cyan)}
+.ag-teaser-more:hover .ag-teaser-go{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:640px){.ag-teaser{gap:10px}.ag-teaser .pp-card{padding:14px 16px}.ag-teaser .pp-card:not(.ag-teaser-more) .pp-card-kind{display:none}.ag-teaser .pp-card h3{padding-right:24px}}
 .footer-privacy{color:inherit;text-decoration:underline;text-underline-offset:3px}.footer-privacy:hover{color:var(--text-1)}

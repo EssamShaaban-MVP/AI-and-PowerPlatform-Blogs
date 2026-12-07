@@ -1,0 +1,48 @@
+---
+// Home-page teaser for the Agentic AI Pattern Explorer: the section heading, the five Microsoft Agent Framework
+// orchestrations as cards (each links to its reference page), and links to the interactive tool and the pattern hub.
+// The full interactive explorer (simulation, specs, compare) lives only on /tools/agentic-ai-patterns/, which keeps the
+// home page light: no 3D robot, no simulation code and no full pattern dataset in the home HTML.
+import { getTool, toolPath } from '../data/tools';
+import { patternCatalog, specById, SUPPORT_LABEL } from '../data/agentic-patterns';
+import { PATTERN_HUB, patternPath } from '../lib/pattern-pages';
+const tool = getTool('agentic-ai-patterns');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const featured = patternCatalog.map((p, i) => ({ p, n: i + 1 })).filter(x => x.p.group === 0);
+const others = patternCatalog.length - featured.length;
+---
+<div class="section-heading ag-heading">
+  <div>
+    <h2 id="ag-title">{tool.name}</h2>
+    <p class="ag-tagline">{tool.tagline}</p>
+    <ul class="ag-keys" aria-label="Pattern types">
+      <li class="is-maf"><b>1–5</b> Microsoft Agent Framework orchestrations</li>
+      <li><b>6–{patternCatalog.length}</b> Broader agentic AI architectural patterns</li>
+    </ul>
+    <p class="ag-sim-note">Every workflow is an interactive simulation with illustrative agents and sample data. No live AI agents or models are called.</p>
+  </div>
+</div>
+<ul class="pp-cards ag-teaser">
+  {featured.map(({ p, n }) => (
+    <li>
+      <a class="pp-card" href={base + patternPath(p)}>
+        <span class="pp-card-n">{n}</span>
+        <span class="pp-card-kind">{p.kind}</span>
+        <h3>{p.title}</h3>
+        <p>{p.desc}</p>
+        <span class:list={['ag-support', `is-${specById.get(p.id)!.support}`]}>{SUPPORT_LABEL[specById.get(p.id)!.support]}</span>
+      </a>
+    </li>
+  ))}
+  <li>
+    <a class="pp-card ag-teaser-more" href={base + PATTERN_HUB}>
+      <span class="pp-card-kind">6–{patternCatalog.length}</span>
+      <h3>{others} more agentic AI patterns</h3>
+      <p>Supervisor, router, planner–executor, evaluator loops and more, each with trade-offs and implementation guidance.</p>
+      <span class="ag-teaser-go">See all {patternCatalog.length} patterns <span aria-hidden="true">→</span></span>
+    </a>
+  </li>
+</ul>
+<div class="pp-actions">
+  <a class="button button-primary" href={base + toolPath(tool)}>Open the interactive explorer <span aria-hidden="true">→</span></a>
+</div>
