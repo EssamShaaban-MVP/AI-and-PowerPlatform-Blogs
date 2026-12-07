@@ -6,6 +6,8 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(), description: z.string(), date: z.coerce.date(),
+    // Optional genuine last-update date: set by hand only when the article's content really changes (never automatic).
+    updated: z.coerce.date().optional(),
     // One primary category from src/data/categories.ts; any number of free-form tags.
     category: z.enum(ARTICLE_CATEGORIES), cover: z.string().optional(),
     // Optional clickable areas over the cover image (percent of the image), e.g. a roadmap whose cards link out.

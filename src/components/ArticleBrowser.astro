@@ -1,0 +1,98 @@
+---
+// Searchable, filterable list of every published article (search, topic tag, category, grid/list view, paging), shared
+// by the home page (#writing) and the article index (/blog/). Markup and behaviour are identical on both pages.
+//   heading           render the "Technical Articles & Insights" section heading (the home page); /blog/ has its own H1
+//   cardHeadingLevel  heading level of each card title (3 under the home section heading, 2 under the /blog/ H1)
+import SectionHeading from './SectionHeading.astro';
+import BlogCard from './BlogCard.astro';
+import { usedCategories } from '../data/categories';
+interface Props { posts: any[]; heading?: boolean; cardHeadingLevel?: 2 | 3 }
+const { posts, heading = true, cardHeadingLevel = 3 } = Astro.props;
+// Every article is on the page; they are shown PAGE at a time with page buttons.
+const PAGE = 6;
+// Category filters: only categories with articles, in the order defined in src/data/categories.ts, counted from metadata.
+const categories = usedCategories(posts);
+const tags = [...new Set(posts.flatMap(p => p.data.tags))].sort((a, b) => a.localeCompare(b));
+---
+<section class="section container" id="writing">
+  {heading && <SectionHeading title="Technical Articles & Insights" subtitle="Practical implementation guides, enterprise architecture patterns, and technical insights across Agentic AI, Microsoft Foundry, Copilot Studio, Power Platform, and Azure."/>}
+  <div class="blog-controls">
+    <div class="blog-controls-row">
+      <label class="blog-search"><span aria-hidden="true">⌕</span><input type="search" id="home-search" placeholder="Search titles, descriptions, categories and tags..." aria-label="Search articles" /></label>
+      <label class="blog-select"><span>Topic</span>
+        <select id="home-tag" aria-label="Filter by topic tag"><option value="">All topics</option>{tags.map(t => <option value={t.toLowerCase()}>{t}</option>)}</select>
+      </label>
+    </div>
+    <div class="category-filters" role="group" aria-label="Filter articles by category">
+      <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{posts.length}</small></button>
+      {categories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
+    </div>
+    <div class="blog-status"><span id="home-count" role="status" aria-live="polite">Showing 1–{Math.min(PAGE, posts.length)} of {posts.length} articles</span><button type="button" class="blog-clear" id="home-clear" hidden>Clear filters</button>
+      <div class="view-toggle" role="group" aria-label="Article layout">
+        <button type="button" class="view-btn active" data-view="grid" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Grid</button>
+        <button type="button" class="view-btn" data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 4h18v3H3zm0 6.5h18v3H3zM3 17h18v3H3z"/></svg>List</button>
+      </div>
+    </div>
+  </div>
+  <div class="bgrid" id="home-posts">{posts.map((post, i) => <BlogCard post={post} tags={false} eager={i < 3} headingLevel={cardHeadingLevel} />)}</div>
+  <p id="home-empty" class="empty-results" hidden>No matching articles. Try another search, topic or category.</p>
+  <nav class="pager" id="home-pager" aria-label="Article pages" hidden></nav>
+</section>
+<script is:inline define:vars={{ PAGE }}>
+(function () {
+  var list = document.getElementById('home-posts');
+  var items = Array.prototype.slice.call(list.querySelectorAll('.bcard'));
+  var buttons = document.querySelectorAll('#writing .filter-button');
+  var search = document.getElementById('home-search'), tagSel = document.getElementById('home-tag');
+  var count = document.getElementById('home-count'), empty = document.getElementById('home-empty');
+  var pager = document.getElementById('home-pager'), clear = document.getElementById('home-clear');
+  var category = 'All', page = 1;
+  function pagerHtml(pages) {
+    var h = '<button type="button" class="pg-btn" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + ' aria-label="Previous page">&larr; Prev</button>';
+    for (var i = 1; i <= pages; i++) {
+      h += '<button type="button" class="pg-btn pg-num' + (i === page ? ' active' : '') + '" data-page="' + i + '"' + (i === page ? ' aria-current="page"' : '') + ' aria-label="Page ' + i + '">' + i + '</button>';
+    }
+    return h + '<button type="button" class="pg-btn" data-page="' + (page + 1) + '"' + (page === pages ? ' disabled' : '') + ' aria-label="Next page">Next &rarr;</button>';
+  }
+  function update() {
+    var term = search.value.toLowerCase().trim(), tag = tagSel.value;
+    var match = items.filter(function (el) {
+      return (category === 'All' || el.dataset.category === category) &&
+        (!tag || (el.dataset.tags || '').split('|').indexOf(tag) > -1) &&
+        (el.dataset.search || '').indexOf(term) > -1;
+    });
+    var pages = Math.max(1, Math.ceil(match.length / PAGE));
+    if (page > pages) page = pages;
+    var from = (page - 1) * PAGE, to = from + PAGE;
+    items.forEach(function (el) { var i = match.indexOf(el); el.hidden = !(i >= from && i < to); });
+    buttons.forEach(function (b) { var on = b.dataset.category === category; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    count.textContent = match.length ? 'Showing ' + (from + 1) + '–' + Math.min(to, match.length) + ' of ' + match.length + (match.length === 1 ? ' article' : ' articles') : 'No articles';
+    empty.hidden = match.length > 0;
+    pager.hidden = pages < 2;
+    pager.innerHTML = pages < 2 ? '' : pagerHtml(pages);
+    clear.hidden = !(category !== 'All' || term || tag);
+  }
+  var viewBtns = document.querySelectorAll('#writing .view-btn');
+  function setView(v) {
+    list.classList.toggle('is-list', v === 'list');
+    viewBtns.forEach(function (b) { var on = b.dataset.view === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    try { localStorage.setItem('blog-view', v); } catch (e) {}
+  }
+  viewBtns.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
+  try { if (localStorage.getItem('blog-view') === 'list') setView('list'); } catch (e) {}
+  function reset() { page = 1; update(); }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { category = b.dataset.category || 'All'; reset(); if (b.parentElement.scrollWidth > b.parentElement.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }); });
+  search.addEventListener('input', reset);
+  tagSel.addEventListener('input', reset);
+  clear.addEventListener('click', function () { category = 'All'; search.value = ''; tagSel.value = ''; reset(); });
+  pager.addEventListener('click', function (e) {
+    var b = e.target.closest('.pg-btn');
+    if (!b || b.disabled) return;
+    page = Number(b.dataset.page);
+    update();
+    var top = document.getElementById('home-posts').getBoundingClientRect().top + window.scrollY - 150;
+    window.scrollTo({ top: top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  update();
+})();
+</script>

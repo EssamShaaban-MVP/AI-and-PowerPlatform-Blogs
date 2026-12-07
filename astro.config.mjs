@@ -1,6 +1,26 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { soonPaths } from './src/data/nav.ts';
+import { patternCatalog, specById } from './src/data/agentic-patterns.ts';
+import { patternPath } from './src/lib/pattern-pages.ts';
+import { readdirSync, readFileSync } from 'node:fs';
+
+// Sitemap <lastmod> from genuine, hand-maintained dates only (never the build time):
+//   articles      frontmatter `updated:` when the content was really changed, otherwise the publication `date:`
+//   pattern pages the date their technical content was last reviewed (freshness.reviewed in agentic-patterns.ts)
+// Other pages get no lastmod rather than a guessed one.
+const lastmod = new Map();
+for (const file of readdirSync('./src/content/blog').filter(f => f.endsWith('.md'))) {
+  const fm = readFileSync(`./src/content/blog/${file}`, 'utf8').split('---')[1] ?? '';
+  if (/^draft:\s*true/m.test(fm)) continue;
+  const field = name => fm.match(new RegExp(`^${name}:\\s*['"]?(\\d{4}-\\d{2}-\\d{2})`, 'm'))?.[1];
+  const day = field('updated') ?? field('date');
+  if (day) lastmod.set(`/blog/${file.replace(/\.md$/, '')}/`, day);
+}
+for (const p of patternCatalog) {
+  const reviewed = specById.get(p.id)?.freshness?.reviewed;
+  if (reviewed) lastmod.set(patternPath(p), reviewed);
+}
 
 // Production lives at the root of the custom domain (GitHub Pages, custom domain set in the repository's Pages
 // settings). Every internal link, asset, canonical URL, sitemap, RSS and robots.txt entry is built from these two
@@ -9,7 +29,13 @@ export default defineConfig({
   site: 'https://essamshaaban.com',
   base: '/',
   // Pages marked `soon` in src/data/nav.ts are not open yet: keep them out of the sitemap.
-  integrations: [sitemap({ filter: (page) => !soonPaths.some((p) => new URL(page).pathname.endsWith(p)) })],
+  integrations: [sitemap({
+    filter: (page) => !soonPaths.some((p) => new URL(page).pathname.endsWith(p)),
+    serialize: (item) => {
+      const day = lastmod.get(new URL(item.url).pathname);
+      return day ? { ...item, lastmod: day } : item;
+    },
+  })],
   // The Certifications page is now Credentials; keep the old URL working (static meta-refresh page on GitHub Pages).
   // Expertise is now a section of the About page; keep the old URL working the same way.
   redirects: {

@@ -1,0 +1,34 @@
+---
+// Article index (/blog/): the canonical, crawlable list of every published article, with the same search, topic,
+// category, grid/list and paging experience as the home page's #writing section (src/components/ArticleBrowser.astro).
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleBrowser from '../../components/ArticleBrowser.astro';
+import { getCollection } from 'astro:content';
+import { abs, breadcrumbs, personRef } from '../../lib/seo';
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const trail: [string, string][] = [['Home', '/'], ['Articles', '/blog/']];
+const title = 'Technical Articles & Insights';
+const description = 'Practical guides and architecture insights on agentic AI, Microsoft Foundry, Copilot Studio, Power Apps and Power Automate from Microsoft MVP Essam Shaaban.';
+const url = abs('/blog/');
+---
+<Base
+  title="Articles on Agentic AI & Power Platform | Essam Shaaban"
+  description={description}
+  image="/og/blog.jpg"
+  imageAlt="Technical articles by Essam Shaaban"
+  jsonLd={[
+    breadcrumbs(trail),
+    { '@type': 'Blog', '@id': abs('/') + '#blog', url, name: `${title} | Essam Shaaban`, description, inLanguage: 'en-US', author: personRef, publisher: personRef },
+    { '@type': 'CollectionPage', '@id': url + '#page', url, name: title, description, isPartOf: { '@id': abs('/') + '#website' }, about: { '@id': abs('/') + '#blog' },
+      mainEntity: { '@type': 'ItemList', numberOfItems: posts.length,
+        itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.data.title, url: abs(`/blog/${p.id}/`) })) } },
+  ]}
+>
+<section class="container tl-page-head tl-landing-head" aria-labelledby="blog-title">
+  <Breadcrumbs items={trail} />
+  <h1 id="blog-title">{title}</h1>
+  <p class="tl-intro">Practical implementation guides, enterprise architecture patterns, and technical insights across Agentic AI, Microsoft Foundry, Copilot Studio, Power Platform, and Azure.</p>
+</section>
+<ArticleBrowser posts={posts} heading={false} cardHeadingLevel={2} />
+</Base>

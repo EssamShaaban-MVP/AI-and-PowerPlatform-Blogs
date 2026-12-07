@@ -39,7 +39,10 @@ const facts: { k: string; v: string; n?: number }[] = [
   { k: 'Predictability', v: `${s.predictability.level} · ${s.predictability.note}`, n: meterN(s.predictability.level) },
   { k: 'Scalability', v: s.scalability },
 ];
-const pageTitle = `${p.title}: trade-offs and implementation | Agentic AI patterns`;
+// Search titles stay within about 65 characters: '<Pattern>: when to use it | Agentic AI Patterns', or without the middle
+// phrase when that would be longer. The H1 and on-page text are unchanged.
+const fullTitle = `${p.title}: when to use it | Agentic AI Patterns`;
+const pageTitle = fullTitle.length <= 65 ? fullTitle : `${p.title} | Agentic AI Patterns`;
 ---
 <Base
   title={pageTitle}
