@@ -1,10 +1,10 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-07T04:51:56.046Z",
- "liveCommit": "2c9936a53ba5b9bd9fcc7c0d5a18af14dd5eda2f",
+ "notifiedAt": "2026-12-07T05:44:20.163Z",
+ "liveCommit": "086fa7673c57fe60698890e7225d74aa9c2ac1a7",
  "pages": {
-  "https://essamshaaban.com/": "a69ad84095708126e207b2d2f30c5a2f",
+  "https://essamshaaban.com/": "60f73fc4bcc37e58d69883e100ad0192",
   "https://essamshaaban.com/about/": "df014275eb92e175ff64c1e4a3384c45",
   "https://essamshaaban.com/blog/": "e7787b10694a63a022c0c599d4b9a8db",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "6f781d224d6bf524bd8e4514c86eb1b4",
@@ -37,7 +37,7 @@
   "https://essamshaaban.com/blog/trigger-cloud-flow-from-any-power-bi/": "87014cf7e9a1be681ba605e5bb8871e6",
   "https://essamshaaban.com/blog/unlocking-business-potential/": "386dabca4324d53c50d0c4bbcd4891d2",
   "https://essamshaaban.com/blog/use-text-generation-model-in-power-apps/": "c7918176c8d8ff2717707fa353fe1fc5",
-  "https://essamshaaban.com/credentials/": "ce1a211c8f59d979ec3312f5a592cc67",
+  "https://essamshaaban.com/credentials/": "e5f1e06718bb1adc315d04babc108415",
   "https://essamshaaban.com/privacy/": "4f0f88370b2f68e46d43817393660e83",
   "https://essamshaaban.com/tools/": "059e48b9d0d69eb441abe34250c6e62b",
   "https://essamshaaban.com/tools/agent-orchestration/": "02c37f057f8d3e478accb8997a409747",
