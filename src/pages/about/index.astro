@@ -42,10 +42,15 @@ const facts = [
 
 <section class="section container ab-story" id="about">
   <div class="ab-story-grid">
-    <blockquote class="ab-quote">
-      <p>Technology should make complex work feel <em>simple.</em></p>
-      <footer>My engineering philosophy</footer>
-    </blockquote>
+    <div class="ab-story-side">
+      <figure class="ab-photo">
+        <img src={url('/editorial/about-1200.webp')} srcset={`${url('/editorial/about-800.webp')} 800w, ${url('/editorial/about-1200.webp')} 1200w, ${url('/editorial/about-1600.webp')} 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 500px" alt="Studio portrait of Essam Shaaban" width="1600" height="1200" loading="lazy" decoding="async" />
+      </figure>
+      <blockquote class="ab-quote">
+        <p>Technology should make complex work feel <em>simple.</em></p>
+        <footer>My engineering philosophy</footer>
+      </blockquote>
+    </div>
     <div class="ab-story-copy">
       <p>My work focuses on <strong>secure architecture</strong>, <strong>thoughtful user experiences</strong>, data integration, and automation that supports real operational outcomes.</p>
       <p>I specialize in the Microsoft Power Platform and the evolving agentic AI ecosystem: from Dataverse-backed business apps to grounded, governed agents built with Microsoft Foundry and Copilot Studio.</p>

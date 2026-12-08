@@ -1,54 +1,129 @@
 ---
+// Home: an editorial gateway to the site. Hero, a compact row of verified figures, four editorial sections (one image,
+// title, short description and one link each) and the shared contact band (rendered by Base). The full article
+// library, tools, credentials and biography live only on their own pages (/blog/, /tools/, /credentials/, /about/),
+// so this page loads no article browser, no Pattern Explorer code, no WebGL and makes no engagement or AI requests.
 import Base from '../layouts/Base.astro';
-import ArticleBrowser from '../components/ArticleBrowser.astro';
-import ExperienceList from '../components/ExperienceList.astro';
-import PatternTeaser from '../components/PatternTeaser.astro';
+import EditorialFeature from '../components/EditorialFeature.astro';
 import { person, homeUrl, websiteId } from '../lib/seo';
-import { site } from '../data/site';
-import { mvp, certifications, achievementBadges, recognitions, statusLabel, type Credential } from '../data/credentials';
+import { site, experience } from '../data/site';
+import { impact } from '../data/impact';
+import { mvp, credentialStats } from '../data/credentials';
+import { patternCatalog } from '../data/agentic-patterns';
 import { getCollection } from 'astro:content';
-import { badgeVariant, heroPortrait800 } from '../lib/images';
+import { heroPortrait800 } from '../lib/images';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-// Hero chip order: MVP, badges marked afterMvp, certifications, the other achievement badges, then community recognitions.
-// Certifications not listed in heroOrder follow in their data order. All records come from src/data/credentials.ts.
-const heroOrder = ['AB-100', 'AI-103', 'GH-300', 'AB-410', 'PL-100', 'AI-900', 'PL-900', 'AB-730', 'AB-731'];
-const rank = (code: string) => { const i = heroOrder.indexOf(code); return i === -1 ? heroOrder.length : i; };
-const heroCerts = [...certifications].sort((a, b) => rank(a.code!) - rank(b.code!));
-const leadBadges = achievementBadges.filter(b => b.afterMvp);
-const trailBadges = [...achievementBadges.filter(b => !b.afterMvp), ...recognitions.filter(r => r.id !== 'mvp')];
-const chipTitle = (c: Credential) => `${c.name}${c.level ? ` (${c.level})` : ''} · ${c.issuer}${c.status === 'active' ? '' : ` · ${statusLabel[c.status]}`}`;
+const articleCount = (await getCollection('blog', ({ data }) => !data.draft)).length;
+const current = experience.find(j => !j.end);
+
+// Verified figures only: counts are calculated from the site's own content and credential data; the community figures
+// come from src/data/impact.ts (an entry is hidden while its value is null). Static numbers: no engagement API call.
+// Hero artwork: a fan of fine flowing curves (decorative, generated here, no image request).
+const silk = Array.from({ length: 26 }, (_, i) => {
+  const t = i / 25, y = 120 + i * 17;
+  return `M-40 ${y} C ${180 + t * 60} ${y - 230 + t * 90}, ${420 - t * 40} ${y + 260 - t * 120}, 860 ${y - 140 + t * 160}`;
+});
+const fmt = (n: number) => n.toLocaleString('en-US');
+const stats = [
+  { value: fmt(articleCount), label: 'Technical articles' },
+  impact.articleViews != null && { value: fmt(impact.articleViews), label: 'Article reads' },
+  { value: fmt(patternCatalog.length), label: 'Agentic AI patterns' },
+  { value: fmt(credentialStats.activeCertifications), label: 'Active certifications' },
+  impact.speakingSessions != null && { value: fmt(impact.speakingSessions), label: 'Speaking sessions' },
+  impact.eventsOrganized != null && { value: fmt(impact.eventsOrganized), label: 'Community events organized' },
+].filter(Boolean) as { value: string; label: string }[];
 ---
 <Base
   title="Essam Shaaban | Microsoft MVP · Power Platform & Agentic AI"
-  description="Microsoft MVP and Senior Software Engineer building secure, scalable business applications and enterprise agentic AI with Power Platform and Microsoft Foundry."
+  description="Microsoft MVP and Senior Software Engineer building secure, scalable enterprise solutions with Agentic AI, Microsoft Foundry and Power Platform. Articles, developer tools and credentials."
   image="/og/home.jpg"
   imageAlt="Essam Shaaban — Architecting Intelligent Enterprise Solutions"
   jsonLd={[{ '@type': 'ProfilePage', '@id': homeUrl + '#profile', url: homeUrl, name: 'Essam Shaaban — Microsoft MVP', isPartOf: { '@id': websiteId }, mainEntity: person }]}
 >
-<section class="hx" aria-labelledby="hx-title">
-  <div class="container hx-inner">
-    <div class="hx-copy">
-      <h1 id="hx-title">Architecting <span class="hx-accent">Intelligent</span> <span class="hx-keep">Enterprise Solutions</span></h1>
-      <p class="hx-intro">Microsoft MVP and Senior Software Engineer focused on building secure, scalable business applications and exploring enterprise Agentic AI architectures across Microsoft Power Platform, Microsoft Foundry, and connected data platforms.</p>
-      <ul class="hx-certs" aria-label="Credentials and recognitions">
-        <li><a class="hx-cert hx-cert-mvp" href={site.links.mvp} target="_blank" rel="noopener" title={`Microsoft MVP, ${mvp.category}`}><img src={url(mvp.badgeSmall)} alt="" width="22" height="22" /><span>MVP</span></a></li>
-        {leadBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={chipTitle(b)}><img src={url(badgeVariant(b.imageSmall ?? b.image, 48))} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
-        {heroCerts.map(c => <li><a class="hx-cert" href={c.verifyUrl || site.links.learnTranscript} target="_blank" rel="noopener" title={chipTitle(c)}><img src={url(c.image)} alt="" width="22" height="22" loading="lazy" /><span>{c.short}</span></a></li>)}
-        {trailBadges.map(b => <li><a class="hx-cert" href={b.verifyUrl} target="_blank" rel="noopener" title={chipTitle(b)}><img src={url(badgeVariant(b.imageSmall ?? b.image, 48))} alt="" width="22" height="22" loading="lazy" /><span>{b.short}</span></a></li>)}
-      </ul>
-      <div class="hx-jobs"><ExperienceList /></div>
+<section class="eh" aria-labelledby="eh-title">
+  <div class="eh-art" aria-hidden="true">
+    <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs><linearGradient id="eh-silk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".45" stop-color="#fff" stop-opacity=".7" /><stop offset="1" stop-color="#fff" stop-opacity=".1" /></linearGradient></defs>
+      <g class="eh-silk" fill="none" stroke="url(#eh-silk)" stroke-width="1.1">{silk.map(d => <path d={d} />)}</g>
+    </svg>
+  </div>
+  <div class="container eh-inner">
+    <div class="eh-copy">
+      <a class="eh-mvp" href={site.links.mvp} target="_blank" rel="noopener">
+        <img src={url(mvp.badgeSmall)} alt="" width="28" height="28" />
+        <span>Microsoft MVP · {mvp.category}</span>
+        <span class="ext-ico" aria-hidden="true"></span>
+        <span class="sr-only">(opens the official MVP profile in a new tab)</span>
+      </a>
+      <h1 id="eh-title">Architecting <span class="eh-accent">Intelligent</span> Enterprise Solutions</h1>
+      <p class="eh-intro">Senior Software Engineer building secure, scalable enterprise solutions with Agentic AI, Microsoft Foundry and Microsoft Power Platform, guided by intelligent architecture.</p>
+      <div class="eh-actions">
+        <a class="ed-btn" href={url('/blog/')}>Explore Articles</a>
+        <a class="ed-btn ed-btn--ghost" href={url('/tools/')}>Discover Tools</a>
+      </div>
+      {current && <p class="eh-byline"><strong>{site.name}</strong><span aria-hidden="true">·</span><span>Senior Software Engineer, {current.company}</span></p>}
     </div>
-    <div class="hx-visual">
-      <img class="hx-portrait" src={url('/essam-shaaban-cutout.webp')} srcset={`${url('/essam-shaaban-cutout-600.webp')} 600w, ${heroPortrait800 ? `${url(heroPortrait800)} 800w, ` : ''}${url('/essam-shaaban-cutout.webp')} 1040w`} sizes="(max-width: 900px) min(440px, 88vw), 560px" alt="Essam Shaaban, Microsoft MVP and Senior Software Engineer" width="1040" height="891" fetchpriority="high" decoding="async" />
+    <div class="eh-visual">
+      <img
+        class="eh-portrait"
+        src={url('/essam-shaaban-cutout.webp')}
+        srcset={`${url('/essam-shaaban-cutout-600.webp')} 600w, ${heroPortrait800 ? `${url(heroPortrait800)} 800w, ` : ''}${url('/essam-shaaban-cutout.webp')} 1040w`}
+        sizes="(max-width: 900px) min(440px, 86vw), 540px"
+        alt="Essam Shaaban, Microsoft MVP and Senior Software Engineer"
+        width="1040" height="891" fetchpriority="high" decoding="async"
+      />
     </div>
   </div>
 </section>
 
-<section class="section container ab-agents" id="agents" aria-labelledby="ag-title">
-  <PatternTeaser />
+<section class="es" aria-label="Professional impact">
+  <div class="container">
+    <ul class="es-list">
+      {stats.map(s => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+    </ul>
+  </div>
 </section>
 
-<ArticleBrowser posts={posts} />
+<EditorialFeature
+  id="home-articles"
+  tone="mist"
+  eyebrow="Knowledge & insights"
+  title="Technical Articles"
+  description="Explore practical insights, implementation guides, and technical perspectives on Agentic AI, Microsoft Foundry, Power Platform, and modern enterprise technologies."
+  cta={{ label: 'Explore Articles', href: '/blog/' }}
+  image={{ name: 'articles', alt: 'Developer writing code on a laptop at a bright desk with notebooks, coffee and plants' }}
+/>
+
+<EditorialFeature
+  id="home-tools"
+  tone="navy"
+  reverse
+  eyebrow="Explore & build"
+  title="Developer Tools & AI Labs"
+  description="Discover interactive developer tools, intelligent architecture simulations, and practical resources designed to simplify complex technical concepts and help you build better solutions."
+  cta={{ label: 'Explore Tools', href: '/tools/' }}
+  image={{ name: 'tools', light: 'tools-light', alt: 'Screenshot of the Agentic AI Pattern Explorer running the sequential orchestration simulation with three robot agents' }}
+/>
+
+<EditorialFeature
+  id="home-credentials"
+  tone="mist"
+  eyebrow="Continuous learning"
+  title="Credentials & Recognition"
+  description="Explore my professional certifications, Microsoft MVP recognition, technical achievements, and milestones reflecting a commitment to continuous learning and professional excellence."
+  cta={{ label: 'View Credentials', href: '/credentials/' }}
+  image={{ name: 'credentials', alt: 'Microsoft MVP 2026–2027 award badge surrounded by official certification and achievement badges, including Microsoft Certified Expert and Associate, GitHub Copilot and Frontier Transformation Engineer' }}
+/>
+
+<EditorialFeature
+  id="home-about"
+  tone="mist"
+  reverse
+  eyebrow="Experience & purpose"
+  title="Beyond the Technology"
+  description="Learn more about my professional journey, enterprise engineering experience, technical expertise, community contributions, and passion for building meaningful solutions."
+  cta={{ label: 'More About Me', href: '/about/' }}
+  image={{ name: 'speaking', alt: 'Essam Shaaban speaking on stage at a digital transformation conference in Cairo' }}
+/>
 </Base>

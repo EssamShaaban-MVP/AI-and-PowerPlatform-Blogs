@@ -1,5 +1,5 @@
-// Developer implementation data for one pattern, with code highlighted at build time (Shiki, the same github-dark
-// theme as the articles). Emitted as static JSON files (/tools/agentic-ai-patterns/implementation/<id>.json) that
+// Developer implementation data for one pattern, with code highlighted at build time (Shiki, the same dual
+// github-dark / github-light themes as the articles: dark inline, light exposed as --shiki-light* variables). Emitted as static JSON files (/tools/agentic-ai-patterns/implementation/<id>.json) that
 // the explorer loads only when a visitor opens the Developer implementation section: no runtime highlighter.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { codeToHtml } from 'shiki';
@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ params }) => {
     verificationLabel: VERIFICATION_LABEL[t.verification],
     verificationNote: VERIFICATION_NOTE[t.verification],
     verificationShort: VERIFICATION_SHORT[t.verification],
-    html: t.code ? await codeToHtml(t.code.source, { lang: t.code.lang, theme: 'github-dark' }) : undefined,
+    html: t.code ? await codeToHtml(t.code.source, { lang: t.code.lang, themes: { dark: 'github-dark', light: 'github-light' }, defaultColor: 'dark' }) : undefined,
   })));
   return new Response(JSON.stringify({ id: impl.id, tabs }), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };

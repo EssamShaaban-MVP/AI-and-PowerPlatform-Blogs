@@ -110,7 +110,11 @@ export async function buildDiagramSvg(idx: number, info: ExportInfo): Promise<{ 
     el('line', { x1: PAD, y1: 80, x2: W - PAD, y2: 80, stroke: '#1d3250' }, out);
     // the diagram itself: clone of the live render with its computed styles inlined (markers keep their unique ids)
     const clone = live.cloneNode(true) as SVGSVGElement;
-    inlineStyles(live, clone);
+    // The export is always framed dark, so it takes the diagram's dark-theme styles even when the site is in the
+    // light theme: switch the theme attribute for this synchronous read only (no frame is painted in between).
+    const root = document.documentElement, theme = root.getAttribute('data-theme');
+    if (theme === 'light') root.setAttribute('data-theme', 'dark');
+    try { inlineStyles(live, clone); } finally { if (theme === 'light') root.setAttribute('data-theme', theme); }
     const g = el('g', { transform: `translate(${((W - D.w) / 2).toFixed(1)} ${TOP})` }, out);
     [...clone.childNodes].forEach(n => g.append(n));
     // legend

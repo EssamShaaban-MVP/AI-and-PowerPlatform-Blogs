@@ -1,0 +1,60 @@
+---
+// Editorial feature section (home page): one large image, a small category label, a title, a short description and
+// one call to action that links to the section's dedicated page. Sections alternate image left / image right on wide
+// screens (`reverse`); on phones the image always sits above its text. The DOM order is always image, then text, so
+// the reading and tab order never change with the visual side.
+//
+// Images are static, pre-optimized WebP files (public/editorial/<name>-{800,1200,1600}.webp, 4:3), lazy-loaded
+// because every feature section sits below the hero. Nothing here runs JavaScript or contacts an API.
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  cta: { label: string; href: string };
+  image: { name: string; alt: string; light?: string };   // light: optional light-theme variant (shown only in the light theme)
+  reverse?: boolean;
+  tone?: 'white' | 'mist' | 'navy';
+}
+const { id, eyebrow, title, description, cta, image, reverse = false, tone = 'white' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const file = (name: string, w: number) => `${base}/editorial/${name}-${w}.webp`;
+const src = (w: number) => file(image.name, w);
+const headingId = `${id}-title`;
+---
+<section class:list={['ef', `ef--${tone}`, reverse && 'ef--reverse']} id={id} aria-labelledby={headingId}>
+  <div class="container ef-inner">
+    <figure class="ef-media">
+      {image.light && (
+        <img
+          class="theme-light-only"
+          src={file(image.light, 1200)}
+          srcset={`${file(image.light, 800)} 800w, ${file(image.light, 1200)} 1200w, ${file(image.light, 1600)} 1600w`}
+          sizes="(max-width: 900px) calc(100vw - 32px), 580px"
+          alt={image.alt}
+          width="1600"
+          height="1200"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+      <img
+        class:list={[image.light && 'theme-dark-only']}
+        src={src(1200)}
+        srcset={`${src(800)} 800w, ${src(1200)} 1200w, ${src(1600)} 1600w`}
+        sizes="(max-width: 900px) calc(100vw - 32px), 580px"
+        alt={image.alt}
+        width="1600"
+        height="1200"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+    <div class="ef-copy">
+      <span class="ef-eyebrow">{eyebrow}</span>
+      <h2 id={headingId}>{title}</h2>
+      <p>{description}</p>
+      <a class="ed-btn" href={base + cta.href}>{cta.label}</a>
+    </div>
+  </div>
+</section>

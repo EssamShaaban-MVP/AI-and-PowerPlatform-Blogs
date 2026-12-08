@@ -8,6 +8,8 @@ import fontLatin from '@fontsource-variable/urbanist/files/urbanist-latin-wght-n
 import '../styles/theme.css';
 import '../styles/global.css';
 import '../styles/pages.css';
+import '../styles/explorer-light.css';
+import '../styles/editorial.css';
 import ContactCta from '../components/ContactCta.astro';
 import Assistant from '../components/Assistant.astro';
 import { site } from '../data/site';
@@ -41,10 +43,10 @@ const ld = JSON.stringify(graph(website, ...jsonLd)).replace(/</g, '\\u003c');
 const verify = site.seo ?? {};
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#070d1c" />
+<meta name="theme-color" content="#ffffff" />
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content={site.name} />
@@ -77,7 +79,19 @@ const verify = site.seo ?? {};
 <meta name="twitter:image" content={ogImage} />
 <meta name="twitter:image:alt" content={imageAlt} />
 <script type="application/ld+json" set:html={ld} />
-<script is:inline>document.documentElement.classList.add('js');</script>
+<script is:inline>
+// Theme before first paint: the visitor's saved choice ('theme' in localStorage, the same key the earlier theme switch
+// used, so existing choices are kept) wins; first-time visitors get the light theme. No flash, no system override.
+(function () {
+  var d = document.documentElement, t = null;
+  d.classList.add('js');
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = 'light';
+  d.setAttribute('data-theme', t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', t === 'light' ? '#ffffff' : '#070d1c');
+})();
+</script>
 <script is:inline>
 // Scroll reveals, part 1: tag elements while the page is still being read in, so they start hidden on the very first
 // frame (no flash of content that then disappears). Part 2, the script at the end of <body>, reveals them on scroll.
@@ -85,12 +99,12 @@ const verify = site.seo ?? {};
 (function () {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var types = [
-    ['headline', '.page-heading h1, .ab-hero h1, .section-heading h2, .hx-copy h1, .contact-copy h2, .cg-group-head h2'],
-    ['text', '.page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .hx-intro, .contact-copy .eyebrow, .contact-copy p, .cg-group-head > span, .about-quote, .about-copy > *, .tech-strip-title, .ab-hero-copy > .eyebrow, .ab-lead, .ab-jobs, .hx-jobs, .ab-quote, .ab-story-copy > *'],
-    ['badge', '.ab-facts > li, .cx-stat-mvp, .cx-stat-grid > li, .hx-certs > li, .kpis > li, .cg-stats > li, .tech-strip li'],
+    ['headline', '.eh-copy h1, .ef-copy h2, .page-heading h1, .ab-hero h1, .section-heading h2, .hx-copy h1, .contact-copy h2, .cg-group-head h2'],
+    ['text', '.eh-mvp, .eh-intro, .eh-byline, .ef-eyebrow, .ef-copy p, .page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .hx-intro, .contact-copy .eyebrow, .contact-copy p, .cg-group-head > span, .about-quote, .about-copy > *, .tech-strip-title, .ab-hero-copy > .eyebrow, .ab-lead, .ab-jobs, .hx-jobs, .ab-quote, .ab-story-copy > *'],
+    ['badge', '.es-list > li, .ab-facts > li, .cx-stat-mvp, .cx-stat-grid > li, .hx-certs > li, .kpis > li, .cg-stats > li, .tech-strip li'],
     ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cg-card, .cert-featured, .contact-ways > li, .cx-hl, .cx-year, .cx-card'],
-    ['image', '.hx-visual, .agent-stage'],
-    ['block', '.ab-actions, .blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cred-stats, .mvp-pointer, .cert-disclaimer, .cx-head, .cx-group-head']
+    ['image', '.eh-visual, .ef-media, .hx-visual, .agent-stage'],
+    ['block', '.eh-actions, .ef-copy .ed-btn, .ab-actions, .blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cred-stats, .mvp-pointer, .cert-disclaimer, .cx-head, .cx-group-head']
   ];
   var all = types.map(function (t) { return t[1]; }).join(', ');
   var first = 0;
@@ -130,6 +144,16 @@ const verify = site.seo ?? {};
   <div class="header-bar"><header class="header container">
     <a class="brand" href={href('/')} aria-label="Essam Shaaban home"><BrandRobot /><span class="brand-text"><span class="brand-name">Essam Shaaban</span><span class="brand-role">Sr Software Engineer</span></span></a>
     <nav class="desktop-nav" aria-label="Primary navigation"><span class="nav-pill" aria-hidden="true"></span>{links.map(([name,path,soon,icon]) => soon ? <span class="nav-soon" aria-disabled="true" title="Coming soon"><Icon name={icon} class="nav-ico" /><span class="nav-label">{name}</span><small>Soon</small></span> : <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}><Icon name={icon} class="nav-ico" /><span class="nav-label">{name}</span></a>)}</nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme" title="Switch to dark theme">
+      <span class="tt-track" aria-hidden="true">
+        <svg class="tt-end tt-end-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+        <svg class="tt-end tt-end-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+        <span class="tt-knob">
+          <svg class="tt-icon tt-icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+          <svg class="tt-icon tt-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+        </span>
+      </span>
+    </button>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
   </header>
   <nav id="mobile-menu" class="mobile-nav container" aria-label="Mobile navigation" hidden>{links.map(([name,path,soon,icon]) => soon ? <span class="nav-soon" aria-disabled="true"><Icon name={icon} class="nav-ico" /><span class="nav-label">{name}</span><small>Soon</small></span> : <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}><Icon name={icon} class="nav-ico" /><span class="nav-label">{name}</span></a>)}</nav></div>
@@ -143,6 +167,23 @@ const verify = site.seo ?? {};
   </footer>
 </div>
 <script>
+// Theme switch: the choice is saved and applies on every page and future visit (the head script reads it first).
+const root = document.documentElement;
+const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+const applyTheme = (theme: 'light' | 'dark') => {
+  root.setAttribute('data-theme', theme);
+  themeMeta?.setAttribute('content', theme === 'light' ? '#ffffff' : '#070d1c');
+  toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
+  toggle?.setAttribute('title', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+};
+applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+toggle?.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', next); } catch { /* storage blocked: applies to this page only */ }
+  applyTheme(next);
+});
+
 const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const nav = document.querySelector<HTMLElement>('#mobile-menu');
 button?.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); if(nav) nav.hidden = !open; });
