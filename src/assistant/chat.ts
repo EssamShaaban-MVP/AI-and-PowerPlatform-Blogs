@@ -40,6 +40,8 @@ interface State {
   root: HTMLElement; launcher: HTMLButtonElement; panel: HTMLElement; log: HTMLElement; chips: HTMLElement; live: HTMLElement;
   input: HTMLTextAreaElement; send: HTMLButtonElement; minBtn: HTMLButtonElement; wideBtn: HTMLButtonElement;
   form: HTMLFormElement; mic: HTMLButtonElement | null; listening: boolean; stopDictation: (() => void) | null; hintTimer: number;
+  /** The visitor scrolled the conversation themselves since the last question: stop moving the view for them. */
+  userScrolled: boolean;
   index: Index | null; local: LocalProvider; api: string; feedback: string; busy: AbortController | null; msgs: Msg[]; lastIntent: string;
 }
 
@@ -137,6 +139,20 @@ function restore(): { msgs: Msg[]; expired: boolean } {
 
 // ---------------------------------------------------------------- rendering helpers
 const scroll = (s: State) => { s.log.scrollTop = s.log.scrollHeight; };
+/**
+ * Shows the beginning of an answer: the visitor's question sits at the top of the conversation with the answer starting
+ * right below it, so reading starts at the first line and a long answer is read by scrolling down. While an answer
+ * streams in, the view follows it only until its start reaches the top, and never fights a visitor who scrolls.
+ */
+function reveal(s: State, box: HTMLElement) {
+  if (s.userScrolled) return;
+  const log = s.log;
+  const prev = box.previousElementSibling as HTMLElement | null;
+  // Keep the question in view too, unless it is so long that it would push the answer out of sight.
+  const anchor = prev?.classList.contains('as-user') && prev.offsetHeight < log.clientHeight * 0.4 ? prev : box;
+  const top = log.scrollTop + anchor.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
+  log.scrollTop = Math.max(0, Math.min(top, log.scrollHeight - log.clientHeight));
+}
 const announce = (s: State, text: string) => { s.live.textContent = ''; window.setTimeout(() => (s.live.textContent = text), 30); };
 const dirOf = (t: string) => (hasArabic(t) ? 'rtl' : 'auto');
 
@@ -343,8 +359,8 @@ function openFeedbackForm(s: State, m: Msg, row: HTMLElement, body: HTMLElement,
     }
   });
   row.after(box);
-  btns[0].focus();
-  scroll(s);
+  btns[0].focus({ preventScroll: true });
+  box.scrollIntoView({ block: 'nearest' });
 }
 
 /** Render (or re-render) a bot message body from its Reply. `citations` undefined = still streaming. */
@@ -386,7 +402,7 @@ function addBot(s: State, reply: Reply, question?: string, persist = true, faile
   s.log.append(box);
   if (persist) { s.msgs.push(m); save(s); }
   setChips(s, reply.suggestions ?? []);
-  scroll(s);
+  reveal(s, box);
   return { box, m };
 }
 
@@ -434,6 +450,7 @@ async function ask(s: State, raw: string) {
   const q = raw.trim().slice(0, MAX_INPUT);
   if (!q || s.busy || !s.index) return;
   stopSpeaking();
+  s.userScrolled = false;
   const prior = history(s);
   s.input.value = '';
   autosize(s.input);
@@ -481,7 +498,7 @@ async function askRemote(s: State, q: string, ctx: Context, prior: Turn[]) {
   let fallback: Extract<ChatEvent, { t: 'fallback' }> | null = null;
   let cited: string[] = [];
   let frame = 0;
-  const paint = () => { frame = 0; fillBot(s, box, m, { streaming: true }); box.prepend(statusEl); scroll(s); };
+  const paint = () => { frame = 0; fillBot(s, box, m, { streaming: true }); box.prepend(statusEl); reveal(s, box); };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
   try {
     await streamChat(s.api, { message: q, history: prior, page: ctx.page, lang }, e => {
@@ -528,8 +545,8 @@ async function askRemote(s: State, q: string, ctx: Context, prior: Turn[]) {
   track('assistant_question', { intent: reply.intent, results: reply.matched, length: lengthBucket(q.length) });
   announce(s, m.failed ? 'The answer was interrupted.' : 'Voilà answered.');
   setBusy(s, null);
-  scroll(s);
-  s.input.focus();
+  reveal(s, box);
+  s.input.focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- welcome, open/close
@@ -681,7 +698,12 @@ function build(root: HTMLElement, launcher: HTMLButtonElement): State {
   panel.append(head, body);
   root.append(panel);
 
-  const s: State = { root, launcher, panel, log, chips, live, input, send, minBtn, wideBtn, index: null, local: new LocalProvider(() => (knowledge ??= fetch(root.dataset.knowledge || '/voila/search.json', { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(loadIndex))), api, feedback: feedbackApi, busy: null, msgs: [], lastIntent: '', form, mic, listening: false, stopDictation: null, hintTimer: 0 };
+  const s: State = { root, launcher, panel, log, chips, live, input, send, minBtn, wideBtn, index: null, local: new LocalProvider(() => (knowledge ??= fetch(root.dataset.knowledge || '/voila/search.json', { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(loadIndex))), api, feedback: feedbackApi, busy: null, msgs: [], lastIntent: '', form, mic, listening: false, stopDictation: null, hintTimer: 0, userScrolled: false };
+  // Scrolling by wheel, touch or keyboard means the visitor is reading: don't move the view under them.
+  const manual = () => { s.userScrolled = true; };
+  log.addEventListener('wheel', manual, { passive: true });
+  log.addEventListener('touchmove', manual, { passive: true });
+  log.addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) manual(); });
 
   form.addEventListener('submit', e => { e.preventDefault(); ask(s, input.value); });
   send.addEventListener('click', e => { if (s.busy) { e.preventDefault(); s.busy.abort(); } });
@@ -745,6 +767,10 @@ export async function openAssistant(root: HTMLElement): Promise<void> {
   s.launcher.hidden = true;
   s.launcher.setAttribute('aria-expanded', 'true');
   if (s.panel.classList.contains('is-min')) s.minBtn.click();
-  if (s.msgs.length) scroll(s); else s.log.scrollTop = 0; // a fresh conversation starts at the greeting
+  // A fresh conversation starts at the greeting; a restored one at the beginning of the last answer.
+  const last = s.log.lastElementChild as HTMLElement | null;
+  if (!s.msgs.length) s.log.scrollTop = 0;
+  else if (last?.classList.contains('as-bot')) { s.userScrolled = false; reveal(s, last); }
+  else scroll(s);
   s.input.focus();
 }
