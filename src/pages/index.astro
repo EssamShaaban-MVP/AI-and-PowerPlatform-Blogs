@@ -11,7 +11,6 @@ import { impact } from '../data/impact';
 import { mvp, credentialStats } from '../data/credentials';
 import { patternCatalog } from '../data/agentic-patterns';
 import { getCollection } from 'astro:content';
-import { heroPortrait800 } from '../lib/images';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
 const articleCount = (await getCollection('blog', ({ data }) => !data.draft)).length;
@@ -19,11 +18,6 @@ const current = experience.find(j => !j.end);
 
 // Verified figures only: counts are calculated from the site's own content and credential data; the community figures
 // come from src/data/impact.ts (an entry is hidden while its value is null). Static numbers: no engagement API call.
-// Hero artwork: a fan of fine flowing curves (decorative, generated here, no image request).
-const silk = Array.from({ length: 26 }, (_, i) => {
-  const t = i / 25, y = 120 + i * 17;
-  return `M-40 ${y} C ${180 + t * 60} ${y - 230 + t * 90}, ${420 - t * 40} ${y + 260 - t * 120}, 860 ${y - 140 + t * 160}`;
-});
 const fmt = (n: number) => n.toLocaleString('en-US');
 const stats = [
   { value: fmt(articleCount), label: 'Technical articles' },
@@ -42,12 +36,6 @@ const stats = [
   jsonLd={[{ '@type': 'ProfilePage', '@id': homeUrl + '#profile', url: homeUrl, name: 'Essam Shaaban — Microsoft MVP', isPartOf: { '@id': websiteId }, mainEntity: person }]}
 >
 <section class="eh" aria-labelledby="eh-title">
-  <div class="eh-art" aria-hidden="true">
-    <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" focusable="false">
-      <defs><linearGradient id="eh-silk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".45" stop-color="#fff" stop-opacity=".7" /><stop offset="1" stop-color="#fff" stop-opacity=".1" /></linearGradient></defs>
-      <g class="eh-silk" fill="none" stroke="url(#eh-silk)" stroke-width="1.1">{silk.map(d => <path d={d} />)}</g>
-    </svg>
-  </div>
   <div class="container eh-inner">
     <div class="eh-copy">
       <a class="eh-mvp" href={site.links.mvp} target="_blank" rel="noopener">
@@ -64,16 +52,16 @@ const stats = [
       </div>
       {current && <p class="eh-byline"><strong>{site.name}</strong><span aria-hidden="true">·</span><span>Senior Software Engineer, {current.company}</span></p>}
     </div>
-    <div class="eh-visual">
+    <figure class="eh-visual">
       <img
         class="eh-portrait"
-        src={url('/essam-shaaban-cutout.webp')}
-        srcset={`${url('/essam-shaaban-cutout-600.webp')} 600w, ${heroPortrait800 ? `${url(heroPortrait800)} 800w, ` : ''}${url('/essam-shaaban-cutout.webp')} 1040w`}
-        sizes="(max-width: 900px) min(440px, 86vw), 540px"
+        src={url('/essam-shaaban-portrait-880.webp')}
+        srcset={`${url('/essam-shaaban-portrait-480.webp')} 480w, ${url('/essam-shaaban-portrait-880.webp')} 880w, ${url('/essam-shaaban-portrait-1320.webp')} 1320w`}
+        sizes="(max-width: 900px) min(400px, 86vw), 440px"
         alt="Essam Shaaban, Microsoft MVP and Senior Software Engineer"
-        width="1040" height="891" fetchpriority="high" decoding="async"
+        width="880" height="1100" fetchpriority="high" decoding="async"
       />
-    </div>
+    </figure>
   </div>
 </section>
 
@@ -92,7 +80,7 @@ const stats = [
   title="Technical Articles"
   description="Explore practical insights, implementation guides, and technical perspectives on Agentic AI, Microsoft Foundry, Power Platform, and modern enterprise technologies."
   cta={{ label: 'Explore Articles', href: '/blog/' }}
-  image={{ name: 'articles', alt: 'Developer writing code on a laptop at a bright desk with notebooks, coffee and plants' }}
+  image={{ name: 'articles', alt: 'Laptop on a desk showing the Technical Articles & Insights page of essamshaaban.com, with the topic filters and the latest articles' }}
 />
 
 <EditorialFeature
@@ -103,7 +91,7 @@ const stats = [
   title="Developer Tools & AI Labs"
   description="Discover interactive developer tools, intelligent architecture simulations, and practical resources designed to simplify complex technical concepts and help you build better solutions."
   cta={{ label: 'Explore Tools', href: '/tools/' }}
-  image={{ name: 'tools', light: 'tools-light', alt: 'Screenshot of the Agentic AI Pattern Explorer running the sequential orchestration simulation with three robot agents' }}
+  image={{ name: 'tools-lab', light: 'tools-lab-light', alt: 'Developer Tools and AI Labs board: the live Agentic AI Pattern Explorer beside tool areas in the lab for architecture, evaluation, Power Platform, security and governance, and cost and operations' }}
 />
 
 <EditorialFeature
