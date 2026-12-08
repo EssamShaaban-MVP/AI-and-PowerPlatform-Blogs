@@ -37,7 +37,7 @@ interface Msg {
   fb?: Rating; fid?: string; fbDone?: boolean;
 }
 interface State {
-  root: HTMLElement; launcher: HTMLButtonElement; panel: HTMLElement; log: HTMLElement; chips: HTMLElement; live: HTMLElement;
+  root: HTMLElement; launcher: HTMLButtonElement; panel: HTMLElement; log: HTMLElement; chips: HTMLElement; chipsMore: HTMLButtonElement; live: HTMLElement;
   input: HTMLTextAreaElement; send: HTMLButtonElement; minBtn: HTMLButtonElement; wideBtn: HTMLButtonElement;
   form: HTMLFormElement; mic: HTMLButtonElement | null; listening: boolean; stopDictation: (() => void) | null; hintTimer: number;
   /** The visitor scrolled the conversation themselves since the last question: stop moving the view for them. */
@@ -74,6 +74,8 @@ const ICON = {
   up: '<path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7.6a2 2 0 0 1-1.9 1.4H4a1 1 0 0 1-1-1v-9.6a1 1 0 0 1 1-1h3l4.1-7.4A2.4 2.4 0 0 1 15 5.9Z"/>',
   down: '<path d="M17 14V3"/><path d="M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7.6A2 2 0 0 1 6.5 2.4H20a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1h-3l-4.1 7.4A2.4 2.4 0 0 1 9 18.1Z"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  chevronUp: '<path d="m6 15 6-6 6 6"/>',
 };
 /** Icons for the welcome actions, in PRIMARY_ACTIONS order (articles, architecture, question, compare, roadmap, work). */
 const ACTION_ICONS = [
@@ -409,17 +411,42 @@ function addBot(s: State, reply: Reply, question?: string, persist = true, faile
 function setChips(s: State, items: string[]) {
   s.chips.replaceChildren();
   const list = items.slice(0, 4);
+  const wrap = s.chips.parentElement as HTMLElement;
+  wrap.hidden = !list.length;
+  expandChips(s, false); // new suggestions start as one row
   if (!list.length) return;
-  const label = el('p', 'as-chips-label', 'Suggested questions');
-  label.setAttribute('aria-hidden', 'true');
-  s.chips.append(label);
+  // One compact row that scrolls sideways; the button at its end shows them all (see expandChips).
   list.forEach(q => {
-    const b = el('button', 'as-chip');
+    const b = el('button', 'as-chip', q);
     b.type = 'button';
-    b.append(el('span', 'as-chip-text', q), icon(ICON.arrow, 14));
+    b.title = q;
     b.addEventListener('click', () => ask(s, q));
     s.chips.append(b);
   });
+  s.chips.scrollLeft = 0;
+  requestAnimationFrame(() => fadeChips(s));
+}
+
+/** Shows every suggestion (wrapped onto several lines) or goes back to the single scrolling row. */
+function expandChips(s: State, open: boolean) {
+  const wrap = s.chips.parentElement as HTMLElement;
+  wrap.classList.toggle('is-expanded', open);
+  const b = s.chipsMore;
+  b.setAttribute('aria-expanded', String(open));
+  setLabel(b, open ? 'Show fewer suggestions' : 'Show all suggestions');
+  b.replaceChildren(icon(open ? ICON.chevronUp : ICON.chevronDown, 16));
+  if (!open) s.chips.scrollLeft = 0;
+  fadeChips(s);
+}
+
+/** Fades the row's edge(s) where more suggestions are hidden, and offers "show all" only when some are. */
+function fadeChips(s: State) {
+  const c = s.chips;
+  const open = c.parentElement?.classList.contains('is-expanded') ?? false;
+  const max = open ? 0 : c.scrollWidth - c.clientWidth;
+  c.classList.toggle('has-more-end', max > 2 && c.scrollLeft < max - 2);
+  c.classList.toggle('has-more-start', max > 2 && c.scrollLeft > 2);
+  s.chipsMore.hidden = !open && max <= 2;
 }
 
 function rerender(s: State) {
@@ -676,6 +703,14 @@ function build(root: HTMLElement, launcher: HTMLButtonElement): State {
   const chips = el('div', 'as-chips');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', 'Suggested questions');
+  chips.id = 'as-chips';
+  const sugg = el('div', 'as-sugg');
+  sugg.hidden = true;
+  const chipsMore = iconButton('Show all suggestions', ICON.chevronDown, 'as-chips-more');
+  chipsMore.setAttribute('aria-controls', chips.id);
+  chipsMore.setAttribute('aria-expanded', 'false');
+  chipsMore.hidden = true;
+  sugg.append(chips, chipsMore);
   const foot = el('div', 'as-foot');
   const form = el('form', 'as-form');
   const label = el('label', 'as-sr', 'Ask a question');
@@ -694,16 +729,25 @@ function build(root: HTMLElement, launcher: HTMLButtonElement): State {
   privacy.href = (root.dataset.privacy || '/privacy/') + '#voila';
   note.append(privacy);
   foot.append(form, note);
-  body.append(log, chips, foot, live);
+  body.append(log, sugg, foot, live);
   panel.append(head, body);
   root.append(panel);
 
-  const s: State = { root, launcher, panel, log, chips, live, input, send, minBtn, wideBtn, index: null, local: new LocalProvider(() => (knowledge ??= fetch(root.dataset.knowledge || '/voila/search.json', { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(loadIndex))), api, feedback: feedbackApi, busy: null, msgs: [], lastIntent: '', form, mic, listening: false, stopDictation: null, hintTimer: 0, userScrolled: false };
+  const s: State = { root, launcher, panel, log, chips, chipsMore, live, input, send, minBtn, wideBtn, index: null, local: new LocalProvider(() => (knowledge ??= fetch(root.dataset.knowledge || '/voila/search.json', { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(loadIndex))), api, feedback: feedbackApi, busy: null, msgs: [], lastIntent: '', form, mic, listening: false, stopDictation: null, hintTimer: 0, userScrolled: false };
   // Scrolling by wheel, touch or keyboard means the visitor is reading: don't move the view under them.
   const manual = () => { s.userScrolled = true; };
   log.addEventListener('wheel', manual, { passive: true });
   log.addEventListener('touchmove', manual, { passive: true });
   log.addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) manual(); });
+  // Suggestions row: a plain mouse wheel scrolls it sideways; the edge fades follow the position and panel size.
+  chips.addEventListener('scroll', () => fadeChips(s), { passive: true });
+  chipsMore.addEventListener('click', () => expandChips(s, chipsMore.getAttribute('aria-expanded') !== 'true'));
+  chips.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || chips.scrollWidth <= chips.clientWidth) return;
+    e.preventDefault();
+    chips.scrollLeft += e.deltaY;
+  }, { passive: false });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => fadeChips(s)).observe(chips);
 
   form.addEventListener('submit', e => { e.preventDefault(); ask(s, input.value); });
   send.addEventListener('click', e => { if (s.busy) { e.preventDefault(); s.busy.abort(); } });
