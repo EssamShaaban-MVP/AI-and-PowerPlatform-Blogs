@@ -5,14 +5,12 @@
 
 /* ---------- Typeface ----------
    A neutral system UI stack: Segoe UI Variable / Segoe UI on Windows, the San Francisco system font on Apple
-   devices, Roboto on Android. Nothing to download. Voilà keeps its own typeface (Urbanist) so the assistant looks
-   exactly as before: it reads --font-sans on its own root, which is re-declared there. */
+   devices, Roboto on Android. Nothing to download. Voilà (the assistant) uses the same typeface. */
 :root{
   --font-sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;
   --font-display:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;
   --tracking-display:-.02em;--tracking-heading:-.01em;
 }
-.assistant{--font-sans:'Urbanist Variable','Urbanist',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 :root{font-family:var(--font-sans)}
 :is(h1,h2,h3):not(.assistant *){font-family:var(--font-display);letter-spacing:-.015em}
 

@@ -111,8 +111,10 @@ export async function cleanup(env: Env): Promise<Record<string, number>> {
     db.prepare(`DELETE FROM comment_reports WHERE comment_id IN (SELECT id FROM comments WHERE status IN ('rejected','spam','deleted') AND updated_at < ?)`).bind(purgeBefore),
     db.prepare(`UPDATE comments SET parent_id = NULL WHERE parent_id IN (SELECT id FROM comments WHERE status IN ('rejected','spam','deleted') AND updated_at < ?) AND status IN ('rejected','spam','deleted')`).bind(purgeBefore),
     db.prepare(`DELETE FROM comments WHERE status IN ('rejected','spam','deleted') AND updated_at < ? AND id NOT IN (SELECT parent_id FROM comments WHERE parent_id IS NOT NULL)`).bind(purgeBefore),
+    // Voilà answer feedback follows the same retention as individual view events.
+    db.prepare('DELETE FROM voila_feedback WHERE substr(updated_at, 1, 10) < ?').bind(cutoffDay),
   ]);
-  return { viewEvents: res[0].meta.changes ?? 0, visitors: res[1].meta.changes ?? 0, rateLimits: res[2].meta.changes ?? 0, comments: res[5].meta.changes ?? 0 };
+  return { viewEvents: res[0].meta.changes ?? 0, visitors: res[1].meta.changes ?? 0, rateLimits: res[2].meta.changes ?? 0, comments: res[5].meta.changes ?? 0, feedback: res[6].meta.changes ?? 0 };
 }
 
 export default {

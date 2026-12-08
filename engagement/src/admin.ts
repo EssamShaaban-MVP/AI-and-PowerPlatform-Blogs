@@ -52,6 +52,11 @@ async function overview(env: Env, url: URL) {
        WHERE d.day BETWEEN ? AND ? GROUP BY c.id ORDER BY views DESC LIMIT 5`,
     ).bind(from, to),
     db.prepare('SELECT MIN(day) AS d FROM view_events'),
+    db.prepare(
+      `SELECT COUNT(*) AS total, COALESCE(SUM(rating = 'up'), 0) AS up, COALESCE(SUM(rating = 'down'), 0) AS down,
+         (SELECT COUNT(*) FROM voila_feedback WHERE rating = 'down' AND status = 'new') AS downNew
+       FROM voila_feedback WHERE substr(created_at, 1, 10) BETWEEN ? AND ?`,
+    ).bind(from, to),
   ]);
   const first = <T>(i: number) => r[i].results[0] as T;
   const uv = first<{ visitors: number; consentedViews: number }>(1);
@@ -73,6 +78,7 @@ async function overview(env: Env, url: URL) {
     content: kinds,
     top: r[10].results,
     eventsRetainedSince: first<{ d: string | null }>(11).d,
+    feedback: first<{ total: number; up: number; down: number; downNew: number }>(12),
     retentionDays: Number(env.RETENTION_DAYS) || 395,
     newsletterEnabled: newsletterEnabled(env),
   });
@@ -216,6 +222,58 @@ async function auditList(env: Env, url: URL) {
   return json({ total: (count.results[0] as { n: number }).n, items: rows.results });
 }
 
+// ---------- Voilà answer feedback ----------
+const FEEDBACK_ID_RE = /^f_[0-9a-f]{24}$/;
+function feedbackFilter(url: URL) {
+  const { from, to } = dateRange(url);
+  const rating = ['up', 'down'].includes(url.searchParams.get('rating') ?? '') ? url.searchParams.get('rating') : null;
+  const status = ['new', 'reviewed'].includes(url.searchParams.get('status') ?? '') ? url.searchParams.get('status') : null;
+  const q = cleanText(url.searchParams.get('q') ?? '').slice(0, 100) || null;
+  return {
+    range: { from, to },
+    sql: `WHERE substr(f.created_at, 1, 10) BETWEEN ?1 AND ?2 AND (?3 IS NULL OR f.rating = ?3) AND (?4 IS NULL OR f.status = ?4)
+          AND (?5 IS NULL OR f.question LIKE ?5 ESCAPE '\\' OR f.answer LIKE ?5 ESCAPE '\\' OR f.comment LIKE ?5 ESCAPE '\\')`,
+    args: [from, to, rating, status, q ? likeEscape(q) : null],
+  };
+}
+
+async function feedbackList(env: Env, url: URL) {
+  const f = feedbackFilter(url);
+  const limit = int(url.searchParams.get('limit'), 25, 1, 100), offset = int(url.searchParams.get('offset'), 0, 0, 1e6);
+  const db = env.DB;
+  const [rows, count, summary] = await db.batch([
+    db.prepare(
+      `SELECT f.id, f.rating, f.reason, f.comment, f.question, f.answer, f.intent, f.page_path AS pagePath, f.lang, f.status,
+         f.created_at AS createdAt, f.updated_at AS updatedAt
+       FROM voila_feedback f ${f.sql} ORDER BY f.updated_at DESC LIMIT ${limit} OFFSET ${offset}`,
+    ).bind(...f.args),
+    db.prepare(`SELECT COUNT(*) AS n FROM voila_feedback f ${f.sql}`).bind(...f.args),
+    db.prepare(
+      `SELECT COUNT(*) AS total, COALESCE(SUM(rating = 'up'), 0) AS up, COALESCE(SUM(rating = 'down'), 0) AS down,
+         COALESCE(SUM(rating = 'down' AND status = 'new'), 0) AS downNew, COALESCE(SUM(comment IS NOT NULL), 0) AS withComment
+       FROM voila_feedback WHERE substr(created_at, 1, 10) BETWEEN ?1 AND ?2`,
+    ).bind(f.range.from, f.range.to),
+  ]);
+  return json({ range: f.range, total: (count.results[0] as { n: number }).n, summary: summary.results[0], items: rows.results });
+}
+
+async function feedbackAction(req: Request, env: Env, admin: Admin) {
+  const body = await readJson(req);
+  const ids = Array.isArray(body.ids) ? [...new Set(body.ids)] : [];
+  if (!ids.length || ids.length > 100 || !ids.every(i => typeof i === 'string' && FEEDBACK_ID_RE.test(i))) throw new HttpError(400, 'invalid_ids', 'Select 1–100 feedback items.');
+  const action = String(body.action);
+  if (!['reviewed', 'new', 'delete'].includes(action)) throw new HttpError(400, 'invalid_action');
+  const list = JSON.stringify(ids), at = nowIso(), db = env.DB;
+  const inList = `id IN (SELECT value FROM json_each(?1))`;
+  const log = db.prepare(`INSERT INTO audit_log (target, action, from_status, to_status, actor, at) SELECT id, ?2, status, ?3, ?4, ?5 FROM voila_feedback WHERE ${inList}`)
+    .bind(list, action === 'delete' ? 'feedback_delete' : 'feedback_status', action === 'delete' ? 'deleted' : action, admin.email, at);
+  const change = action === 'delete'
+    ? db.prepare(`DELETE FROM voila_feedback WHERE ${inList}`).bind(list)
+    : db.prepare(`UPDATE voila_feedback SET status = ?2 WHERE ${inList} AND status <> ?2`).bind(list, action);
+  const res = await db.batch([log, change]);
+  return json({ updated: res[1].meta.changes ?? 0, action });
+}
+
 // ---------- write endpoints ----------
 async function moderate(req: Request, env: Env, admin: Admin) {
   const body = await readJson(req);
@@ -308,6 +366,18 @@ async function exportCsv(env: Env, admin: Admin, url: URL, kind: string) {
       results.map(r => [r.id, r.content_id, r.title, r.parent_id, r.display_name, r.body, r.status, r.is_author ? 'yes' : 'no', r.report_count, r.created_at, r.approved_at]),
     ));
   }
+  if (kind === 'feedback') {
+    const f = feedbackFilter(url);
+    const { results } = await env.DB.prepare(
+      `SELECT f.id, f.rating, f.reason, f.comment, f.question, f.answer, f.intent, f.page_path, f.lang, f.status, f.created_at, f.updated_at
+       FROM voila_feedback f ${f.sql} ORDER BY f.updated_at DESC LIMIT 5000`,
+    ).bind(...f.args).all<Record<string, unknown>>();
+    await audit(env, admin, 'export', 'export_feedback', `${f.range.from}..${f.range.to} (${results.length} rows)`).run();
+    return csvResponse(`voila-feedback-${f.range.from}-to-${f.range.to}.csv`, csv(
+      ['Feedback ID', 'Rating', 'Reason', 'Comment', 'Question', 'Answer', 'Answer type', 'Page', 'Language', 'Status', 'Submitted (UTC)', 'Updated (UTC)'],
+      results.map(r => [r.id, r.rating === 'up' ? 'helpful' : 'not helpful', r.reason, r.comment, r.question, r.answer, r.intent, r.page_path, r.lang, r.status, r.created_at, r.updated_at]),
+    ));
+  }
   if (kind === 'events') {
     const { from, to } = dateRange(url);
     const { results } = await env.DB.prepare(`SELECT e.occurred_at, e.content_id, c.title, e.visitor_hash FROM view_events e JOIN content c ON c.id = e.content_id WHERE e.day BETWEEN ? AND ? ORDER BY e.occurred_at LIMIT 20000`)
@@ -338,12 +408,14 @@ export async function handleAdminApi(req: Request, env: Env, path: string, url: 
     if (path === '/api/events') return events(env, url);
     if (path === '/api/comments') return commentList(env, url);
     if (path === '/api/audit') return auditList(env, url);
-    const ex = path.match(/^\/api\/export\/(content|daily|comments|events)\.csv$/);
+    if (path === '/api/feedback') return feedbackList(env, url);
+    const ex = path.match(/^\/api\/export\/(content|daily|comments|events|feedback)\.csv$/);
     if (ex) return exportCsv(env, admin, url, ex[1]);
   }
   if (m === 'POST') {
     if (path === '/api/comments/moderate') return moderate(req, env, admin);
     if (path === '/api/content/sync') return runSync(req, env, admin);
+    if (path === '/api/feedback/action') return feedbackAction(req, env, admin);
     const reply = path.match(/^\/api\/comments\/([^/]+)\/reply$/);
     if (reply && isCommentId(reply[1])) return authorReply(req, env, admin, reply[1]);
     const dismiss = path.match(/^\/api\/comments\/([^/]+)\/dismiss-reports$/);

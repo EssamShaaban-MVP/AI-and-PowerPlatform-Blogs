@@ -4,7 +4,7 @@
 (() => {
   const $ = sel => document.querySelector(sel);
   const $$ = sel => [...document.querySelectorAll(sel)];
-  const state = { csrf: '', tab: 'overview', metric: 'views', commentStatus: 'pending', commentOffset: 0, eventsOffset: 0, contentOffset: 0, auditOffset: 0, selected: new Set(), trend: null };
+  const state = { csrf: '', tab: 'overview', metric: 'views', commentStatus: 'pending', commentOffset: 0, eventsOffset: 0, contentOffset: 0, auditOffset: 0, selected: new Set(), trend: null, fbRating: '', fbStatus: '', fbOffset: 0, fbSelected: new Set() };
   const fmt = n => (n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US'));
   const when = iso => (iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC' : '—');
 
@@ -78,6 +78,7 @@
     if (t === 'overview') loadOverview();
     else if (t === 'analytics') { loadTrends(); loadEvents(); }
     else if (t === 'moderation') loadComments();
+    else if (t === 'feedback') loadFeedback();
     else if (t === 'content') loadContent();
     else if (t === 'audit') { state.auditOffset = 0; loadAudit(state.auditTarget); state.auditTarget = null; }
   }
@@ -102,13 +103,15 @@
     try {
       const o = await api('overview?' + range());
       const kpi = (k, v, s) => h('div', { class: 'kpi' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), s ? h('div', { class: 's' }, s) : null);
-      $('#kpis').replaceChildren(
+      $('#kpis').replaceChildren(...[
         kpi('Views', fmt(o.views), `${fmt(o.lifetime.views)} all time`),
         kpi('Unique visitors', fmt(o.uniqueVisitors), 'consented browsers only'),
         kpi('Views per visitor', o.viewsPerVisitor === null ? '—' : o.viewsPerVisitor.toFixed(2), `${fmt(o.newVisitors)} new · ${fmt(o.returningVisitors)} returning`),
         kpi('Loves', fmt(o.lifetime.loves), `${fmt(o.lovesInRange)} in this period`),
         kpi('Pending comments', fmt(o.comments.pending), `${fmt(o.comments.newInRange)} received in this period`),
-        kpi('Reported', fmt(o.comments.reported), 'published comments with reports'));
+        kpi('Reported', fmt(o.comments.reported), 'published comments with reports'),
+        o.feedback ? kpi('Voilà feedback', fmt(o.feedback.total), `${fmt(o.feedback.up)} helpful · ${fmt(o.feedback.down)} not helpful`) : null].filter(Boolean));
+      if (o.feedback) setFbBadge(o.feedback.downNew);
       $('#top-list').replaceChildren(o.top.length
         ? h('div', {}, o.top.map(t => h('div', { class: 'top-item' }, h('span', {}, h('span', { class: 'pill' }, t.kind), ' ', t.title), h('strong', {}, fmt(t.views)))))
         : empty('No views in this period.'));
@@ -120,6 +123,7 @@
         (o.eventsRetainedSince ? ` (currently from ${o.eventsRetainedSince})` : '') + '; daily totals are kept permanently. Unique visitors count only browsers whose visitors allowed visitor statistics, so they are a lower bound. Newsletter: ' + (o.newsletterEnabled ? 'enabled' : 'disabled') + '.';
     } catch (e) { fail(e); }
   }
+  function setFbBadge(n) { const b = $('#feedback-badge'); b.hidden = !n; b.textContent = n ? String(n) : ''; b.setAttribute('aria-label', `${n} new not helpful`); }
   function setBadge(n) { const b = $('#pending-badge'); b.hidden = !n; b.textContent = n ? String(n) : ''; b.setAttribute('aria-label', `${n} pending`); }
 
   // ---- analytics ----
@@ -271,6 +275,78 @@
     ta.focus();
   }
 
+  // ---- Voilà feedback ----
+  const REASONS = { inaccurate: 'Inaccurate', not_helpful: 'Not helpful', incomplete: 'Incomplete', off_topic: 'Off topic', other: 'Other' };
+  const INTENTS = { 'ai-grounded': 'AI answer', ai: 'AI answer' };
+  for (const b of $$('[data-fb-rating]')) b.addEventListener('click', () => {
+    state.fbRating = b.dataset.fbRating; state.fbOffset = 0; state.fbSelected.clear();
+    for (const x of $$('[data-fb-rating]')) x.setAttribute('aria-pressed', String(x === b));
+    loadFeedback();
+  });
+  for (const b of $$('[data-fb-status]')) b.addEventListener('click', () => {
+    state.fbStatus = b.dataset.fbStatus; state.fbOffset = 0; state.fbSelected.clear();
+    for (const x of $$('[data-fb-status]')) x.setAttribute('aria-pressed', String(x === b));
+    loadFeedback();
+  });
+  let fTimer;
+  $('#feedback-q').addEventListener('input', () => { clearTimeout(fTimer); fTimer = setTimeout(() => { state.fbOffset = 0; loadFeedback(); }, 300); });
+  for (const b of $$('[data-fb-bulk]')) b.addEventListener('click', () => feedbackAct([...state.fbSelected], b.dataset.fbBulk));
+  function updateFbBulk() { const n = state.fbSelected.size; $('#fb-bulk').hidden = n === 0; $('#fb-bulk-count').textContent = `${n} selected`; }
+
+  async function feedbackAct(ids, action) {
+    if (!ids.length) return;
+    if (action === 'delete' && !confirm(`Delete ${ids.length} feedback item(s) permanently?`)) return;
+    try {
+      const r = await api('feedback/action', { method: 'POST', body: { ids, action } });
+      say(action === 'delete' ? `${r.updated} feedback item(s) deleted.` : `${r.updated} feedback item(s) marked ${action}.`);
+      state.fbSelected.clear();
+      loadFeedback();
+    } catch (e) { fail(e); }
+  }
+
+  async function loadFeedback() {
+    try {
+      const size = 25, q = $('#feedback-q').value.trim();
+      const filter = `${range()}${state.fbRating ? '&rating=' + state.fbRating : ''}${state.fbStatus ? '&status=' + state.fbStatus : ''}${q ? '&q=' + encodeURIComponent(q) : ''}`;
+      $('#export-feedback').href = 'api/export/feedback.csv?' + filter;
+      const r = await api(`feedback?${filter}&limit=${size}&offset=${state.fbOffset}`);
+      const sm = r.summary || {};
+      const rate = sm.total ? Math.round((sm.up / sm.total) * 100) + '%' : '—';
+      const kpi = (k, v, s) => h('div', { class: 'kpi' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), s ? h('div', { class: 's' }, s) : null);
+      $('#feedback-kpis').replaceChildren(
+        kpi('Ratings', fmt(sm.total), 'in this period'),
+        kpi('Helpful', rate, `${fmt(sm.up)} helpful · ${fmt(sm.down)} not helpful`),
+        kpi('Needs review', fmt(sm.downNew), 'not helpful, not yet reviewed'),
+        kpi('With comments', fmt(sm.withComment), 'visitor explained the rating'));
+      const list = r.items.map(f => {
+        const box = h('input', { type: 'checkbox', 'aria-label': 'Select feedback on: ' + f.question.slice(0, 60), onchange: e => { e.target.checked ? state.fbSelected.add(f.id) : state.fbSelected.delete(f.id); updateFbBulk(); } });
+        box.checked = state.fbSelected.has(f.id);
+        const act = (label, action, cls) => h('button', { type: 'button', class: cls, onclick: () => feedbackAct([f.id], action) }, label);
+        const actions = h('div', { class: 'row-actions' },
+          f.status === 'new' ? act('Mark reviewed', 'reviewed') : act('Mark new', 'new'),
+          act('Delete', 'delete', 'danger'));
+        const up = f.rating === 'up';
+        return h('article', { class: 'comment fb ' + (up ? 'fb-up' : 'fb-down') }, box, h('div', {},
+          h('div', { class: 'meta' },
+            h('span', { class: 'pill ' + (up ? 'approved' : 'rejected') }, up ? '👍 Helpful' : '👎 Not helpful'),
+            f.reason ? h('span', { class: 'pill' }, REASONS[f.reason] || f.reason) : null,
+            h('span', { class: 'pill ' + (f.status === 'new' ? 'pending' : '') }, f.status),
+            h('span', {}, when(f.updatedAt)),
+            f.pagePath ? h('span', {}, 'on ', h('a', { href: 'https://essamshaaban.com' + f.pagePath, target: '_blank', rel: 'noopener' }, f.pagePath)) : null,
+            f.intent ? h('span', { class: 'muted' }, INTENTS[f.intent] || f.intent) : null,
+            f.lang && f.lang !== 'en' ? h('span', { class: 'muted' }, f.lang.toUpperCase()) : null),
+          h('p', { class: 'fb-q' }, h('span', { class: 'fb-label' }, 'Question'), f.question),
+          f.comment ? h('blockquote', { class: 'fb-comment' }, f.comment) : null,
+          h('details', { class: 'fb-answer' }, h('summary', {}, 'Show the answer that was rated'), h('p', { class: 'body' }, f.answer)),
+          actions));
+      });
+      $('#feedback').replaceChildren(...(list.length ? list : [empty('No feedback matches these filters.')]),
+        pager(r.total, state.fbOffset, size, o => { state.fbOffset = o; loadFeedback(); }));
+      setFbBadge(sm.downNew);
+      updateFbBulk();
+    } catch (e) { fail(e); }
+  }
+
   // ---- content ----
   let cTimer;
   $('#content-q').addEventListener('input', () => { clearTimeout(cTimer); cTimer = setTimeout(() => { state.contentOffset = 0; loadContent(); }, 300); });
@@ -327,7 +403,7 @@
       state.csrf = s.csrf;
       $('#who').textContent = s.email + (s.environment !== 'production' ? ` · ${s.environment}` : '');
       const initial = (location.hash || '').slice(1);
-      showTab(['overview', 'analytics', 'moderation', 'content', 'audit'].includes(initial) ? initial : 'overview');
+      showTab(['overview', 'analytics', 'moderation', 'feedback', 'content', 'audit'].includes(initial) ? initial : 'overview');
     } catch (e) {
       fail(e);
       for (const p of $$('.panel')) p.hidden = true;

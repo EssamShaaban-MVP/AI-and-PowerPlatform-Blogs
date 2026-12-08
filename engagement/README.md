@@ -52,6 +52,7 @@ GitHub Pages build ─ /engagement-content.json ◀── content sync (daily cr
 |---|---|
 | `engagement/wrangler.toml` | Worker config: custom domains, D1 binding, cron, variables (no secrets) |
 | `engagement/migrations/0001_init.sql` | Database schema |
+| `engagement/migrations/0002_voila_feedback.sql` | Voilà answer feedback table |
 | `engagement/src/index.ts` | Host routing, CORS, admin security headers, cron (retention cleanup and sync) |
 | `engagement/src/public.ts` | Public API |
 | `engagement/src/admin.ts` | Admin API (analytics, moderation, content, audit, CSV) |
@@ -78,6 +79,7 @@ Integration points: article cards (`BlogCard`), article pages (`blog/[slug].astr
 - `content`: registered items.
 - `content_stats`: public lifetime counters.
 - `view_events`: one row per counted opening, unique `event_id`, retained 395 days.
+- `voila_feedback` (`0002_voila_feedback.sql`): one row per rated Voilà answer (rating `up`/`down`, optional reason and comment, shortened question and answer, answer type, page path, language, review status). Keyed by a random per-answer `submission_id` from the browser; no visitor identifier, IP or hash. Retained 395 days after the last update.
 - `daily_views`: kept permanently.
 - `visitors`: consented pseudonymous browsers.
 - `reactions`: Love.
@@ -100,6 +102,7 @@ All requests are JSON (`Content-Type: application/json`, max 8 KB). Writes need 
 | `GET /v1/comments?contentId=` | | `{ count, comments: [{ id, parentId, name, body, isAuthor, publishedAt }] }`, approved only |
 | `POST /v1/comments` | `{ contentId, parentId?, displayName (2–50), body (2–2000), turnstileToken, submissionId: uuid }` | `202 { id, status: "pending" }`; `422 { fields }` for validation; `429` rate limited. The same `submissionId` returns the original comment |
 | `POST /v1/comments/:id/report` | `{ reason: spam\|abuse\|off-topic\|other, browserId? }` | `202` |
+| `POST /v1/voila/feedback` | `{ submissionId: uuid, rating: up\|down, reason?: inaccurate\|incomplete\|not_helpful\|off_topic\|other, comment? (≤1000), question, answer, intent?, page?, lang? }` | `202 { saved: true }`. The same `submissionId` updates the record (switching to `up` clears reason and comment); `422 { fields }` for a long comment; `429` above 30 per hour / 120 per day per network |
 | `POST /v1/newsletter/subscribe` | | `503 newsletter_disabled` (prepared, off) |
 
 Rate limits (per network, fixed windows):
@@ -127,9 +130,11 @@ Every request needs a valid Access JWT (`Cf-Access-Jwt-Assertion`, added by Clou
 | `POST /api/comments/moderate` | `{ ids: [≤100], action: approve\|reject\|spam\|delete\|restore, note? }` |
 | `POST /api/comments/:id/reply` | `{ body }`: author reply, published with the Author badge |
 | `POST /api/comments/:id/dismiss-reports` | Clears reports |
+| `GET /api/feedback?from&to&rating=up\|down&status=new\|reviewed&q&limit&offset` | Voilà answer feedback with summary (`total, up, down, downNew, withComment`) |
+| `POST /api/feedback/action` | `{ ids: [≤100], action: reviewed\|new\|delete }` (audited) |
 | `GET /api/audit?target` | Audit history |
 | `POST /api/content/sync` | `{ dryRun?, force? }` |
-| `GET /api/export/{content\|daily\|comments\|events}.csv` | CSV exports: every cell quoted, cells starting with `= + - @ TAB CR` prefixed with `'`, no stored hashes, each export logged |
+| `GET /api/export/{content\|daily\|comments\|events\|feedback}.csv` | CSV exports: every cell quoted, cells starting with `= + - @ TAB CR` prefixed with `'`, no stored hashes, each export logged |
 
 ## 5. Cloudflare resources (state on 2026-12-07, after activation)
 

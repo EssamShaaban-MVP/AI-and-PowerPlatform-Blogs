@@ -24,7 +24,7 @@ const [pageType, pageId] =
   seg[0] === 'credentials' ? ['credentials', ''] :
   seg[0] === 'about' ? ['about', ''] : ['other', ''];
 ---
-{assistant.enabled && <div class="assistant" id="assistant" data-index={`${base}/assistant-index.json`} data-knowledge={`${base}/voila/search.json`} data-privacy={engagement.enabled ? `${base}/privacy/` : `${base}/`} data-api={assistant.apiBase} data-page-type={pageType} data-page-id={pageId} data-name={assistant.name}>
+{assistant.enabled && <div class="assistant" id="assistant" data-index={`${base}/assistant-index.json`} data-knowledge={`${base}/voila/search.json`} data-privacy={engagement.enabled ? `${base}/privacy/` : `${base}/`} data-api={assistant.apiBase} data-feedback={engagement.enabled && engagement.apiBase ? engagement.apiBase : undefined} data-page-type={pageType} data-page-id={pageId} data-name={assistant.name}>
   <div class="assistant-bubble" hidden>
     <button class="assistant-bubble-main" type="button" aria-label={`${assistant.greeting} ${assistant.tagline} Open the assistant.`}>
       <strong>{assistant.greeting}</strong>

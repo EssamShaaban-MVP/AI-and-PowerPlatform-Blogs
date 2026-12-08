@@ -13,6 +13,8 @@ export const LIMITS = {
   commentDaily: { scope: 'comment-day', max: 20, windowSec: 86400 },
   report: { scope: 'report', max: 10, windowSec: 3600 },
   read: { scope: 'read', max: 600, windowSec: 600 },
+  feedback: { scope: 'feedback', max: 30, windowSec: 3600 },
+  feedbackDaily: { scope: 'feedback-day', max: 120, windowSec: 86400 },
 } as const;
 
 const NAME_MIN = 2, NAME_MAX = 50, BODY_MIN = 2, BODY_MAX = 2000;
@@ -225,6 +227,52 @@ async function reportComment(req: Request, env: Env, commentId: string): Promise
   return json({ reported: true }, 202);
 }
 
+// POST /v1/voila/feedback  { submissionId, rating, reason?, comment?, question, answer, intent?, page?, lang?, website? }
+// One row per rated answer: the browser sends a random submissionId per answer, so changing the rating or adding a
+// "not helpful" comment later updates the same row. No visitor identifier is stored.
+export const FEEDBACK_REASONS = ['inaccurate', 'not_helpful', 'incomplete', 'off_topic', 'other'] as const;
+export const FEEDBACK_LIMITS = { question: 800, answer: 4000, comment: 1000, intent: 40, path: 200 } as const;
+const clip = (s: string, max: number) => ([...s].length > max ? [...s].slice(0, max - 1).join('') + '…' : s);
+
+async function postFeedback(req: Request, env: Env): Promise<Response> {
+  const body = await readJson(req);
+  if (!isUuid(body.submissionId)) throw new HttpError(400, 'invalid_submission_id');
+  const submissionId = body.submissionId.toLowerCase();
+  const rating = body.rating === 'up' || body.rating === 'down' ? body.rating : null;
+  if (!rating) throw new HttpError(400, 'invalid_rating');
+  let reason: string | null = null;
+  if (body.reason !== undefined && body.reason !== null && body.reason !== '') {
+    if (!FEEDBACK_REASONS.includes(body.reason as never)) throw new HttpError(400, 'invalid_reason');
+    reason = body.reason as string;
+  }
+  const comment = cleanText(body.comment, { multiline: true });
+  if (charLength(comment) > FEEDBACK_LIMITS.comment) return json({ error: 'validation_failed', fields: { comment: `Keep the comment under ${FEEDBACK_LIMITS.comment} characters.` } }, 422);
+  const question = clip(cleanText(body.question, { multiline: true }), FEEDBACK_LIMITS.question);
+  const answer = clip(cleanText(body.answer, { multiline: true }), FEEDBACK_LIMITS.answer);
+  if (!question || !answer) throw new HttpError(400, 'invalid_feedback', 'The question and answer are required.');
+  const intent = /^[a-z][a-z0-9-]{0,39}$/.test(String(body.intent ?? '')) ? String(body.intent) : null;
+  const pagePath = typeof body.page === 'string' && /^\/[A-Za-z0-9\-._~/%]*$/.test(body.page) && body.page.length <= FEEDBACK_LIMITS.path ? body.page : null;
+  const lang = body.lang === 'ar' ? 'ar' : 'en';
+  // Honeypot: a hidden field real visitors never fill in. Pretend success and store nothing.
+  if (typeof body.website === 'string' && body.website.trim()) return json({ saved: true }, 202);
+  if (isAutomated(req)) throw new HttpError(403, 'automated');
+  if (!(await rateLimit(env, req, LIMITS.feedback)) || !(await rateLimit(env, req, LIMITS.feedbackDaily)))
+    throw new HttpError(429, 'rate_limited', 'Too much feedback from this connection. Please try again later.');
+  const at = nowIso();
+  const id = 'f_' + newCommentId().slice(2);
+  // A rating change keeps the reason/comment only for "not helpful"; switching to "helpful" clears them.
+  await env.DB.prepare(
+    `INSERT INTO voila_feedback (id, submission_id, rating, reason, comment, question, answer, intent, page_path, lang, status, created_at, updated_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'new', ?11, ?11)
+     ON CONFLICT(submission_id) DO UPDATE SET
+       rating = excluded.rating,
+       reason = CASE WHEN excluded.rating = 'down' THEN COALESCE(excluded.reason, voila_feedback.reason) ELSE NULL END,
+       comment = CASE WHEN excluded.rating = 'down' THEN COALESCE(excluded.comment, voila_feedback.comment) ELSE NULL END,
+       status = 'new', updated_at = excluded.updated_at`,
+  ).bind(id, submissionId, rating, rating === 'down' ? reason : null, rating === 'down' && comment ? comment : null, question, answer, intent, pagePath, lang, at).run();
+  return json({ saved: true }, 202);
+}
+
 export async function handlePublic(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   const p = url.pathname.replace(/\/+$/, '') || '/';
   const m = req.method;
@@ -240,11 +288,12 @@ export async function handlePublic(req: Request, env: Env, ctx: ExecutionContext
     if (!isCommentId(rep[1])) throw new HttpError(404, 'not_found');
     return reportComment(req, env, rep[1]);
   }
+  if (p === '/v1/voila/feedback' && m === 'POST') return postFeedback(req, env);
   if (p === '/v1/newsletter/subscribe' && m === 'POST') {
     const { subscribe } = await import('./newsletter');
     return subscribe(req, env);
   }
-  const known = ['/v1/stats', '/v1/views', '/v1/reactions/state', '/v1/reactions/love', '/v1/comments', '/v1/newsletter/subscribe'];
+  const known = ['/v1/stats', '/v1/views', '/v1/reactions/state', '/v1/reactions/love', '/v1/comments', '/v1/voila/feedback', '/v1/newsletter/subscribe'];
   if (known.includes(p) || rep) throw new HttpError(405, 'method_not_allowed');
   throw new HttpError(404, 'not_found');
 }

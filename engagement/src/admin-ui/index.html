@@ -16,6 +16,7 @@
     <button type="button" data-tab="overview" aria-current="page">Overview</button>
     <button type="button" data-tab="analytics">Analytics</button>
     <button type="button" data-tab="moderation">Moderation <span class="badge" id="pending-badge" hidden></span></button>
+    <button type="button" data-tab="feedback">Voilà feedback <span class="badge" id="feedback-badge" hidden></span></button>
     <button type="button" data-tab="content">Content</button>
     <button type="button" data-tab="audit">Audit log</button>
   </nav>
@@ -100,6 +101,33 @@
       <button type="button" data-bulk="restore">Back to pending</button>
     </div>
     <div id="comments"></div>
+  </section>
+
+  <section id="tab-feedback" class="panel" aria-labelledby="h-feedback" hidden>
+    <h1 id="h-feedback">Voilà feedback</h1>
+    <p class="muted">Ratings visitors gave to Voilà answers in this period, with the reason and comment for answers marked not helpful. No visitor identifiers are stored.</p>
+    <div class="kpis" id="feedback-kpis"></div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Rating" id="fb-rating">
+        <button type="button" data-fb-rating="" aria-pressed="true">All ratings</button>
+        <button type="button" data-fb-rating="down" aria-pressed="false">Not helpful</button>
+        <button type="button" data-fb-rating="up" aria-pressed="false">Helpful</button>
+      </div>
+      <div class="seg" role="group" aria-label="Review status" id="fb-status">
+        <button type="button" data-fb-status="" aria-pressed="true">Any status</button>
+        <button type="button" data-fb-status="new" aria-pressed="false">New</button>
+        <button type="button" data-fb-status="reviewed" aria-pressed="false">Reviewed</button>
+      </div>
+      <label>Search <input type="search" id="feedback-q" placeholder="Question, answer or comment" maxlength="100"></label>
+      <a class="btn" id="export-feedback" download>Export CSV</a>
+    </div>
+    <div class="bulk" id="fb-bulk" hidden>
+      <span id="fb-bulk-count"></span>
+      <button type="button" data-fb-bulk="reviewed">Mark reviewed</button>
+      <button type="button" data-fb-bulk="new">Mark new</button>
+      <button type="button" data-fb-bulk="delete" class="danger">Delete</button>
+    </div>
+    <div id="feedback"></div>
   </section>
 
   <section id="tab-content" class="panel" aria-labelledby="h-content" hidden>
