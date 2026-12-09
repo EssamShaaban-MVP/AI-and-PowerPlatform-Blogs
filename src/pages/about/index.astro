@@ -28,6 +28,15 @@ const facts = [
   ]}
 >
 <section class="ab-hero ab-hero-about">
+  <div class="ab-hero-media">
+    <img
+      src={url('/editorial/about-stage-1400.webp')}
+      srcset={`${url('/editorial/about-stage-900.webp')} 900w, ${url('/editorial/about-stage-1400.webp')} 1400w, ${url('/editorial/about-stage-2000.webp')} 2000w`}
+      sizes="(max-width: 900px) 100vw, min(860px, 56vw)"
+      alt="Essam Shaaban presenting at a Microsoft Power Platform and Fabric event in Cairo"
+      width="2000" height="1761" fetchpriority="high" decoding="async"
+    />
+  </div>
   <div class="container ab-hero-inner">
     <div class="ab-hero-copy">
       <h1>Engineering with <span class="gradient-text">purpose.</span></h1>
@@ -43,9 +52,6 @@ const facts = [
 <section class="section container ab-story" id="about">
   <div class="ab-story-grid">
     <div class="ab-story-side">
-      <figure class="ab-photo">
-        <img src={url('/editorial/about-1200.webp')} srcset={`${url('/editorial/about-800.webp')} 800w, ${url('/editorial/about-1200.webp')} 1200w, ${url('/editorial/about-1600.webp')} 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 500px" alt="Studio portrait of Essam Shaaban" width="1600" height="1200" loading="lazy" decoding="async" />
-      </figure>
       <blockquote class="ab-quote">
         <p>Technology should make complex work feel <em>simple.</em></p>
         <footer>My engineering philosophy</footer>
@@ -63,5 +69,4 @@ const facts = [
 
 <ProcessTimeline />
 
-<section class="section container next-steps"><SectionHeading eyebrow="NEXT" title="Where to go from here." subtitle="See the work, the credentials, or read the writing."/><div class="info-grid"><div class="info-card info-card-soon" aria-disabled="true"><span class="tiny-label">PROJECTS</span><h3>Selected work</h3><p>Representative architecture and solution themes.</p><span class="text-link">Coming soon</span></div><a class="info-card" href={url('/credentials/')}><span class="tiny-label">CREDENTIALS</span><h3>Microsoft certifications</h3><p>Verified on my public Microsoft Learn transcript.</p><span class="text-link">View credentials <span aria-hidden="true">→</span></span></a><a class="info-card" href={url('/blog/')}><span class="tiny-label">BLOG</span><h3>Technical writing</h3><p>Patterns, implementation guides and honest tradeoffs.</p><span class="text-link">Read the blog <span aria-hidden="true">→</span></span></a></div></section>
 </Base>

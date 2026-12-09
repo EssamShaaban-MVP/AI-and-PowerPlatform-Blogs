@@ -29,7 +29,6 @@
 
 /* Page-level spacing */
 .page-heading+.section{padding-top:clamp(48px,6vw,80px)}
-.next-steps{padding-top:0}
 .info-grid+.cert-actions{margin-top:36px}
 
 /* Pointer from Credentials to the MVP banner on the Community page */
@@ -426,9 +425,6 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 .desktop-nav .nav-soon{font-size:var(--fs-nav);font-weight:500;padding:8px 13px}
 .mobile-nav .nav-soon{display:flex;padding:11px;font-size:var(--fs-body);font-weight:500}
 .nav-soon small{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:999px;border:1px solid currentColor;line-height:1.2}
-.info-card-soon{filter:grayscale(1);opacity:.5;cursor:default}
-.info-card-soon:hover,.info-card-soon.in:hover{transform:none;border-color:var(--line);box-shadow:var(--shadow-card)}
-.info-card-soon .text-link{color:var(--text-3)}
 
 /* ===== About page ===== */
 /* Hero: intro + quick facts */
@@ -462,6 +458,30 @@ html:not(.js) .desktop-nav a[aria-current=page]{background:rgba(76,184,255,.14);
 /* About hero: no eyebrow; tighter title and a readable intro line length */
 .ab-hero-about h1{margin:0 0 22px;max-width:none;text-wrap:balance}
 .ab-hero-about .ab-lead{max-width:46ch;text-wrap:pretty}
+/* About hero photo: the stage photo sits behind the right-hand side of the hero and fades into the page towards the
+   text (and at its far edges), so the heading stays on a clean background. It is anchored to the page centre, so the
+   speaker stays between the intro and the facts panel at every desktop width. The facts become a frosted panel in the
+   lower right. On small screens the photo becomes a banner above the text. */
+.ab-hero-about .ab-hero-inner{position:relative;z-index:1}
+.ab-hero-media{position:absolute;top:0;bottom:0;left:calc(50% - 80px);width:clamp(560px,56vw,860px);z-index:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.08) 8%,rgba(0,0,0,.3) 15%,rgba(0,0,0,.65) 23%,rgba(0,0,0,.9) 29%,#000 33%,#000 90%,transparent 100%),linear-gradient(to bottom,#000 76%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.08) 8%,rgba(0,0,0,.3) 15%,rgba(0,0,0,.65) 23%,rgba(0,0,0,.9) 29%,#000 33%,#000 90%,transparent 100%),linear-gradient(to bottom,#000 76%,transparent 100%);
+  mask-composite:intersect}
+.ab-hero-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:26% 32%}
+:root:not([data-theme="light"]) .ab-hero-media img{filter:brightness(.82) saturate(.95)}
+@media (min-width:901px) and (max-width:1180px){.ab-hero-media{left:auto;right:0;width:54vw}.ab-hero-media img{object-position:24% 32%}}
+@media (min-width:1600px){.ab-hero-media{left:calc(50% - 190px)}}
+.ab-hero-about .ab-facts{align-self:center;justify-self:end;width:min(100%,370px);background:color-mix(in srgb,var(--card-a) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.ab-hero-about .ab-facts li{gap:18px;padding:20px 20px}
+.ab-hero-about .ab-fact-value{width:4.4ch;font-size:clamp(1.875rem,1.5rem + 1vw,2.5rem)}
+@media (max-width:900px){
+  .ab-hero-media{position:relative;left:auto;width:100%;height:clamp(240px,58vw,380px);
+    -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 70%,transparent 100%)}
+  .ab-hero-media img{object-position:22% 30%}
+  .ab-hero-about .ab-hero-inner{padding-top:8px}
+  .ab-hero-about .ab-facts{justify-self:start;width:100%;max-width:520px}
+}
 /* Experience: compact list under the hero intro */
 .ab-jobs{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:58ch}
 .ab-job{display:flex;align-items:center;gap:14px}

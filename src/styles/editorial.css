@@ -146,8 +146,6 @@
 
 /* ---------- About: authentic photo beside the story ---------- */
 .ab-story-side{display:grid;gap:24px;min-width:0}
-.ab-photo{margin:0;border-radius:var(--ed-radius);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--ed-media-shadow);background:var(--ed-bg-2)}
-.ab-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .ab-story-grid{align-items:start}
 
 /* ---------- Article reading (light theme): calmer surfaces, readable measure ---------- */
