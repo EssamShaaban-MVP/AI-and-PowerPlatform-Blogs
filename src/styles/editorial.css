@@ -98,6 +98,7 @@
 .ef-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:12px;border-radius:var(--ed-radius);background:var(--ed-card);border:1px solid var(--ed-card-line);box-shadow:var(--ed-card-shadow)}
 .ef--reverse .ef-media{order:2}
 .ef-media{margin:0;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--ed-bg-2)}
+.ef-media--wide{aspect-ratio:16/9}
 .ef-media img{display:block;width:100%;height:100%;object-fit:cover}
 .ef-copy{padding:clamp(28px,4.4vw,64px)}
 .ef-eyebrow{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ed-eyebrow)}
