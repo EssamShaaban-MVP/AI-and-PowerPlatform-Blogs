@@ -10,7 +10,6 @@ import { person, homeUrl, websiteId } from '../lib/seo';
 import { site, experience } from '../data/site';
 import { impact } from '../data/impact';
 import { mvp, credentialStats } from '../data/credentials';
-import { patternCatalog } from '../data/agentic-patterns';
 import { engagement, articleContentId, toolContentId } from '../data/engagement';
 import { baselineTotal, baselineSlugs } from '../data/view-baselines';
 import { availableTools } from '../data/tools';
@@ -32,13 +31,20 @@ const current = experience.find(j => !j.end);
 // come from src/data/impact.ts (an entry is hidden while its value is null). The views figure is the one live number:
 // baselines + live views, refreshed by the engagement client.
 const fmt = (n: number) => n.toLocaleString('en-US');
+// Years of experience: whole years since the first role (experience in src/data/site.ts), worked out at build time.
+const careerStart = experience.map(j => j.start).sort()[0];
+const [startYear, startMonth] = careerStart.split('-').map(Number);
+const now = new Date();
+const years = Math.floor(((now.getFullYear() - startYear) * 12 + (now.getMonth() + 1 - startMonth)) / 12);
+// Order: experience and credentials first (the strongest signals for a professional profile), then writing and its
+// reach, then community work.
 const stats = [
+  { value: `${years}+`, label: 'Years of experience' },
+  { value: fmt(credentialStats.certifications), label: 'Certifications earned' },
   { value: fmt(articleCount), label: 'Technical articles' },
   { value: fmt(baselineTotal), label: 'Article & tool views', live: engagement.enabled },
-  { value: fmt(patternCatalog.length), label: 'Agentic AI patterns' },
-  { value: fmt(credentialStats.activeCertifications), label: 'Active certifications' },
   impact.speakingSessions != null && { value: fmt(impact.speakingSessions), label: 'Speaking sessions' },
-  impact.eventsOrganized != null && { value: fmt(impact.eventsOrganized), label: 'Community events organized' },
+  impact.eventsOrganized != null && { value: fmt(impact.eventsOrganized), label: 'Organized events' },
 ].filter(Boolean) as { value: string; label: string; live?: boolean }[];
 ---
 <Base
