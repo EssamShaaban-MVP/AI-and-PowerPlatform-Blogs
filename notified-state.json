@@ -1,10 +1,10 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-10T20:57:40.278Z",
- "liveCommit": "f1e59b51ca6ce7c852f54e5f2dbdadd83fa13eaf",
+ "notifiedAt": "2026-12-10T21:52:53.744Z",
+ "liveCommit": "089dc542fdbeb92edcf80c9adc9fa1763424cd84",
  "pages": {
-  "https://essamshaaban.com/": "4d5b76e47757842a717f28161162725a",
+  "https://essamshaaban.com/": "145b3faedb07b66b48f66dc1d0ba4811",
   "https://essamshaaban.com/about/": "c56763ef16c54a73f642174eb0ee839c",
   "https://essamshaaban.com/blog/": "e7787b10694a63a022c0c599d4b9a8db",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "6f781d224d6bf524bd8e4514c86eb1b4",
