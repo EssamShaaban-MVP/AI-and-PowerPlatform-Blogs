@@ -3,6 +3,9 @@
 //   [data-eng-counts]      read-only counters on cards (one batched request per page; never counts a view)
 //   [data-eng-discussion]  comments (approved only), comment form with Turnstile, replies and reports
 //   [data-eng-consent]     visitor-statistics choice on the Privacy page
+//   [data-eng-total]       site-wide views total (Home): baselines + live views of every article and tool
+// Views earned before this site counted them come from data-eng-base-views (src/data/view-baselines.ts) and are
+// added to the live count when shown; the service itself only stores views counted here.
 // Failures are silent for counters (the elements simply stay hidden) and explained in words for comments.
 
 type Stats = { views: number; loves: number; comments: number };
@@ -70,13 +73,15 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 // ---------- formatting ----------
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat('en');
+/** Exact below 10,000 (1,468), compact above (12.4K) so counters stay narrow. */
+const short = (n: number) => (n < 10_000 ? full : compact).format(n);
 const plural = (n: number, one: string, many: string) => `${full.format(n)} ${n === 1 ? one : many}`;
 
-// Visible numbers are compact (1.2K) and aria-hidden; a visually hidden sibling carries the full wording.
+// Visible numbers are short (1,468 or 12.4K) and aria-hidden; a visually hidden sibling carries the full wording.
 function paintCounts(root: Element, s: Stats) {
   const words: Record<keyof Stats, [string, string]> = { views: ['view', 'views'], loves: ['love', 'loves'], comments: ['comment', 'comments'] };
   for (const k of Object.keys(words) as (keyof Stats)[]) {
-    root.querySelectorAll<HTMLElement>(`[data-eng-n="${k}"]`).forEach(el => { el.textContent = compact.format(s[k]); });
+    root.querySelectorAll<HTMLElement>(`[data-eng-n="${k}"]`).forEach(el => { el.textContent = short(s[k]); });
     root.querySelectorAll<HTMLElement>(`[data-eng-sr="${k}"]`).forEach(el => { el.textContent = plural(s[k], ...words[k]); });
   }
   root.querySelectorAll<HTMLButtonElement>('button[data-eng-love]').forEach(b => { b.dataset.countLabel = plural(s.loves, 'love', 'loves'); updateLoveLabel(b); });
@@ -136,12 +141,19 @@ async function fetchStats(ids: string[]): Promise<Record<string, Stats>> {
   return out;
 }
 
+/** Adds the element's earlier views (data-eng-base-views) to the live count. */
+function withBase(el: HTMLElement, s: Stats): Stats {
+  const base = Number(el.dataset.engBaseViews) || 0;
+  return base > 0 ? { ...s, views: s.views + base } : s;
+}
+
 // ---------- page bar (counters + Love) ----------
 async function initBar(bar: HTMLElement) {
   const contentId = bar.dataset.contentId!;
   let stats = bar.dataset.track === 'true' ? await registerView(contentId) : null;
   try { if (!stats) stats = (await fetchStats([contentId]))[contentId] ?? null; } catch { stats = null; }
   if (!stats) return; // stay hidden
+  stats = withBase(bar, stats);
   paintCounts(bar, stats);
   bar.hidden = false;
   const love = bar.querySelector<HTMLButtonElement>('button[data-eng-love]');
@@ -190,9 +202,41 @@ async function initCards(els: HTMLElement[]) {
   for (const el of els) {
     const s = stats[el.dataset.contentId!];
     if (!s) continue;
-    paintCounts(el, s);
+    paintCounts(el, withBase(el, s));
     el.hidden = false;
   }
+}
+
+// ---------- site-wide total (Home) ----------
+// The number is rendered at build time (sum of the baselines), then replaced with baselines + live views, and
+// refreshed while the page stays open and visible. Failures keep the last number shown.
+async function initTotal(el: HTMLElement) {
+  const ids = (el.dataset.engIds || '').split(',').filter(Boolean);
+  const base = Number(el.dataset.engBase) || 0;
+  if (!ids.length) return;
+  let shown = Number((el.textContent || '').replace(/[^0-9]/g, '')) || base;
+  const paint = (n: number) => {
+    if (n === shown) return;
+    const from = shown, start = performance.now(), dur = 900;
+    shown = n;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || n < from) { el.textContent = full.format(n); return; }
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = full.format(Math.round(from + (n - from) * e));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const refresh = async () => {
+    try {
+      const stats = await fetchStats(ids);
+      paint(base + Object.values(stats).reduce((a, s) => a + (s?.views || 0), 0));
+    } catch { /* keep the last number */ }
+  };
+  await refresh();
+  const timer = window.setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 120_000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+  window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
 }
 
 // ---------- discussion ----------
@@ -424,6 +468,7 @@ function boot() {
   if (cards.length) initCards(cards);
   document.querySelectorAll<HTMLElement>('[data-eng-discussion]').forEach(d => { if (!d.dataset.engInit) { d.dataset.engInit = '1'; initDiscussion(d); } });
   document.querySelectorAll<HTMLElement>('[data-eng-consent]').forEach(c => { if (!c.dataset.engInit) { c.dataset.engInit = '1'; initConsent(c); } });
+  document.querySelectorAll<HTMLElement>('[data-eng-total]').forEach(t => { if (!t.dataset.engInit) { t.dataset.engInit = '1'; initTotal(t); } });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });

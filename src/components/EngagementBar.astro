@@ -4,11 +4,12 @@
 import EngagementIcon from './EngagementIcon.astro';
 import EngagementAssets from './EngagementAssets.astro';
 import { engagement } from '../data/engagement';
+import { baselineViews } from '../data/view-baselines';
 interface Props { contentId: string; track?: boolean; discussionId?: string; class?: string }
 const { contentId, track = true, discussionId = 'discussion', class: cls } = Astro.props;
 ---
 {engagement.enabled && (
-  <div class:list={['eng-bar', cls]} data-eng-bar data-eng-api={engagement.apiBase} data-content-id={contentId} data-track={String(track)} hidden>
+  <div class:list={['eng-bar', cls]} data-eng-bar data-eng-api={engagement.apiBase} data-content-id={contentId} data-eng-base-views={baselineViews(contentId) || undefined} data-track={String(track)} hidden>
     <span class="eng-stat"><EngagementIcon name="eye" /><span data-eng-n="views" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="views"></span></span>
     <button type="button" class="eng-stat eng-love" data-eng-love aria-pressed="false"><EngagementIcon name="heart" /><span data-eng-n="loves" aria-hidden="true">0</span><span class="eng-love-word" aria-hidden="true">Love</span></button>
     <a class="eng-stat eng-stat-link" href={`#${discussionId}`}><EngagementIcon name="comment" /><span data-eng-n="comments" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="comments"></span></a>

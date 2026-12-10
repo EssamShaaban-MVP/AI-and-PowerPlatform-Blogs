@@ -2,7 +2,8 @@
 // Home: an editorial gateway to the site. Hero, a compact row of verified figures, four editorial sections (one image,
 // title, short description and one link each) and the shared contact band (rendered by Base). The full article
 // library, tools, credentials and biography live only on their own pages (/blog/, /tools/, /credentials/, /about/),
-// so this page loads no article browser, no Pattern Explorer code, no WebGL and makes no engagement or AI requests.
+// so this page loads no article browser, no Pattern Explorer code and no WebGL, and makes no AI requests. Its only
+// engagement request is one batched, read-only stats call that keeps the views total live.
 import Base from '../layouts/Base.astro';
 import EditorialFeature from '../components/EditorialFeature.astro';
 import { person, homeUrl, websiteId } from '../lib/seo';
@@ -10,23 +11,35 @@ import { site, experience } from '../data/site';
 import { impact } from '../data/impact';
 import { mvp, credentialStats } from '../data/credentials';
 import { patternCatalog } from '../data/agentic-patterns';
+import { engagement, articleContentId, toolContentId } from '../data/engagement';
+import { baselineTotal, baselineSlugs } from '../data/view-baselines';
+import { availableTools } from '../data/tools';
+import EngagementAssets from '../components/EngagementAssets.astro';
 import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
-const articleCount = (await getCollection('blog', ({ data }) => !data.draft)).length;
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const articleCount = posts.length;
+// Every baseline must belong to a published article, or its views would silently disappear from the total.
+const unknown = baselineSlugs.filter(slug => !posts.some(p => p.id === slug));
+if (unknown.length) throw new Error(`view-baselines.ts: no published article for ${unknown.join(', ')}`);
+// Views total: earlier views (baselines) + live views of every article and available tool. Built with the baselines;
+// the engagement client swaps in the live sum (see initTotal in src/lib/engagement-client.ts).
+const viewIds = [...posts.map(p => articleContentId(p.id)), ...availableTools.map(t => toolContentId(t.id))].join(',');
 const current = experience.find(j => !j.end);
 
 // Verified figures only: counts are calculated from the site's own content and credential data; the community figures
-// come from src/data/impact.ts (an entry is hidden while its value is null). Static numbers: no engagement API call.
+// come from src/data/impact.ts (an entry is hidden while its value is null). The views figure is the one live number:
+// baselines + live views, refreshed by the engagement client.
 const fmt = (n: number) => n.toLocaleString('en-US');
 const stats = [
   { value: fmt(articleCount), label: 'Technical articles' },
-  impact.articleViews != null && { value: fmt(impact.articleViews), label: 'Article reads' },
+  { value: fmt(baselineTotal), label: 'Article & tool views', live: engagement.enabled },
   { value: fmt(patternCatalog.length), label: 'Agentic AI patterns' },
   { value: fmt(credentialStats.activeCertifications), label: 'Active certifications' },
   impact.speakingSessions != null && { value: fmt(impact.speakingSessions), label: 'Speaking sessions' },
   impact.eventsOrganized != null && { value: fmt(impact.eventsOrganized), label: 'Community events organized' },
-].filter(Boolean) as { value: string; label: string }[];
+].filter(Boolean) as { value: string; label: string; live?: boolean }[];
 ---
 <Base
   title="Essam Shaaban | Microsoft MVP · Power Platform & Agentic AI"
@@ -68,7 +81,9 @@ const stats = [
 <section class="es" aria-label="Professional impact">
   <div class="container">
     <ul class="es-list">
-      {stats.map(s => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+      {stats.map(s => <li>{s.live
+        ? <strong data-eng-total data-eng-api={engagement.apiBase} data-eng-ids={viewIds} data-eng-base={baselineTotal}>{s.value}</strong>
+        : <strong>{s.value}</strong>}<span>{s.label}</span></li>)}
     </ul>
   </div>
 </section>
@@ -114,4 +129,5 @@ const stats = [
   cta={{ label: 'More About Me', href: '/about/' }}
   image={{ name: 'speaking', alt: 'Essam Shaaban speaking on stage at a digital transformation conference in Cairo' }}
 />
+{engagement.enabled && <EngagementAssets />}
 </Base>

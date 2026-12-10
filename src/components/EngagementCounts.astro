@@ -4,11 +4,12 @@
 import EngagementIcon from './EngagementIcon.astro';
 import EngagementAssets from './EngagementAssets.astro';
 import { engagement } from '../data/engagement';
+import { baselineViews } from '../data/view-baselines';
 interface Props { contentId: string; class?: string }
 const { contentId, class: cls } = Astro.props;
 ---
 {engagement.enabled && (
-  <span class:list={['eng-counts', cls]} data-eng-counts data-eng-api={engagement.apiBase} data-content-id={contentId} hidden>
+  <span class:list={['eng-counts', cls]} data-eng-counts data-eng-api={engagement.apiBase} data-content-id={contentId} data-eng-base-views={baselineViews(contentId) || undefined} hidden>
     <span class="eng-stat"><EngagementIcon name="eye" /><span data-eng-n="views" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="views"></span></span>
     <span class="eng-stat"><EngagementIcon name="heart" /><span data-eng-n="loves" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="loves"></span></span>
     <span class="eng-stat"><EngagementIcon name="comment" /><span data-eng-n="comments" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="comments"></span></span>
