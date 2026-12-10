@@ -17,8 +17,8 @@
 /* Light theme hero portrait: clean, grounded edge (no fade/shadow haze) and a defined blue circle */
 
 /* Theme toggle switch colours */
-:root{--tt-track:#0f1b2d;--tt-border:#3a5576;--tt-border-hover:#6fc9f6;--tt-inset:#00000066;--tt-end:#7f97b1;--tt-knob:linear-gradient(180deg,#7fdcff,#4aa6f6);--tt-knob-icon:#06121f;--tt-knob-shadow:#00000080}
-:root[data-theme="light"]{--tt-track:#e6edf7;--tt-border:#b4c6dc;--tt-border-hover:#0f6cbd;--tt-inset:#10244414;--tt-end:#5b7390;--tt-knob:linear-gradient(180deg,#1a7fd4,#0f6cbd);--tt-knob-icon:#ffffff;--tt-knob-shadow:#0f6cbd55}
+:root{--tt-track:#0a1322;--tt-border:#1d2c42;--tt-border-hover:#2f4d70;--tt-inset:#00000059;--tt-end:#7f97b1;--tt-active:#7fd0ff;--tt-knob:linear-gradient(180deg,#1f3352,#16263f);--tt-knob-shadow:inset 0 1px 0 #ffffff14,0 0 0 1px #2c4664,0 2px 8px #00000080}
+:root[data-theme="light"]{--tt-track:#f1f4f8;--tt-border:#e3e8ef;--tt-border-hover:#c6d2e0;--tt-inset:#0e1f360a;--tt-end:#6b7d93;--tt-active:#0067b8;--tt-knob:#ffffff;--tt-knob-shadow:0 0 0 1px #0e1f3612,0 1px 3px #0e1f3626,0 2px 6px -2px #0e1f361f}
 
 /* Hero portrait backdrop: soft glow (no hard shape) */
 :root{--hx-glow:radial-gradient(circle at 50% 50%,#1f4f8f66 0%,#16386a33 38%,transparent 68%)}

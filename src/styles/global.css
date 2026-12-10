@@ -316,20 +316,24 @@ html,body{background:var(--bg-0)}
 .share-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .article-prose .share-links{margin:40px 0 0;padding-top:24px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.share-btn{transition:none}}
-/* ===== Theme toggle (switch) ===== */
-.theme-toggle{flex:none;display:inline-flex;align-items:center;margin-left:-14px;padding:0;border:0;background:none;cursor:pointer;border-radius:999px}
-.tt-track{position:relative;display:flex;align-items:center;justify-content:space-between;width:68px;height:36px;padding:0 9px;border-radius:999px;border:1px solid var(--tt-border);background:var(--tt-track);box-shadow:inset 0 1px 2px var(--tt-inset)}
-.tt-end{width:15px;height:15px;fill:none;stroke:var(--tt-end);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tt-knob{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tt-knob);color:var(--tt-knob-icon);box-shadow:0 2px 6px var(--tt-knob-shadow);transform:translateX(32px);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
-.tt-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tt-icon-sun{display:none}
-.theme-toggle:hover .tt-track{border-color:var(--tt-border-hover)}
-.theme-toggle:focus-visible{outline-offset:3px}
+/* ===== Theme toggle (segmented switch) =====
+   One button (aria-pressed): both icons stay visible and a thumb slides behind the active one. */
+.theme-toggle{flex:none;display:inline-flex;align-items:center;margin-left:-14px;padding:0;border:0;background:none;cursor:pointer;border-radius:999px;-webkit-tap-highlight-color:transparent}
+.tt-track{position:relative;display:grid;grid-template-columns:30px 30px;align-items:center;height:34px;padding:0 3px;border-radius:999px;border:1px solid var(--tt-border);background:var(--tt-track);box-shadow:inset 0 1px 2px var(--tt-inset);transition:border-color .2s ease,background-color .2s ease}
+.tt-end{position:relative;z-index:1;justify-self:center;width:16px;height:16px;fill:none;stroke:var(--tt-end);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s ease,transform .45s cubic-bezier(.2,.7,.2,1),opacity .25s ease;opacity:.85}
+.tt-knob{position:absolute;top:2px;left:3px;width:30px;height:28px;border-radius:999px;background:var(--tt-knob);box-shadow:var(--tt-knob-shadow);transform:translateX(30px);transition:transform .3s cubic-bezier(.2,.75,.2,1),background-color .25s ease}
+.tt-icon{display:none}
+/* active icon: dark theme = moon (right), light theme = sun (left) */
+.tt-end-moon{stroke:var(--tt-active);opacity:1}
 :root[data-theme="light"] .tt-knob{transform:translateX(0)}
-:root[data-theme="light"] .tt-icon-moon{display:none}
-:root[data-theme="light"] .tt-icon-sun{display:block}
+:root[data-theme="light"] .tt-end-sun{stroke:var(--tt-active);opacity:1;transform:rotate(90deg)}
+:root[data-theme="light"] .tt-end-moon{stroke:var(--tt-end);opacity:.85}
+.theme-toggle:hover .tt-track{border-color:var(--tt-border-hover)}
+.theme-toggle:hover .tt-end{opacity:1}
+.theme-toggle:active .tt-knob{width:32px}
+.theme-toggle:focus-visible{outline-offset:3px}
 @media(max-width:820px){.theme-toggle{margin-left:auto}.theme-toggle+.menu-toggle{margin-left:-18px}}
-@media(prefers-reduced-motion:reduce){.tt-knob{transition:none}}
+@media(prefers-reduced-motion:reduce){.tt-knob,.tt-end,.tt-track{transition:none}}
 
 /* ===== Light-theme specifics ===== */
 /* Code blocks: switch Shiki token colours to the light palette */
