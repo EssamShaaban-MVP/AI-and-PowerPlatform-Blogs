@@ -52,28 +52,29 @@ const stats = [
 ].filter(Boolean) as { value: string; label: string; live?: boolean }[];
 ---
 <Base
-  title="Essam Shaaban | Microsoft MVP · Power Platform & Agentic AI"
-  description="Microsoft MVP and Senior Software Engineer building secure, scalable enterprise solutions with Agentic AI, Microsoft Foundry and Power Platform. Articles, developer tools and credentials."
+  title="Essam Shaaban | Power Platform Solution Architect · Agentic AI Engineer · Microsoft MVP"
+  description="Essam Shaaban, Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in Business Applications, designs and builds secure, scalable enterprise solutions. Articles, developer tools and credentials."
   image="/og/home.jpg"
   imageAlt="Essam Shaaban — Architecting Intelligent Enterprise Solutions"
-  jsonLd={[{ '@type': 'ProfilePage', '@id': homeUrl + '#profile', url: homeUrl, name: 'Essam Shaaban — Microsoft MVP', isPartOf: { '@id': websiteId }, mainEntity: person }]}
+  jsonLd={[{ '@type': 'ProfilePage', '@id': homeUrl + '#profile', url: homeUrl, name: 'Essam Shaaban — Power Platform Solution Architect, Agentic AI Engineer, Microsoft MVP', isPartOf: { '@id': websiteId }, mainEntity: person }]}
 >
 <section class="eh" aria-labelledby="eh-title">
   <div class="container eh-inner">
     <div class="eh-copy">
       <a class="eh-mvp" href={site.links.mvp} target="_blank" rel="noopener">
         <img src={url(mvp.badgeSmall)} alt="" width="28" height="28" />
-        <span>Microsoft MVP · {mvp.category}</span>
+        <span>Microsoft MVP | {mvp.category}</span>
         <span class="ext-ico" aria-hidden="true"></span>
         <span class="sr-only">(opens the official MVP profile in a new tab)</span>
       </a>
+      <p class="eh-name">{site.name}</p>
       <h1 id="eh-title">Architecting <span class="eh-accent">Intelligent</span> Enterprise Solutions</h1>
-      <p class="eh-intro">Senior Software Engineer building secure, scalable enterprise solutions with Agentic AI, Microsoft Foundry and Microsoft Power Platform, guided by intelligent architecture.</p>
+      <p class="eh-intro">I'm {site.name}, a Power Platform Solution Architect, Agentic AI Engineer, and Microsoft Most Valuable Professional in {mvp.category}. I design and build secure, scalable enterprise solutions and share practical technical knowledge through articles and community contributions.</p>
       <div class="eh-actions">
         <a class="ed-btn" href={url('/blog/')}>Explore Articles</a>
-        <a class="ed-btn ed-btn--ghost" href={url('/about/')}>About Me</a>
+        <a class="ed-btn ed-btn--ghost" href={url('/tools/')}>Explore Tools</a>
       </div>
-      {current && <p class="eh-byline"><strong>{site.name}</strong><span aria-hidden="true">·</span><span>Senior Software Engineer, {current.company}</span></p>}
+      {current && <p class="eh-byline"><strong>Senior Software Engineer</strong><span aria-hidden="true">·</span><span>{current.company}</span></p>}
     </div>
     <figure class="eh-visual">
       <img
@@ -81,7 +82,7 @@ const stats = [
         src={url('/essam-shaaban-portrait-880.webp')}
         srcset={`${url('/essam-shaaban-portrait-480.webp')} 480w, ${url('/essam-shaaban-portrait-880.webp')} 880w, ${url('/essam-shaaban-portrait-1320.webp')} 1320w`}
         sizes="(max-width: 900px) min(280px, 68vw), 440px"
-        alt="Essam Shaaban, Microsoft MVP and Senior Software Engineer"
+        alt="Essam Shaaban, Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP"
         width="880" height="1100" fetchpriority="high" decoding="async"
       />
     </figure>
@@ -101,11 +102,11 @@ const stats = [
 <EditorialFeature
   id="home-articles"
   tone="mist"
-  eyebrow="Knowledge & insights"
+  eyebrow="Knowledge & Insights"
   title="Technical Articles"
-  description="Explore practical insights, implementation guides, and technical perspectives on Agentic AI, Microsoft Foundry, Power Platform, and modern enterprise technologies."
-  cta={{ label: 'Explore Articles', href: '/blog/' }}
-  image={{ name: 'articles', alt: 'Laptop on a desk showing the Technical Articles & Insights page of essamshaaban.com, with the topic filters and the latest articles' }}
+  description="Explore practical tutorials, implementation guides, and architecture insights covering Microsoft Power Platform, agentic AI, Microsoft Foundry, and enterprise solution development."
+  cta={{ label: 'Explore Articles', href: '/blog/', arrow: true }}
+  image={{ name: 'articles', alt: 'Laptop on a wooden desk open at the essamshaaban.com articles page, showing topic filters and recent article cards, beside software engineering books and a coffee mug' }}
 />
 
 <EditorialFeature

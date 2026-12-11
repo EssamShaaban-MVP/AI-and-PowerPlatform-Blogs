@@ -52,6 +52,19 @@
 :root[data-theme="light"] .mobile-nav a{color:var(--ed-ink)}
 :root[data-theme="light"] .mobile-nav a[aria-current=page]{color:var(--ed-accent)}
 .header-bar .theme-toggle{margin-left:18px}
+/* Header refinements: the controls sit at the right edge whenever the desktop menu is folded away (the rule above
+   otherwise pinned them beside the name, and pushed the menu button off very small screens). */
+@media(max-width:1120px){.header-bar .theme-toggle{margin-left:auto}}
+/* Subtitle: the two expertise roles in sentence case, on one line; hidden where it would crowd the controls. */
+.brand .brand-role{font-size:12.5px;font-weight:500;letter-spacing:.01em;text-transform:none;white-space:nowrap}
+@media(max-width:560px){.brand .brand-role{display:none}}
+/* Very small phones: tighter spacing so the menu button always stays on screen (tap target kept at 44px). */
+@media(max-width:380px){.header-bar .header{gap:6px}.brand .brand-name{font-size:16px}.header-bar .theme-toggle+.menu-toggle{margin-left:0;width:44px;padding-left:5px;padding-right:5px}}
+/* Visible focus on the light header (the shared cyan ring is too faint on white). */
+:root[data-theme="light"] .header-bar .desktop-nav a:focus-visible,:root[data-theme="light"] .mobile-nav a:focus-visible,:root[data-theme="light"] .menu-toggle:focus-visible{outline:2px solid var(--ed-accent);outline-offset:2px}
+/* The current page in the mobile menu: tinted row as well as colour. */
+.mobile-nav a[aria-current=page]{border-radius:10px;background:rgba(76,184,255,.1)}
+:root[data-theme="light"] .mobile-nav a[aria-current=page]{background:color-mix(in srgb,var(--ed-accent) 8%,transparent)}
 :root[data-theme="light"] :focus-visible{outline-color:var(--ed-accent)}
 
 /* ---------- Buttons ---------- */
@@ -69,7 +82,8 @@
 .eh-mvp:hover>span:first-of-type{text-decoration:underline;text-underline-offset:4px}
 .eh-mvp img{width:26px;height:26px;border-radius:50%}
 .eh-mvp .ext-ico{opacity:.7}
-.eh-copy h1{margin:22px 0 20px;font-size:clamp(40px,4vw,58px);line-height:1.12;font-weight:600;letter-spacing:-.02em;color:var(--ed-ink);text-wrap:balance}
+.eh-name{margin:22px 0 0;font:600 clamp(20px,1.7vw,24px)/1.2 var(--font-display);letter-spacing:-.01em;color:var(--ed-ink)}
+.eh-copy h1{margin:10px 0 20px;font-size:clamp(40px,4vw,58px);line-height:1.12;font-weight:600;letter-spacing:-.02em;color:var(--ed-ink);text-wrap:balance}
 .eh-accent{color:inherit}
 .eh-intro{margin:0;max-width:600px;font-size:18px;line-height:1.6;color:var(--ed-ink-2)}
 .eh-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
@@ -106,6 +120,11 @@
 .ef-eyebrow{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ed-eyebrow)}
 .ef-copy h2{margin:14px 0 16px;font-size:clamp(30px,3vw,44px);line-height:1.15;font-weight:600;letter-spacing:-.015em;color:var(--ed-ink);text-wrap:balance}
 .ef-copy p{margin:0 0 28px;font-size:17px;line-height:1.6;color:var(--ed-ink-2)}
+/* Technical Articles section only: a comfortable line length and even rag for its description, and the button arrow. */
+#home-articles .ef-copy p{max-width:34em;line-height:1.65;text-wrap:pretty}
+.ed-btn-arrow{display:inline-block;margin-left:8px;transition:transform .2s}
+.ed-btn:hover .ed-btn-arrow,.ed-btn:focus-visible .ed-btn-arrow{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){.ed-btn-arrow{transition:none}}
 
 /* ---------- Responsive ---------- */
 @media(max-width:1100px){.es-list{grid-template-columns:repeat(3,minmax(0,1fr))}.es-list li:nth-child(3n+1){border-left:0;padding-left:0}.es-list li:nth-child(n+4){border-top:1px solid var(--ed-line)}}
@@ -119,7 +138,8 @@
   .ef-copy{padding:28px 16px 20px}
 }
 @media(max-width:560px){
-  .eh-copy h1{font-size:clamp(34px,9.6vw,44px);margin:18px 0 16px}
+  .eh-name{margin-top:18px;font-size:19px}
+  .eh-copy h1{font-size:clamp(34px,9.6vw,44px);margin:8px 0 16px}
   .eh-intro{font-size:17px}
   .eh-mvp{gap:8px;font-size:11.5px;letter-spacing:.05em}
   .eh-mvp img{width:22px;height:22px}

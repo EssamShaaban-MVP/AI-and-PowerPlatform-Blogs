@@ -12,7 +12,7 @@ interface Props {
   eyebrow: string;
   title: string;
   description: string;
-  cta: { label: string; href: string };
+  cta: { label: string; href: string; arrow?: boolean };   // arrow: a decorative → after the label (hidden from screen readers)
   image: { name: string; alt: string; light?: string; wide?: boolean };   // light: optional light-theme variant; wide: 16:9 files, framed at 4:3
   reverse?: boolean;
   tone?: 'white' | 'mist' | 'navy';
@@ -56,7 +56,7 @@ const h = image.wide ? 900 : 1200;
       <span class="ef-eyebrow">{eyebrow}</span>
       <h2 id={headingId}>{title}</h2>
       <p>{description}</p>
-      <a class="ed-btn" href={base + cta.href}>{cta.label}</a>
+      <a class="ed-btn" href={base + cta.href}>{cta.label}{cta.arrow && <span class="ed-btn-arrow" aria-hidden="true">→</span>}</a>
     </div>
   </div>
 </section>
