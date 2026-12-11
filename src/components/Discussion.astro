@@ -42,6 +42,12 @@ const uid = id.replace(/[^a-z0-9-]/gi, '');
       </div>
       <p class="eng-status" data-eng-status role="status" aria-live="polite"></p>
     </form>
+    <dialog class="eng-thanks" data-eng-thanks aria-labelledby={`${uid}-thanks-title`} aria-describedby={`${uid}-thanks-text`}>
+      <svg class="eng-thanks-ico" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3 id={`${uid}-thanks-title`}>Thank you for your comment!</h3>
+      <p id={`${uid}-thanks-text`}>Your comment has been sent to Essam for review. It will appear on this page once it’s approved, and Essam will reply as soon as possible.</p>
+      <form method="dialog"><button class="button button-primary" data-eng-thanks-close>Got it</button></form>
+    </dialog>
   </section>
 )}
 {engagement.enabled && <EngagementAssets />}

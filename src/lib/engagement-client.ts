@@ -275,7 +275,20 @@ function initDiscussion(root: HTMLElement) {
   const form = root.querySelector<HTMLFormElement>('form[data-eng-form]');
   const status = root.querySelector<HTMLElement>('[data-eng-status]')!;
   const replyBox = root.querySelector<HTMLElement>('[data-eng-replying]')!;
+  const thanks = root.querySelector<HTMLDialogElement>('dialog[data-eng-thanks]');
   let parentId: string | null = null;
+  // Confirmation pop-up after a successful submission. A modal <dialog> traps focus, closes with Esc or "Got it" (or a
+  // click on the backdrop), and focus returns to where it was. Without <dialog> support the status line still says it.
+  let thanksReturn: HTMLElement | null = null;
+  if (thanks) {
+    thanks.addEventListener('click', e => { if (e.target === thanks) thanks.close(); });
+    thanks.addEventListener('close', () => { (thanksReturn?.isConnected ? thanksReturn : form?.querySelector<HTMLElement>('textarea'))?.focus(); thanksReturn = null; });
+  }
+  const showThanks = (returnTo: HTMLElement | null) => {
+    if (!thanks || typeof thanks.showModal !== 'function' || thanks.open) return;
+    thanksReturn = returnTo;
+    try { thanks.showModal(); thanks.querySelector<HTMLElement>('[data-eng-thanks-close]')?.focus(); } catch { /* status line remains */ }
+  };
 
   const renderComment = (c: Comment, replies: Comment[]) => {
     const head = el('div', { class: 'eng-c-head' },
@@ -466,6 +479,7 @@ function initDiscussion(root: HTMLElement) {
       parentId = null; replyBox.hidden = true; replyBox.replaceChildren();
       submissionId = uuid();
       say('Your comment has been submitted for review.');
+      showThanks(submit);
     } catch (e) {
       if (e instanceof ApiError && e.status === 422 && e.data?.fields) {
         say('');

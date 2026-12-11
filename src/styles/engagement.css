@@ -112,3 +112,17 @@
 :root[data-theme="light"] :is(.eng-bar,.eng-discussion) :focus-visible{outline-color:var(--ed-accent,#0067b8)}
 :root[data-theme="light"] :is(.eng-link:not(.eng-muted),.eng-fine a){color:var(--ed-accent,#0067b8)}
 :root[data-theme="light"] .eng-field input:focus,:root[data-theme="light"] .eng-field textarea:focus{border-color:var(--ed-accent,#0067b8)}
+
+/* Confirmation pop-up after a comment is submitted (native modal <dialog>) */
+.eng-thanks{max-width:min(440px,calc(100vw - 32px));padding:28px 26px 22px;border:1px solid var(--line-hover);border-radius:var(--r-card,16px);background:linear-gradient(180deg,var(--card-a),var(--card-b)),var(--bg-0);color:var(--text-1);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.eng-thanks::backdrop{background:rgba(4,10,20,.62);backdrop-filter:blur(2px)}
+.eng-thanks-ico{color:var(--cyan);margin:0 auto 10px;display:block}
+.eng-thanks h3{margin:0 0 10px;font-size:20px}
+.eng-thanks p{margin:0 0 20px;color:var(--text-2);line-height:1.6}
+.eng-thanks form{margin:0}
+.eng-thanks .button{min-width:140px;justify-content:center}
+:root[data-theme="light"] .eng-thanks{box-shadow:0 20px 50px rgba(15,30,60,.22)}
+:root[data-theme="light"] .eng-thanks::backdrop{background:rgba(15,25,45,.42)}
+:root[data-theme="light"] .eng-thanks-ico{color:var(--ed-accent,#0067b8)}
+@media (prefers-reduced-motion:no-preference){.eng-thanks[open]{animation:eng-thanks-in .18s ease-out}@keyframes eng-thanks-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}}
+@media (forced-colors:active){.eng-thanks{border:2px solid CanvasText}}
