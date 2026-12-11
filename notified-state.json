@@ -1,8 +1,8 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-11T05:28:20.052Z",
- "liveCommit": "860067ceff58074bf47e47439dea6ff67856ef5c",
+ "notifiedAt": "2026-12-11T05:46:15.724Z",
+ "liveCommit": "a87a9927b1f34862e5c48105ff5f49414619be35",
  "pages": {
   "https://essamshaaban.com/": "a79681fe3cd86eef4aa686c9ae9892f7",
   "https://essamshaaban.com/about/": "73780a56e89be56d9bb3ba506a99d21c",
@@ -39,7 +39,7 @@
   "https://essamshaaban.com/blog/use-text-generation-model-in-power-apps/": "2007e6db495ccb20809bb54374755648",
   "https://essamshaaban.com/credentials/": "3fe133052d25f58d85482193eccdaabc",
   "https://essamshaaban.com/privacy/": "c9eefa4f4797b7111efae0f7c97c2faf",
-  "https://essamshaaban.com/tools/": "87a47d6f6b5c9df953ace1d3cc896329",
+  "https://essamshaaban.com/tools/": "928de7386d444295176bd79e7a45c020",
   "https://essamshaaban.com/tools/agent-orchestration/": "02c37f057f8d3e478accb8997a409747",
   "https://essamshaaban.com/tools/agent-orchestration/concurrent/": "0c4c710a5e1cc3e6e431e906728ac91d",
   "https://essamshaaban.com/tools/agent-orchestration/consensus/": "97d2bb2cef3a8ee95453c8e7cbcb261a",
