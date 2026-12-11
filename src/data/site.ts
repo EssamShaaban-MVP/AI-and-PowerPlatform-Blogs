@@ -1,6 +1,10 @@
 export const site = {
   name: 'Essam Shaaban',
-  role: 'Senior Software Engineer • Microsoft MVP',
+  role: 'Senior Software Engineer • Microsoft MVP',   // official employment title + recognition
+  // Professional positioning (expertise, in this order). Never replaces the official title above.
+  // Header subtitle under the name (the two expertise roles; the MVP badge has its own place in the hero).
+  brandSubtitle: 'Power Platform Solution Architect & Agentic AI Engineer',
+  positioning: 'Power Platform Solution Architect · Agentic AI Engineer · Microsoft MVP',
   headline: 'Designing practical AI systems. Building business solutions that last.',
   intro: 'I work at the intersection of agentic AI, Microsoft Power Platform, and enterprise architecture—turning complex processes into reliable, human-centered solutions.',
   // Add only public profiles that you have verified and wish to share.

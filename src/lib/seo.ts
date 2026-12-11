@@ -40,8 +40,9 @@ export const person = {
   name: site.name,
   url: homeUrl,
   image: abs('/essam-shaaban-cutout.webp'),
-  jobTitle: 'Senior Software Engineer',
-  description: 'Microsoft MVP and Senior Software Engineer focused on secure, scalable business applications and enterprise agentic AI across Microsoft Power Platform and Microsoft Foundry.',
+  jobTitle: 'Senior Software Engineer',   // official employment title
+  description: 'Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in Business Applications; Senior Software Engineer designing and building secure, scalable enterprise solutions with Microsoft Power Platform and Microsoft Foundry.',
+  hasOccupation: [{ '@type': 'Occupation', name: 'Power Platform Solution Architect' }, { '@type': 'Occupation', name: 'Agentic AI Engineer' }],
   award: `Microsoft Most Valuable Professional (MVP), ${mvp.category}`,
   knowsAbout: ['Microsoft Power Platform', 'Power Apps', 'Power Automate', 'Dataverse', 'Copilot Studio', 'Microsoft Foundry', 'Agentic AI', 'Model Context Protocol', 'Azure Logic Apps', 'Azure Functions', 'Microsoft Entra ID'],
   ...(current ? { worksFor: { '@type': 'Organization', name: current.company, url: current.url } } : {}),

@@ -64,7 +64,7 @@ async function render({ file, eyebrow, title, subtitle, titleSize = 60, maxChars
   <text font-family="Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="${titleSize}" font-weight="700" fill="#eef4fc" letter-spacing="-1">${tspans}</text>
   ${subtitle ? `<text x="72" y="${subY}" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="24" fill="#a9bace">${esc(subtitle)}</text>` : ''}
   <text x="146" y="556" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="600" fill="#e7f0fb">Essam Shaaban</text>
-  <text x="146" y="584" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="17" fill="#7fc6ee">Microsoft MVP · Senior Software Engineer</text>
+  <text x="146" y="584" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif" font-size="17" fill="#7fc6ee">Power Platform Solution Architect · Agentic AI Engineer · Microsoft MVP</text>
 </svg>`;
   const portrait = await sharp(path.join(root, 'public', 'essam-shaaban-cutout.webp')).resize({ height: 520 }).toBuffer();
   const pMeta = await sharp(portrait).metadata();
