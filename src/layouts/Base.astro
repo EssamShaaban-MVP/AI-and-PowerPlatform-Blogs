@@ -25,10 +25,10 @@ interface Props {
   contact?: boolean;                          // render the shared "Let's connect" band (default true)
 }
 const {
-  title = 'Essam Shaaban | Microsoft MVP · Power Platform & Agentic AI',
+  title = 'Essam Shaaban | Power Platform Solution Architect · Agentic AI Engineer · Microsoft MVP',
   description = site.intro,
   image = '/og/home.jpg',
-  imageAlt = 'Essam Shaaban, Microsoft MVP and Senior Software Engineer',
+  imageAlt = 'Essam Shaaban, Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP',
   type = 'website', published, modified, tags = [], section, jsonLd = [], noindex = false, contact = true,
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -142,7 +142,7 @@ const verify = site.seo ?? {};
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="site-shell" id="top">
   <div class="header-bar"><header class="header container">
-    <a class="brand" href={href('/')} aria-label="Essam Shaaban home"><BrandRobot /><span class="brand-text"><span class="brand-name">Essam Shaaban</span><span class="brand-role">Sr Software Engineer</span></span></a>
+    <a class="brand" href={href('/')} aria-label="Essam Shaaban home"><BrandRobot /><span class="brand-text"><span class="brand-name">Essam Shaaban</span><span class="brand-role">{site.brandSubtitle}</span></span></a>
     <nav class="desktop-nav" aria-label="Primary navigation"><span class="nav-pill" aria-hidden="true"></span>{links.map(([name,path,soon,icon]) => soon ? <span class="nav-soon" aria-disabled="true" title="Coming soon"><Icon name={icon} class="nav-ico" /><span class="nav-label">{name}</span><small>Soon</small></span> : <a href={href(path)} aria-current={isCurrent(path) ? 'page' : undefined}><Icon name={icon} class="nav-ico" /><span class="nav-label">{name}</span></a>)}</nav>
     <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme" title="Switch to dark theme">
       <span class="tt-track" aria-hidden="true">
@@ -186,8 +186,21 @@ toggle?.addEventListener('click', () => {
 
 const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const nav = document.querySelector<HTMLElement>('#mobile-menu');
-button?.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); if(nav) nav.hidden = !open; });
-nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.hidden = true; button?.setAttribute('aria-expanded', 'false'); }));
+// Mobile menu: one place keeps the button state, its label and the panel in step. It closes after a destination is
+// chosen, on Escape (focus returns to the button), on a click or tap outside the header, and when the window grows
+// to the desktop layout (where the panel would otherwise stay open behind the desktop menu).
+const setMenu = (open: boolean) => {
+  if (!button || !nav) return;
+  button.setAttribute('aria-expanded', String(open));
+  button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  nav.hidden = !open;
+};
+const menuOpen = () => button?.getAttribute('aria-expanded') === 'true';
+button?.addEventListener('click', () => setMenu(!menuOpen()));
+nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { setMenu(false); button?.focus(); } });
+document.addEventListener('click', e => { if (menuOpen() && !(e.target as Element).closest('.header-bar')) setMenu(false); });
+matchMedia('(min-width: 1121px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 
 // Scroll-aware header: compact glass bar once the page scrolls, and a pill that slides to the selected menu tab
 // (it follows aria-current, so it also moves when the home page switches between Home and Articles).
