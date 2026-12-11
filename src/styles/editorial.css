@@ -120,8 +120,8 @@
 .ef-eyebrow{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ed-eyebrow)}
 .ef-copy h2{margin:14px 0 16px;font-size:clamp(30px,3vw,44px);line-height:1.15;font-weight:600;letter-spacing:-.015em;color:var(--ed-ink);text-wrap:balance}
 .ef-copy p{margin:0 0 28px;font-size:17px;line-height:1.6;color:var(--ed-ink-2)}
-/* Technical Articles, Developer Tools and Credentials sections: a comfortable line length and even rag for its description, and the button arrow. */
-#home-articles .ef-copy p,#home-tools .ef-copy p,#home-credentials .ef-copy p{max-width:34em;line-height:1.65;text-wrap:pretty}
+/* Home feature sections (Articles, Tools, Credentials, Beyond the Technology): a comfortable line length and even rag for its description, and the button arrow. */
+#home-articles .ef-copy p,#home-tools .ef-copy p,#home-credentials .ef-copy p,#home-about .ef-copy p{max-width:34em;line-height:1.65;text-wrap:pretty}
 .ed-btn-arrow{display:inline-block;margin-left:8px;transition:transform .2s}
 .ed-btn:hover .ed-btn-arrow,.ed-btn:focus-visible .ed-btn-arrow{transform:translateX(3px)}
 @media(prefers-reduced-motion:reduce){.ed-btn-arrow{transition:none}}
@@ -253,3 +253,18 @@ main h1 .gradient-text{background:none;-webkit-text-fill-color:currentColor;colo
 .tsx-plan ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;margin:0;padding:0;list-style:none}
 .tsx-plan li{display:flex;flex-direction:column;align-items:flex-start;gap:.8cqw;padding:1.4cqw 1.5cqw;border-radius:1.6cqw;border:1px dashed var(--tsx-line);background:color-mix(in srgb,var(--tsx-card) 55%,transparent);color:var(--tsx-ink-2);font-size:1.75cqw;font-weight:550;line-height:1.2}
 .tsx-plan li svg{width:2.8cqw;height:2.8cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+
+/* ---------- Contact band and footer (shared, Base.astro / ContactCta.astro) ---------- */
+.contact-section .eyebrow{text-transform:uppercase}
+.footer-main.footer-v2{display:flex;align-items:center;justify-content:space-between;gap:16px 32px}
+.footer-text{display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.55;color:#a7b8d2}
+.footer-text p{margin:0}
+.footer-text .footer-privacy{color:#c9d6ec;font-weight:500}
+.footer-text .footer-privacy:hover{color:#fff}
+:root[data-theme="light"] .footer-text{color:var(--ed-ink-2)}
+:root[data-theme="light"] .footer-text .footer-privacy{color:var(--ed-ink)}
+:root[data-theme="light"] .footer-text a:focus-visible{outline-color:var(--ed-accent)}
+@media(max-width:640px){
+  .footer-main.footer-v2{flex-direction:column;align-items:flex-start;gap:18px}
+  .footer-v2 .footer-top{flex-direction:row;white-space:nowrap;align-self:flex-start}
+}

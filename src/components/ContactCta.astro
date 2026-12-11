@@ -12,16 +12,16 @@ const icons: Record<string, string> = {
 type Way = { title: string; sub: string; href: string; icon: string; solid?: boolean; badge?: string };
 const ways: Way[] = [
   site.links.linkedin && { title: 'Connect on LinkedIn', sub: 'Professional network', href: site.links.linkedin, icon: 'linkedin', solid: true },
-  site.links.email && { title: 'Email me', sub: site.links.email, href: 'mailto:' + site.links.email, icon: 'mail' },
+  site.links.email && { title: 'Email Me', sub: site.links.email, href: 'mailto:' + site.links.email, icon: 'mail' },
   site.links.github && { title: 'GitHub', sub: 'Code and projects', href: site.links.github, icon: 'code' },
 ].filter(Boolean) as Way[];
 ---
 <section class="contact-section" id="contact">
   <div class="container contact-inner">
     <div class="contact-copy">
-      <span class="eyebrow">LET'S CONNECT</span>
+      <span class="eyebrow">Let's Connect</span>
       <h2>Let's build something <span class="gradient-text">meaningful.</span></h2>
-      <p>Interested in AI architecture, Power Platform, technical collaboration or community speaking? I'd be glad to connect.</p>
+      <p>Interested in Power Platform architecture, agentic AI, technical collaboration, or speaking opportunities? I'd be happy to connect.</p>
       {!ways.length && <div class="contact-actions"><a class="button button-primary" href={base + '/blog/'}>Read my articles <span aria-hidden="true">→</span></a></div>}
     </div>
     {ways.length > 0 && (
@@ -35,7 +35,7 @@ const ways: Way[] = [
                 <span class={`contact-way-icon${filled ? ' is-glyph' : ''}${w.badge ? ' is-badge' : ''}`} aria-hidden="true">
                   {w.badge ? <img src={w.badge} alt="" width="36" height="36" loading="lazy" /> : <svg viewBox="0 0 24 24" width="22" height="22" fill={filled ? 'currentColor' : 'none'} stroke={filled ? 'none' : 'currentColor'} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[w.icon]} />}
                 </span>
-                <span class="contact-way-text"><strong>{w.title}</strong></span>
+                <span class="contact-way-text"><strong>{w.title}</strong>{ext ? <span class="sr-only"> (opens in a new tab)</span> : <span class="sr-only">: {w.sub}</span>}</span>
               </a>
             </li>
           );
