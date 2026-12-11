@@ -5,7 +5,7 @@
 // the reading and tab order never change with the visual side.
 //
 // Images are static, pre-optimized WebP files (public/editorial/<name>-{800,1200,1600}.webp, 4:3 unless `wide` marks a
-// 16:9 set), lazy-loaded
+// 16:9 set, which is shown whole inside the same 4:3 frame so every section's image is the same size), lazy-loaded
 // because every feature section sits below the hero. Nothing here runs JavaScript or contacts an API.
 interface Props {
   id: string;
@@ -13,7 +13,7 @@ interface Props {
   title: string;
   description: string;
   cta: { label: string; href: string };
-  image: { name: string; alt: string; light?: string; wide?: boolean };   // light: optional light-theme variant; wide: 16:9 files
+  image: { name: string; alt: string; light?: string; wide?: boolean };   // light: optional light-theme variant; wide: 16:9 files, framed at 4:3
   reverse?: boolean;
   tone?: 'white' | 'mist' | 'navy';
 }

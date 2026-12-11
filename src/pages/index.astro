@@ -38,13 +38,17 @@ const now = new Date();
 const years = Math.floor(((now.getFullYear() - startYear) * 12 + (now.getMonth() + 1 - startMonth)) / 12);
 // Order: experience and credentials first (the strongest signals for a professional profile), then writing and its
 // reach, then community work.
+// one award per year since the first: 2024, 2025–26, 2026–27 → 3
+const mvpAwards = Number(mvp.currentAward.slice(0, 4)) - mvp.firstAwarded + 1;
 const stats = [
   { value: `${years}+`, label: 'Years of experience' },
-  { value: fmt(credentialStats.certifications), label: 'Certifications earned' },
+  { value: fmt(mvpAwards), label: 'MVP awards' },
+  // same totals as the Credentials page: Certifications + Badges & awards (the MVP is its own figure above)
+  { value: fmt(credentialStats.certifications + credentialStats.achievementBadges + credentialStats.communityAwards), label: 'Certifications & badges' },
   { value: fmt(articleCount), label: 'Technical articles' },
-  { value: fmt(baselineTotal), label: 'Article & tool views', live: engagement.enabled },
-  impact.speakingSessions != null && { value: fmt(impact.speakingSessions), label: 'Speaking sessions' },
-  impact.eventsOrganized != null && { value: fmt(impact.eventsOrganized), label: 'Organized events' },
+  { value: fmt(baselineTotal), label: 'Content reach', live: engagement.enabled },
+  // speaking sessions given + community events organized (11 + 9 = 20 today)
+  { value: `${fmt((impact.speakingSessions ?? 0) + (impact.eventsOrganized ?? 0))}+`, label: 'Sessions & events' },
 ].filter(Boolean) as { value: string; label: string; live?: boolean }[];
 ---
 <Base
