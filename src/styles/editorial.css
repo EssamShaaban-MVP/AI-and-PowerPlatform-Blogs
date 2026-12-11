@@ -196,7 +196,7 @@
 :root[data-theme="light"] .footer-name a{color:var(--ed-ink)}
 :root[data-theme="light"] .footer-top{border-color:var(--ed-line);background:#ffffff;color:var(--ed-ink)}
 :root[data-theme="light"] .footer-top:hover{border-color:var(--ed-ink)}
-.footer .contact-section{padding:clamp(56px,6vw,88px) 0 clamp(40px,4vw,56px)}
+.footer .contact-section{padding:clamp(44px,4.5vw,64px) 0 clamp(36px,3.5vw,48px)}
 .contact-section .contact-inner{align-items:center;color:var(--ed-ink)}
 .contact-section .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--ed-ink-2)}
 .contact-copy h2{margin:12px 0 14px;font:600 clamp(30px,3.2vw,44px)/1.15 var(--font-display);letter-spacing:-.015em;color:var(--ed-ink)}
