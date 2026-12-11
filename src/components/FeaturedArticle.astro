@@ -1,0 +1,30 @@
+---
+// "Featured Article" section on /blog/: one published article, chosen by `featured: true` in its frontmatter
+// (see featuredPost in src/data/blog.ts). Everything shown comes from that article's own metadata and cover image.
+// The whole card is clickable through the "Read Article" link (stretched link), so there is one link per card.
+import { coverSrc, postUrl } from '../data/blog';
+import EngagementCounts from './EngagementCounts.astro';
+import { engagement, articleContentId } from '../data/engagement';
+interface Props { post: any }
+const { post } = Astro.props;
+const d = post.data;
+const date = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<section class="container fa-section" aria-labelledby="featured-label">
+  <p class="fa-label" id="featured-label">Featured Article</p>
+  <article class="fa-card">
+    <div class="fa-media">
+      <img src={coverSrc(post)} alt="" width="1200" height="630" loading="eager" decoding="async" />
+    </div>
+    <div class="fa-body">
+      <p class="fa-cat">{d.category}</p>
+      <p class="fa-meta"><time datetime={d.date.toISOString().slice(0, 10)}>{date}</time><span aria-hidden="true">·</span><span>{d.readingMinutes ?? 5} min read</span></p>
+      <h2 class="fa-title">{d.title}</h2>
+      <p class="fa-desc">{d.description}</p>
+      <div class="fa-foot">
+        <a class="fa-link" href={postUrl(post.id)}>Read Article<span class="sr-only">: {d.title}</span> <span aria-hidden="true">→</span></a>
+        {engagement.enabled && <EngagementCounts contentId={articleContentId(post.id)} />}
+      </div>
+    </div>
+  </article>
+</section>

@@ -5,6 +5,7 @@ date: 2026-05-17
 category: "Agentic AI & Architecture"
 tags: ["Agentic AI","Copilot Studio","Microsoft Foundry","GitHub Copilot","Certifications"]
 readingMinutes: 9
+featured: true
 cover: "/blog-images/microsoft-agentic-ai-learning-paths/01.webp"
 coverLinks:
   - {"label":"Get Started with Microsoft 365 Copilot","href":"https://learn.microsoft.com/en-us/training/paths/get-started-with-microsoft-365-copilot/","left":16.63,"top":15.36,"width":18.63,"height":19.92}

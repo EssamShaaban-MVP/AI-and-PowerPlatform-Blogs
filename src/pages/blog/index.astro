@@ -4,12 +4,16 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ArticleBrowser from '../../components/ArticleBrowser.astro';
+import FeaturedArticle from '../../components/FeaturedArticle.astro';
+import { featuredPost } from '../../data/blog';
 import { getCollection } from 'astro:content';
 import { abs, breadcrumbs, personRef } from '../../lib/seo';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// The featured article (frontmatter `featured: true`, published only); null when none is set, and then no section is shown.
+const featured = featuredPost(posts);
 const trail: [string, string][] = [['Home', '/'], ['Articles', '/blog/']];
 const title = 'Technical Articles & Insights';
-const description = 'Practical guides and architecture insights on agentic AI, Microsoft Foundry, Copilot Studio, Power Apps and Power Automate from Microsoft MVP Essam Shaaban.';
+const description = 'Practical tutorials, architecture guidance, and implementation lessons covering Microsoft Power Platform, agentic AI, and enterprise solution development.';
 const url = abs('/blog/');
 ---
 <Base
@@ -28,7 +32,8 @@ const url = abs('/blog/');
 <section class="container tl-page-head tl-landing-head" aria-labelledby="blog-title">
   <Breadcrumbs items={trail} />
   <h1 id="blog-title">{title}</h1>
-  <p class="tl-intro">Practical implementation guides, enterprise architecture patterns, and technical insights across Agentic AI, Microsoft Foundry, Copilot Studio, Power Platform, and Azure.</p>
+  <p class="tl-intro">{description}</p>
 </section>
-<ArticleBrowser posts={posts} heading={false} cardHeadingLevel={2} />
+{featured && <FeaturedArticle post={featured} />}
+<ArticleBrowser posts={posts} heading={false} cardHeadingLevel={2} featuredId={featured?.id} />
 </Base>

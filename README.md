@@ -131,6 +131,7 @@ Every article follows the same structure so the blog reads consistently.
    cover: "/blog-images/<url-slug>/cover.webp"   # optional; shown on the card and at the top of the article
    readingMinutes: 6               # optional (defaults to 5)
    draft: false                    # true = hidden from every listing, route, RSS and sitemap
+   featured: false                 # true = shown in the Featured Article section of /blog/ (see below)
    ---
 
    Opening paragraph(s): what the article covers and why it matters. Do not repeat the title.
@@ -153,6 +154,17 @@ Every article follows the same structure so the blog reads consistently.
 6. **Commit and push** to `main` — the workflow deploys automatically.
 
 The new post appears automatically in the blog list, search and filters (categories and tags are derived from the posts), the home page "latest articles" (newest three), the "Keep reading" block of other articles, the RSS feed, the sitemap, and the structured data.
+
+### Featured article
+
+The Articles page (`/blog/`) shows one **Featured Article** above the article library. It is chosen by the article's frontmatter, not by the page code.
+
+- **Choose a different article:** remove `featured: true` from the article that has it (currently `src/content/blog/microsoft-agentic-ai-learning-paths.md`), add `featured: true` to the article you want, then preview with `npm run dev` and open `/blog/`.
+- **What it shows:** that article's cover image, category, title, description, publication date, reading time and engagement counts, with a "Read Article →" link. If it has no `cover`, its generated share image is used.
+- **No featured article:** if no published article has `featured: true`, the section is not shown and the library looks exactly as it did before.
+- **Drafts:** an article with `draft: true` is never featured, even if it also has `featured: true`.
+- **More than one:** if several articles have `featured: true`, the most recent by `date` is shown, and `npm run build` prints a `[featured]` warning naming the others.
+- **Duplicates:** with no search, topic or tag selected, the featured article is left out of the grid below it ("Showing 1–6 of 29 more articles"). Any search or filter includes it again, so it can always be found. Its URL, comments and view counts are unchanged.
 
 ## Production build
 

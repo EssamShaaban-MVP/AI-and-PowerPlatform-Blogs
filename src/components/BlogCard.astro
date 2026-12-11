@@ -6,8 +6,9 @@ import path from 'node:path';
 import { coverSrc, postUrl, withBase } from '../data/blog';
 import EngagementCounts from './EngagementCounts.astro';
 import { engagement, articleContentId } from '../data/engagement';
-interface Props { post: any; headingLevel?: 2 | 3; eager?: boolean; tags?: boolean }
-const { post, headingLevel = 3, eager = false, tags = true } = Astro.props;
+// featured: this card's article is also shown in the Featured Article section above the grid (see ArticleBrowser).
+interface Props { post: any; headingLevel?: 2 | 3; eager?: boolean; tags?: boolean; featured?: boolean }
+const { post, headingLevel = 3, eager = false, tags = true, featured = false } = Astro.props;
 // Cards use the small thumbnail from `npm run thumbs` (public/thumbs/); the full-size cover is the fallback.
 const cover = post.data.cover ?? `/og/blog/${post.id}.jpg`;
 const thumb = `/thumbs${cover.replace(/\.[a-z0-9]+$/i, '.webp')}`;
@@ -23,6 +24,7 @@ const date = d.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric'
   data-tags={d.tags.map((t: string) => t.toLowerCase()).join('|')}
   data-date={d.date.toISOString()}
   data-read={d.readingMinutes ?? 5}
+  data-featured={featured ? '' : undefined}
   data-search={`${d.title} ${d.description} ${d.category} ${d.tags.join(' ')}`.toLowerCase()}
 >
   <div class="bcard-media">
@@ -35,7 +37,7 @@ const date = d.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric'
     <p>{d.description}</p>
     {tags && d.tags.length > 0 && <div class="tag-row">{d.tags.slice(0, 3).map((t: string) => <span>{t}</span>)}</div>}
     {engagement.enabled
-      ? <div class="eng-card-foot"><span class="text-link">Read article <span aria-hidden="true">→</span></span><EngagementCounts contentId={articleContentId(post.id)} /></div>
-      : <span class="text-link">Read article <span aria-hidden="true">→</span></span>}
+      ? <div class="eng-card-foot"><span class="text-link">Read Article <span aria-hidden="true">→</span></span><EngagementCounts contentId={articleContentId(post.id)} /></div>
+      : <span class="text-link">Read Article <span aria-hidden="true">→</span></span>}
   </div>
 </a>
