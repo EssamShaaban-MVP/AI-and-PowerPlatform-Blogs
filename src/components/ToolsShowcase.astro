@@ -1,0 +1,49 @@
+---
+// Home page, Developer Tools & AI Labs section: the six-card showcase built in HTML/CSS instead of a flat image.
+// One card features the tool that is actually available (with an authentic screenshot of its live simulation and
+// the pattern count from the pattern collection); five muted, dashed cards list the planned areas from the tool
+// roadmap (status 'planned' in src/data/tools.ts), clearly marked as planned. Everything is derived from data, so
+// adding a pattern or shipping a tool updates it without edits here.
+//
+// The composition fills the shared 4:3 feature frame and scales with it (container units), like an image would,
+// and reads as one image to assistive technology (role="img" with a full description).
+// Screenshots: public/editorial/pattern-explorer-{light,dark}-{600,1100}.webp, captured from /tools/agentic-ai-patterns/.
+import Icon from './Icon.astro';
+import { tools, availableTools, TOOL_CATEGORIES } from '../data/tools';
+import { patternCatalog } from '../data/agentic-patterns';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const featured = availableTools.find(t => t.id === 'agentic-ai-patterns');
+if (!featured) throw new Error('ToolsShowcase: the Agentic AI Pattern Explorer is not available in src/data/tools.ts');
+const patternCount = patternCatalog.length;
+const availableCats = new Set(availableTools.map(t => t.category));
+// One card per planned area (roadmap categories without an available tool yet), in the landing page's category order.
+const planned = TOOL_CATEGORIES
+  .map(cat => ({ cat, tool: tools.find(t => t.status === 'planned' && t.category === cat) }))
+  .filter(p => p.tool && !availableCats.has(p.cat)) as { cat: string; tool: { icon: string } }[];
+const shot = (theme: 'light' | 'dark', w: number) => `${base}/editorial/pattern-explorer-${theme}-${w}.webp`;
+const label = `${featured.name}, available now: a screenshot of its interactive workflow simulation with ${patternCount} agentic AI patterns. ` +
+  `Planned areas, not yet available: ${planned.map(p => p.cat).join(', ')}.`;
+---
+<div class="tsx" role="img" aria-label={label}>
+  <div class="tsx-feat">
+    <div class="tsx-head">
+      <span class="tsx-ico"><Icon name={featured.icon} /></span>
+      <span class="tsx-title"><strong>{featured.name}</strong><span>{patternCount} interactive patterns</span></span>
+      <span class="tsx-live">Available</span>
+    </div>
+    <span class="tsx-shot">
+      {(['light', 'dark'] as const).map(t => (
+        <img class={t === 'light' ? 'theme-light-only' : 'theme-dark-only'} src={shot(t, 1100)}
+          srcset={`${shot(t, 600)} 600w, ${shot(t, 1100)} 1100w`} sizes="(max-width: 900px) calc(100vw - 80px), 500px"
+          alt="" width="1100" height="594" loading="lazy" decoding="async" />
+      ))}
+    </span>
+  </div>
+  <div class="tsx-plan">
+    <span class="tsx-plan-label">Planned areas</span>
+    <ul>
+      {planned.map(p => <li><Icon name={p.tool.icon} /><span>{p.cat}</span></li>)}
+    </ul>
+  </div>
+</div>

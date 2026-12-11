@@ -120,8 +120,8 @@
 .ef-eyebrow{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ed-eyebrow)}
 .ef-copy h2{margin:14px 0 16px;font-size:clamp(30px,3vw,44px);line-height:1.15;font-weight:600;letter-spacing:-.015em;color:var(--ed-ink);text-wrap:balance}
 .ef-copy p{margin:0 0 28px;font-size:17px;line-height:1.6;color:var(--ed-ink-2)}
-/* Technical Articles section only: a comfortable line length and even rag for its description, and the button arrow. */
-#home-articles .ef-copy p{max-width:34em;line-height:1.65;text-wrap:pretty}
+/* Technical Articles, Developer Tools and Credentials sections: a comfortable line length and even rag for its description, and the button arrow. */
+#home-articles .ef-copy p,#home-tools .ef-copy p,#home-credentials .ef-copy p{max-width:34em;line-height:1.65;text-wrap:pretty}
 .ed-btn-arrow{display:inline-block;margin-left:8px;transition:transform .2s}
 .ed-btn:hover .ed-btn-arrow,.ed-btn:focus-visible .ed-btn-arrow{transform:translateX(3px)}
 @media(prefers-reduced-motion:reduce){.ed-btn-arrow{transition:none}}
@@ -228,3 +228,28 @@ main h1 .gradient-text{background:none;-webkit-text-fill-color:currentColor;colo
 
 /* Images with a light and a dark variant: show only the one for the current theme (a hidden lazy image is never fetched) */
 :root[data-theme="light"] .theme-dark-only,:root:not([data-theme="light"]) .theme-light-only{display:none!important}
+
+/* ---------- Developer Tools & AI Labs showcase (src/components/ToolsShowcase.astro) ----------
+   Fills the shared 4:3 frame and scales with it like an image: every size is in container units (1cqw = 1% of the
+   frame width; the frame is 75cqw tall). One featured, available tool and five dashed "planned" area cards. */
+.ef-media--custom{container-type:inline-size;background:linear-gradient(155deg,#f3f6ff 0%,#e4ebfd 55%,#e9e3fb 100%)}
+:root:not([data-theme="light"]) .ef-media--custom{background:linear-gradient(155deg,#0f1c33 0%,#0b1628 60%,#151633 100%)}
+.tsx{--tsx-card:#fff;--tsx-line:#d9e2f1;--tsx-ink:#0e1f36;--tsx-ink-2:#4a5b74;--tsx-acc:#0067b8;--tsx-ok:#0f7b3f;--tsx-ok-bg:#e3f4ea;
+  display:flex;flex-direction:column;justify-content:center;gap:2.6cqw;height:100%;padding:3.6cqw;box-sizing:border-box;font-family:var(--font-sans)}
+:root:not([data-theme="light"]) .tsx{--tsx-card:#101d33;--tsx-line:#263a58;--tsx-ink:#eef4ff;--tsx-ink-2:#9fb0c8;--tsx-acc:#7fdcff;--tsx-ok:#5fe0a0;--tsx-ok-bg:#123a2b}
+.tsx-feat{display:flex;flex-direction:column;gap:1.8cqw;padding:2.2cqw;border-radius:2.4cqw;background:var(--tsx-card);border:1px solid var(--tsx-line);box-shadow:0 1px 2px rgba(20,40,90,.06),0 1.8cqw 4.4cqw -2.2cqw rgba(20,40,90,.3)}
+.tsx-head{display:flex;align-items:center;gap:1.8cqw}
+.tsx-ico{flex:none;display:grid;place-items:center;width:5.4cqw;height:5.4cqw;border-radius:1.4cqw;background:linear-gradient(140deg,#4ab7ff,#2b6bff);color:#fff}
+.tsx-ico svg{width:3.2cqw;height:3.2cqw;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tsx-title{display:flex;flex-direction:column;gap:.5cqw;min-width:0;line-height:1.15}
+.tsx-title strong{font-size:2.65cqw;font-weight:650;color:var(--tsx-ink)}
+.tsx-title span{font-size:1.95cqw;color:var(--tsx-ink-2)}
+.tsx-live{margin-left:auto;display:inline-flex;align-items:center;gap:.8cqw;padding:.7cqw 1.5cqw;border-radius:99px;background:var(--tsx-ok-bg);color:var(--tsx-ok);font-size:1.8cqw;font-weight:650;white-space:nowrap}
+.tsx-live:before{content:"";width:1.1cqw;height:1.1cqw;border-radius:50%;background:currentColor}
+.tsx-shot{display:block;aspect-ratio:2.3;border-radius:1.4cqw;overflow:hidden;border:1px solid var(--tsx-line)}
+.tsx-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.tsx-plan{display:flex;flex-direction:column;gap:1.2cqw}
+.tsx-plan-label{font-size:1.75cqw;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--tsx-ink-2)}
+.tsx-plan ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3cqw;margin:0;padding:0;list-style:none}
+.tsx-plan li{display:flex;flex-direction:column;align-items:flex-start;gap:.8cqw;padding:1.4cqw 1.5cqw;border-radius:1.6cqw;border:1px dashed var(--tsx-line);background:color-mix(in srgb,var(--tsx-card) 55%,transparent);color:var(--tsx-ink-2);font-size:1.75cqw;font-weight:550;line-height:1.2}
+.tsx-plan li svg{width:2.8cqw;height:2.8cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}

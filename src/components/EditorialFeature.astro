@@ -13,20 +13,22 @@ interface Props {
   title: string;
   description: string;
   cta: { label: string; href: string; arrow?: boolean };   // arrow: a decorative → after the label (hidden from screen readers)
-  image: { name: string; alt: string; light?: string; wide?: boolean };   // light: optional light-theme variant; wide: 16:9 files, framed at 4:3
+  image?: { name: string; alt: string; light?: string; wide?: boolean };   // or a `media` slot: a composition in the same frame   // light: optional light-theme variant; wide: 16:9 files, framed at 4:3
   reverse?: boolean;
   tone?: 'white' | 'mist' | 'navy';
 }
 const { id, eyebrow, title, description, cta, image, reverse = false, tone = 'white' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const file = (name: string, w: number) => `${base}/editorial/${name}-${w}.webp`;
-const src = (w: number) => file(image.name, w);
+const src = (w: number) => file(image!.name, w);
 const headingId = `${id}-title`;
-const h = image.wide ? 900 : 1200;
+const h = image?.wide ? 900 : 1200;
+const custom = Astro.slots.has('media');
+if (!custom && !image) throw new Error(`EditorialFeature ${id}: give an image or a media slot`);
 ---
 <section class:list={['ef', `ef--${tone}`, reverse && 'ef--reverse']} id={id} aria-labelledby={headingId}>
   <div class="container ef-inner">
-    <figure class:list={['ef-media', image.wide && 'ef-media--wide']}>
+    {custom ? <figure class="ef-media ef-media--custom"><slot name="media" /></figure> : image && <figure class:list={['ef-media', image.wide && 'ef-media--wide']}>
       {image.light && (
         <img
           class="theme-light-only"
@@ -51,7 +53,7 @@ const h = image.wide ? 900 : 1200;
         loading="lazy"
         decoding="async"
       />
-    </figure>
+    </figure>}
     <div class="ef-copy">
       <span class="ef-eyebrow">{eyebrow}</span>
       <h2 id={headingId}>{title}</h2>

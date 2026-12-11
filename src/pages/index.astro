@@ -13,6 +13,7 @@ import { mvp, credentialStats } from '../data/credentials';
 import { engagement, articleContentId, toolContentId } from '../data/engagement';
 import { baselineTotal, baselineSlugs } from '../data/view-baselines';
 import { availableTools } from '../data/tools';
+import ToolsShowcase from '../components/ToolsShowcase.astro';
 import EngagementAssets from '../components/EngagementAssets.astro';
 import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -113,21 +114,22 @@ const stats = [
   id="home-tools"
   tone="navy"
   reverse
-  eyebrow="Explore & build"
+  eyebrow="Explore & Build"
   title="Developer Tools & AI Labs"
-  description="Discover interactive developer tools, intelligent architecture simulations, and practical resources designed to simplify complex technical concepts and help you build better solutions."
-  cta={{ label: 'Explore Tools', href: '/tools/' }}
-  image={{ name: 'tools-lab', wide: true, alt: 'Developer Tools & AI Labs board: the live Agentic AI Pattern Explorer, with 20+ interactive workflow simulations, beside cards for the areas in the lab: Architecture, Evaluation, Power Platform, Security & Governance, and Cost & Operations' }}
-/>
+  description="Explore interactive developer tools, experiment with agentic AI architectures, and discover practical utilities designed to support solution design, evaluation, and enterprise engineering."
+  cta={{ label: 'Explore Tools', href: '/tools/', arrow: true }}
+>
+  <ToolsShowcase slot="media" />
+</EditorialFeature>
 
 <EditorialFeature
   id="home-credentials"
   tone="mist"
-  eyebrow="Continuous learning"
+  eyebrow="Professional Recognition"
   title="Credentials & Recognition"
-  description="Explore my professional certifications, Microsoft MVP recognition, technical achievements, and milestones reflecting a commitment to continuous learning and professional excellence."
-  cta={{ label: 'View Credentials', href: '/credentials/' }}
-  image={{ name: 'credentials', alt: 'Awards on a white table: the Microsoft Most Valuable Professional crystal trophy with year rings for 2024, 2025–2026 and 2026–2027, a gold West Nile Delta medal in a green presentation case, and the bp West Nile Delta Raven Project First Gas crystal award from 2021' }}
+  description="Discover my Microsoft MVP recognition, professional certifications, technical achievement badges, and industry awards across Power Platform, agentic AI, and enterprise technology."
+  cta={{ label: 'View Credentials', href: '/credentials/', arrow: true }}
+  image={{ name: 'credentials', alt: 'Three awards on a white surface against a light grey wall: the Microsoft Most Valuable Professional crystal trophy with year rings for 2024, 2025–2026 and 2026–2027; a gold West Nile Delta medal with the bp logo in an open green presentation case; and a bp Raven Project First Gas crystal award from West Nile Delta on a black base dated 2021' }}
 />
 
 <EditorialFeature
