@@ -41,5 +41,5 @@ const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/'], [tool.na
 <section class="section container tl-tool" aria-label={tool.name}>
   <slot />
 </section>
-{tool.status === 'available' && <Discussion contentId={toolContentId(tool.id)} title="Feedback & Discussion" intro="Questions, ideas or corrections about this tool? Share them here. Feedback helps shape what gets built next." />}
+{tool.status === 'available' && <Discussion contentId={toolContentId(tool.id)} title="Join the Discussion" intro="Questions, ideas or corrections about this tool? Share them here. Feedback helps shape what gets built next." />}
 </Base>

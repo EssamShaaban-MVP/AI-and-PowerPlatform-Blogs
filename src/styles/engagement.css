@@ -100,3 +100,15 @@
 .is-list .bcard .eng-card-foot{margin-top:4px;padding-top:0}
 .tl-page-title .eng-bar{margin-top:14px}
 .eng-consent button+button{margin-left:8px}
+
+/* No layout shift: the page bar and card counters keep their space while the numbers load (they were display:none
+   until loaded, so the article text jumped down when they appeared). Hidden ones are invisible and not announced. */
+.eng-bar[hidden]{display:flex;visibility:hidden}
+.eng-counts[hidden]{display:inline-flex;visibility:hidden}
+.eng-mod-note{margin:-6px 0 16px;font-size:14px;color:var(--text-2)}
+.eng-form[aria-busy="true"] .button{cursor:progress}
+.eng-status[data-kind="check"]{color:var(--eng-love)}
+/* Light theme: the darker accent for focus rings and text links in the discussion (the dark-theme cyan is too pale). */
+:root[data-theme="light"] :is(.eng-bar,.eng-discussion) :focus-visible{outline-color:var(--ed-accent,#0067b8)}
+:root[data-theme="light"] :is(.eng-link:not(.eng-muted),.eng-fine a){color:var(--ed-accent,#0067b8)}
+:root[data-theme="light"] .eng-field input:focus,:root[data-theme="light"] .eng-field textarea:focus{border-color:var(--ed-accent,#0067b8)}

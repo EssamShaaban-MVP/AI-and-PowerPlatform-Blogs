@@ -84,13 +84,17 @@ function paintCounts(root: Element, s: Stats) {
     root.querySelectorAll<HTMLElement>(`[data-eng-n="${k}"]`).forEach(el => { el.textContent = short(s[k]); });
     root.querySelectorAll<HTMLElement>(`[data-eng-sr="${k}"]`).forEach(el => { el.textContent = plural(s[k], ...words[k]); });
   }
-  root.querySelectorAll<HTMLButtonElement>('button[data-eng-love]').forEach(b => { b.dataset.countLabel = plural(s.loves, 'love', 'loves'); updateLoveLabel(b); });
+  root.querySelectorAll<HTMLButtonElement>('button[data-eng-love]').forEach(updateLoveLabel);
 }
 
+// The button's name is the action ("Love this article" / "Remove Love"); its pressed state is aria-pressed, and the
+// current total ("12 loves") is its description (aria-describedby -> the bar's visually hidden loves count).
 function updateLoveLabel(btn: HTMLButtonElement) {
   const on = btn.getAttribute('aria-pressed') === 'true';
-  btn.setAttribute('aria-label', `${on ? 'Remove your Love' : 'Love this'} (${btn.getAttribute('data-count-label') ?? ''})`);
-  btn.title = on ? 'You loved this. Select to undo.' : 'Love this';
+  const what = btn.closest<HTMLElement>('[data-content-id]')?.dataset.contentId?.startsWith('tool:') ? 'tool' : 'article';
+  const label = on ? 'Remove Love' : `Love this ${what}`;
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
 }
 
 // ---------- page views ----------
@@ -281,12 +285,12 @@ function initDiscussion(root: HTMLElement) {
     const body = el('p', { class: 'eng-c-body', text: c.body });
     const actions = el('div', { class: 'eng-c-actions' });
     if (form) {
-      const reply = el('button', { type: 'button', class: 'eng-link', text: 'Reply' });
-      reply.addEventListener('click', () => startReply(c));
+      const reply = el('button', { type: 'button', class: 'eng-link', text: 'Reply', 'aria-label': `Reply to ${c.name}` });
+      reply.addEventListener('click', () => startReply(c, reply));
       actions.append(reply);
     }
     if (!c.isAuthor) {
-      const report = el('button', { type: 'button', class: 'eng-link eng-muted', text: 'Report', 'aria-expanded': 'false' });
+      const report = el('button', { type: 'button', class: 'eng-link eng-muted', text: 'Report', 'aria-label': `Report comment by ${c.name}`, 'aria-expanded': 'false' });
       report.addEventListener('click', () => openReport(item, report, c));
       actions.append(report);
     }
@@ -302,7 +306,7 @@ function initDiscussion(root: HTMLElement) {
       const top = r.comments.filter(c => !c.parentId);
       const kids = (id: string) => r.comments.filter(c => c.parentId === id);
       if (countEl) countEl.textContent = r.count ? `(${full.format(r.count)})` : '';
-      list.replaceChildren(...(top.length ? top.map(c => renderComment(c, kids(c.id))) : [el('li', { class: 'eng-empty', text: 'No comments yet. Start the conversation.' })]));
+      list.replaceChildren(...(top.length ? top.map(c => renderComment(c, kids(c.id))) : [el('li', { class: 'eng-empty', text: 'Be the first to share your thoughts.' })]));
     } catch {
       list.replaceChildren(el('li', { class: 'eng-empty', text: 'Comments could not be loaded right now. Please try again later.' }));
     }
@@ -333,12 +337,13 @@ function initDiscussion(root: HTMLElement) {
     (select as HTMLSelectElement).focus();
   }
 
-  function startReply(c: Comment) {
+  function startReply(c: Comment, from: HTMLElement) {
     if (!form) return;
     parentId = c.id;
     replyBox.replaceChildren(el('span', { text: `Replying to ${c.name}` }));
     const cancel = el('button', { type: 'button', class: 'eng-link', text: 'Cancel reply' });
-    cancel.addEventListener('click', () => { parentId = null; replyBox.hidden = true; replyBox.replaceChildren(); });
+    // Cancelling returns focus to the Reply button that started it, so keyboard users keep their place.
+    cancel.addEventListener('click', () => { parentId = null; replyBox.hidden = true; replyBox.replaceChildren(); if (from.isConnected) from.focus(); });
     replyBox.append(cancel);
     replyBox.hidden = false;
     form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -362,6 +367,21 @@ function initDiscussion(root: HTMLElement) {
   let widgetId: string | null = null;
   let token = '';
   let submissionId = uuid();
+  let sending = false;
+  let checkFailed = false; // the widget reported an error or timeout since the last attempt
+  let tokenWaiters: (() => void)[] = [];
+  const wake = () => { tokenWaiters.forEach(f => f()); tokenWaiters = []; };
+  const setToken = (t: string) => { token = t; if (t) { checkFailed = false; wake(); } };
+  /** Resolves when the spam check has produced a token, or after timeoutMs (then token is still ''). */
+  const waitForToken = (timeoutMs: number) => token ? Promise.resolve() :
+    new Promise<void>(resolve => { const t = setTimeout(resolve, timeoutMs); tokenWaiters.push(() => { clearTimeout(t); resolve(); }); });
+  const MSG = {
+    checkLoad: 'The spam check could not load. Check your connection, allow challenges.cloudflare.com in any content blocker, then reload the page.',
+    checkFailed: 'The spam check could not be completed. Please try posting again. If this keeps happening, reload the page.',
+    checkSlow: 'The spam check is taking longer than usual. Please wait a moment, then select Post Comment again.',
+    checkDown: 'The spam check is temporarily unavailable. Please try again in a few minutes.',
+    generic: 'Your comment could not be sent. Please check your connection and try again.',
+  };
 
   text.addEventListener('input', () => { if (counter) counter.textContent = `${[...text.value].length} / 2000`; submissionId = uuid(); });
   name.addEventListener('input', () => { submissionId = uuid(); });
@@ -374,14 +394,35 @@ function initDiscussion(root: HTMLElement) {
       widgetId = window.turnstile.render(widgetBox, {
         sitekey: siteKey, action: 'comment', size: 'flexible', appearance: 'interaction-only',
         theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
-        callback: (t: string) => { token = t; },
-        'expired-callback': () => { token = ''; },
-        'error-callback': () => { token = ''; },
+        callback: (t: string) => { setToken(t); if (status.dataset.kind === 'check') status.textContent = ''; },
+        'expired-callback': () => { setToken(''); }, // Turnstile refreshes it automatically
+        'timeout-callback': () => { setToken(''); checkFailed = true; wake(); if (!sending) say(MSG.checkFailed, 'check'); },
+        'error-callback': () => { setToken(''); checkFailed = true; wake(); if (!sending) say(MSG.checkFailed, 'check'); return true; },
       });
-    } catch { status.textContent = 'The spam check could not load. Check your connection or content blocker and reload the page.'; }
+    } catch { say(MSG.checkLoad, 'check'); }
   };
   form.addEventListener('focusin', ensureWidget, { once: true });
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); ensureWidget(); } }, { rootMargin: '200px' }).observe(form);
+
+  /** Status line under the form (role=status, announced). kind marks spam-check messages so a later token clears them. */
+  function say(msg: string, kind = '') { status.textContent = msg; status.dataset.kind = kind; }
+  const label = submit.textContent || 'Post Comment';
+  const setBusy = (on: boolean, what = 'Posting…') => {
+    sending = on;
+    submit.disabled = on;
+    submit.textContent = on ? what : label;
+    form.setAttribute('aria-busy', String(on));
+  };
+  /** Plain-language message for an API error (codes from engagement/src/public.ts and turnstile.ts; not changed). */
+  const explain = (e: unknown) => {
+    if (!(e instanceof ApiError)) return MSG.generic;
+    const code = e.data?.error;
+    if (code === 'verification_required' || code === 'verification_failed') return MSG.checkFailed;
+    if (code === 'verification_unavailable' || code === 'not_configured') return MSG.checkDown;
+    if (code === 'rate_limited' || code === 'invalid_parent') return e.data.message;
+    if (code === 'automated') return 'This comment could not be accepted from this browser. Please try a different browser.';
+    return e.status >= 500 ? 'The comment service is temporarily unavailable. Please try again in a few minutes.' : MSG.generic;
+  };
 
   const fieldError = (input: HTMLElement, msg: string) => {
     const id = input.getAttribute('aria-describedby')?.split(' ').find(x => x.endsWith('-err'));
@@ -392,39 +433,50 @@ function initDiscussion(root: HTMLElement) {
 
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
-    fieldError(name, ''); fieldError(text, ''); status.textContent = '';
+    if (sending) return; // one submission at a time (Enter or repeated clicks while posting)
+    fieldError(name, ''); fieldError(text, ''); say('');
     const n = name.value.trim(), b = text.value.trim();
     let bad: HTMLElement | null = null;
     if ([...n].length < 2 || [...n].length > 50) { fieldError(name, 'Enter a name between 2 and 50 characters.'); bad = name; }
     if ([...b].length < 2 || [...b].length > 2000) { fieldError(text, 'Enter a comment between 2 and 2000 characters.'); bad ??= text; }
     if (bad) { bad.focus(); return; }
+    setBusy(true, 'Checking…');
     await ensureWidget();
-    if (!token) { status.textContent = 'Please wait for the spam check to finish, then send again.'; return; }
-    submit.disabled = true;
+    if (!token) {
+      if (widgetId === null) { setBusy(false); say(MSG.checkLoad, 'check'); return; }
+      // After an earlier error, ask the widget for a fresh attempt instead of waiting on a failed one.
+      if (checkFailed) { checkFailed = false; try { window.turnstile.reset(widgetId); } catch { /* ignore */ } }
+      say('Running a quick spam check…', 'check');
+      await waitForToken(15000);
+      if (!token) { setBusy(false); say(checkFailed ? MSG.checkFailed : MSG.checkSlow, 'check'); return; }
+    }
+    setBusy(true);
+    say('Posting your comment…');
     const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? '';
     const payload = JSON.stringify({ contentId, parentId, displayName: n, body: b, turnstileToken: token, submissionId, website: honeypot });
     try {
-      let done = false;
+      let done = false, last: unknown = null;
       for (const delay of [0, 1500]) {
         if (delay) await wait(delay);
         try { await api('/v1/comments', { method: 'POST', body: payload }); done = true; break; }
-        catch (e) { if (!retriable(e) || (e instanceof ApiError && e.status === 429)) throw e; }
+        catch (e) { last = e; if (!retriable(e) || (e instanceof ApiError && e.status === 429)) throw e; }
       }
-      if (!done) throw new Error('network');
+      if (!done) throw last ?? new Error('network'); // keep the last error so the message can explain it
       text.value = ''; if (counter) counter.textContent = '0 / 2000';
       parentId = null; replyBox.hidden = true; replyBox.replaceChildren();
       submissionId = uuid();
-      status.textContent = 'Thank you! Your comment was received and will appear after review.';
+      say('Your comment has been submitted for review.');
     } catch (e) {
       if (e instanceof ApiError && e.status === 422 && e.data?.fields) {
+        say('');
         if (e.data.fields.displayName) fieldError(name, e.data.fields.displayName);
         if (e.data.fields.body) fieldError(text, e.data.fields.body);
         (e.data.fields.displayName ? name : text).focus();
-      } else status.textContent = e instanceof ApiError && e.data?.message ? e.data.message : 'Your comment could not be sent. Please try again.';
+      } else say(explain(e));
     } finally {
-      token = '';
+      setToken('');
       if (widgetId !== null) try { window.turnstile.reset(widgetId); } catch { /* ignore */ }
-      submit.disabled = false;
+      setBusy(false);
     }
   });
 }

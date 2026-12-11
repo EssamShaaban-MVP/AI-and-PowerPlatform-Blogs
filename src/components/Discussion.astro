@@ -1,5 +1,5 @@
 ---
-// "Join the Discussion" (articles) / "Feedback & Discussion" (tools): approved comments with one level of replies,
+// "Join the Discussion" (articles and tools): approved comments with one level of replies,
 // author replies marked with a badge, a moderated comment form protected by Cloudflare Turnstile, and reporting.
 // Comment text is always rendered as plain text.
 import EngagementAssets from './EngagementAssets.astro';
@@ -19,25 +19,26 @@ const uid = id.replace(/[^a-z0-9-]/gi, '');
       <li class="eng-empty">Loading comments…</li>
     </ul>
     <form class="eng-form" data-eng-form novalidate>
-      <h3>Leave a comment</h3>
+      <h3>Leave a Comment</h3>
+      <p class="eng-mod-note">Comments are moderated and appear after they are reviewed.</p>
       <p class="eng-replying" data-eng-replying hidden></p>
       <div class="eng-field">
-        <label for={`${uid}-name`}>Display name</label>
+        <label for={`${uid}-name`}>Name</label>
         <input id={`${uid}-name`} name="displayName" type="text" autocomplete="nickname" required minlength="2" maxlength="50" aria-describedby={`${uid}-name-hint ${uid}-name-err`} />
-        <span class="eng-hint" id={`${uid}-name-hint`}>Shown with your comment. Names are self-reported and not verified.</span>
+        <span class="eng-hint" id={`${uid}-name-hint`}>Shown publicly with your comment. Please do not include an email address or other personal details.</span>
         <span class="eng-err" id={`${uid}-name-err`} aria-live="polite"></span>
       </div>
       <div class="eng-field">
         <label for={`${uid}-body`}>Comment</label>
         <textarea id={`${uid}-body`} name="body" rows="5" required minlength="2" maxlength="2000" aria-describedby={`${uid}-body-hint ${uid}-body-err`}></textarea>
-        <span class="eng-hint" id={`${uid}-body-hint`}><span data-eng-counter>0 / 2000</span> · Plain text only; links are not clickable.</span>
+        <span class="eng-hint" id={`${uid}-body-hint`}><span data-eng-counter>0 / 2000</span> characters · Plain text only; links are not clickable.</span>
         <span class="eng-err" id={`${uid}-body-err`} aria-live="polite"></span>
       </div>
       <div class="eng-hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
       <div class="eng-turnstile" data-eng-turnstile></div>
       <div class="eng-form-foot">
-        <button type="submit" class="button button-primary">Post comment</button>
-        <p class="eng-fine">No account or email needed. Comments are reviewed before they appear. <a href={`${base}${engagement.privacyPath}`}>Privacy notice</a></p>
+        <button type="submit" class="button button-primary">Post Comment</button>
+        <p class="eng-fine">No account or email needed. <a href={`${base}${engagement.privacyPath}`}>Privacy Notice</a></p>
       </div>
       <p class="eng-status" data-eng-status role="status" aria-live="polite"></p>
     </form>

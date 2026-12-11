@@ -11,7 +11,7 @@ const { contentId, track = true, discussionId = 'discussion', class: cls } = Ast
 {engagement.enabled && (
   <div class:list={['eng-bar', cls]} data-eng-bar data-eng-api={engagement.apiBase} data-content-id={contentId} data-eng-base-views={baselineViews(contentId) || undefined} data-track={String(track)} hidden>
     <span class="eng-stat"><EngagementIcon name="eye" /><span data-eng-n="views" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="views"></span></span>
-    <button type="button" class="eng-stat eng-love" data-eng-love aria-pressed="false"><EngagementIcon name="heart" /><span data-eng-n="loves" aria-hidden="true">0</span><span class="eng-love-word" aria-hidden="true">Love</span></button>
+    <button type="button" class="eng-stat eng-love" data-eng-love aria-pressed="false" aria-describedby="eng-loves-count"><EngagementIcon name="heart" /><span data-eng-n="loves" aria-hidden="true">0</span><span class="eng-love-word" aria-hidden="true">Love</span></button><span class="eng-sr" id="eng-loves-count" data-eng-sr="loves"></span>
     <a class="eng-stat eng-stat-link" href={`#${discussionId}`}><EngagementIcon name="comment" /><span data-eng-n="comments" aria-hidden="true">0</span><span class="eng-sr" data-eng-sr="comments"></span></a>
     <span class="eng-note" data-eng-note role="status"></span>
   </div>
