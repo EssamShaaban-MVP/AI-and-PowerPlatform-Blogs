@@ -1,19 +1,32 @@
 ---
-// Developer Tools & AI Labs (/tools/): every listed tool from the registry (src/data/tools.ts), rendered with one
-// reusable card (src/components/ToolCard.astro). Featured tools get a wide card first; the others form the grid.
-// Only available tools are listed, plus any tool deliberately set to 'coming-soon'; 'planned' tools never appear.
-// Search and category filters switch on automatically once the grid holds enough tools to need them.
+// Developer Tools & AI Labs (/tools/). Two clearly separated parts, both driven by the registry (src/data/tools.ts):
+//   Available Tools – every tool with status 'available'. The first (featured) one is the prominent showcase card with
+//                     its authentic screenshot; any further available tools form a grid of standard cards below it.
+//                     Search and category filters appear only once that grid is large enough to need them.
+//   In the Lab      – LAB_AREAS: planned categories, labelled "In the Lab". Not products: no links, buttons or dates.
+//                     An area disappears automatically once a tool in its category is available.
+// Item counts shown in capabilities ("{count}") are computed here from the data (TOOL_COUNTS), never typed by hand.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ToolCard from '../../components/ToolCard.astro';
-import { listedTools, toolPath, TOOLS_PAGE, TOOL_CATEGORIES } from '../../data/tools';
+import Icon from '../../components/Icon.astro';
+import { availableTools, toolPath, TOOLS_PAGE, TOOL_CATEGORIES, LAB_AREAS } from '../../data/tools';
+import { patternCatalog } from '../../data/agentic-patterns';
 import { abs, breadcrumbs } from '../../lib/seo';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/']];
-const featured = listedTools.filter(t => t.featured);
-const others = listedTools.filter(t => !t.featured);
-const SEARCH_FROM = 4;                                                           // show search and filters from this many grid tools
-const categories = TOOL_CATEGORIES.map(name => ({ name, count: others.filter(t => t.category === name).length })).filter(c => c.count > 0);
+
+/** Live item counts per tool, used for "{count}" in a tool's showcase capabilities. */
+const TOOL_COUNTS: Record<string, number> = { 'agentic-ai-patterns': patternCatalog.length };
+const fill = (text: string, id: string) => text.replace('{count}', String(TOOL_COUNTS[id] ?? ''));
+
+const [lead, ...more] = availableTools;                                          // featured first (see byOrder in tools.ts)
+const SEARCH_FROM = 6;                                                           // search and filters from this many grid tools
+const categories = TOOL_CATEGORIES.map(name => ({ name, count: more.filter(t => t.category === name).length })).filter(c => c.count > 0);
+const availableCats = new Set(availableTools.map(t => t.category));
+const lab = LAB_AREAS.filter(a => !availableCats.has(a.category));
+const shot = (src: string, w: number) => `${base}${src.replace('{w}', String(w))}`;
+const srcset = (src: string) => [800, 1200, 1600].map(w => `${shot(src, w)} ${w}w`).join(', ');
 ---
 <Base
   title={TOOLS_PAGE.seoTitle}
@@ -23,77 +36,95 @@ const categories = TOOL_CATEGORIES.map(name => ({ name, count: others.filter(t =
   jsonLd={[
     breadcrumbs(trail),
     { '@type': 'CollectionPage', '@id': abs('/tools/') + '#page', url: abs('/tools/'), name: TOOLS_PAGE.title, description: TOOLS_PAGE.subtitle,
-      mainEntity: { '@type': 'ItemList', itemListElement: listedTools.filter(t => t.status === 'available').map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: abs(toolPath(t)) })) } },
+      mainEntity: { '@type': 'ItemList', itemListElement: availableTools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: abs(toolPath(t)) })) } },
   ]}
 >
-<section class="container tl-page-head tl-landing-head ed-head-split" aria-labelledby="tl-title">
-  <div class="ed-head-copy">
-    <Breadcrumbs items={trail} />
-    <h1 id="tl-title">{TOOLS_PAGE.title}</h1>
-    <p>{TOOLS_PAGE.subtitle}</p>
-    <ul class="tl-promises" aria-label="About these tools">
-      {TOOLS_PAGE.promises.map(x => <li>{x}</li>)}
-    </ul>
-  </div>
-  {featured[0] && (
-    <a class="ed-head-shot" href={base + toolPath(featured[0])} aria-label={`Open the ${featured[0].name}`}>
-      <img class="theme-light-only" src={`${base}/editorial/tools-light-1200.webp`} srcset={`${base}/editorial/tools-light-800.webp 800w, ${base}/editorial/tools-light-1200.webp 1200w, ${base}/editorial/tools-light-1600.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 520px" alt={`Screenshot of the ${featured[0].name} running the sequential orchestration simulation`} width="1600" height="1200" fetchpriority="high" decoding="async" />
-      <img class="theme-dark-only" src={`${base}/editorial/tools-1200.webp`} srcset={`${base}/editorial/tools-800.webp 800w, ${base}/editorial/tools-1200.webp 1200w, ${base}/editorial/tools-1600.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 520px" alt={`Screenshot of the ${featured[0].name} running the sequential orchestration simulation`} width="1600" height="1200" loading="lazy" decoding="async" />
-    </a>
-  )}
+<section class="container tl-page-head tl-landing-head tx-head" aria-labelledby="tl-title">
+  <Breadcrumbs items={trail} />
+  <h1 id="tl-title">{TOOLS_PAGE.title}</h1>
+  <p>{TOOLS_PAGE.subtitle}</p>
+  <ul class="tx-principles" aria-label="About these tools">
+    {TOOLS_PAGE.promises.map(x => <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{x}</li>)}
+  </ul>
 </section>
 
-{featured.length > 0 && (
-  <section class="section container tl-featured" aria-labelledby="tl-featured-title">
-    <h2 class="sr-only" id="tl-featured-title">Featured {featured.length === 1 ? 'tool' : 'tools'}</h2>
-    <ul class="tl-featured-list">
-      {featured.map(t => <li><ToolCard tool={t} variant="featured" /></li>)}
-    </ul>
+{lead && (
+  <section class="container tx-section" aria-labelledby="tx-available">
+    <div class="tx-section-head">
+      <h2 id="tx-available">Available Tools</h2>
+    </div>
+    <article class="tx-feature" aria-labelledby={`tx-${lead.id}`}>
+      {lead.showcase?.shot && (
+        <div class="tx-shot">
+          <img class="theme-light-only" src={shot(lead.showcase.shot.light, 1200)} srcset={srcset(lead.showcase.shot.light)} sizes="(max-width: 980px) calc(100vw - 32px), 620px" alt={lead.showcase.shot.alt} width="1600" height="1200" fetchpriority="high" decoding="async" />
+          <img class="theme-dark-only" src={shot(lead.showcase.shot.dark, 1200)} srcset={srcset(lead.showcase.shot.dark)} sizes="(max-width: 980px) calc(100vw - 32px), 620px" alt={lead.showcase.shot.alt} width="1600" height="1200" loading="lazy" decoding="async" />
+        </div>
+      )}
+      <div class="tx-body">
+        <p class="tx-meta"><span class="tx-status"><span class="tx-dot" aria-hidden="true"></span>Available</span><span>{lead.category}</span></p>
+        <h3 id={`tx-${lead.id}`}>{lead.name}</h3>
+        <p class="tx-summary">{lead.showcase?.summary ?? lead.description}</p>
+        {lead.showcase?.capabilities && (
+          <ul class="tx-caps">
+            {lead.showcase.capabilities.map(c => <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{fill(c, lead.id)}</li>)}
+          </ul>
+        )}
+        <a class="button button-primary tx-open" href={base + toolPath(lead)}>{lead.showcase?.action ?? `Open ${lead.name}`} <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+
+    {more.length > 0 && (
+      <>
+        {more.length >= SEARCH_FROM && (
+          <div class="tl-controls" hidden>
+            <label class="blog-search tl-search"><span aria-hidden="true">⌕</span><input type="search" id="tl-search" placeholder="Search tools by name, technology or category" aria-label="Search tools" /></label>
+            <div class="category-filters tl-filters" role="group" aria-label="Filter tools by category">
+              <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{more.length}</small></button>
+              {categories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
+            </div>
+            <p class="tl-count" id="tl-count" role="status" aria-live="polite">{more.length} tools</p>
+          </div>
+        )}
+        <ul class="tl-grid tx-more" id="tl-grid">
+          {more.map(t => (
+            <li data-category={t.category} data-search={`${t.name} ${t.description} ${t.category} ${(t.tags ?? []).join(' ')} ${t.audience ?? ''}`.toLowerCase()}>
+              <ToolCard tool={t} />
+            </li>
+          ))}
+        </ul>
+        {more.length >= SEARCH_FROM && <p class="empty-results" id="tl-empty" hidden>No tools match your search. Try another term or category.</p>}
+      </>
+    )}
   </section>
 )}
 
-<section class="section container tl-landing" aria-labelledby="tl-all-title">
-  <div class="tl-section-head">
-    <h2 id="tl-all-title">{featured.length ? 'More from the lab' : 'All tools'}</h2>
-    {others.length > 0 && <span class="tl-section-count">{others.length} {others.length === 1 ? 'tool' : 'tools'}</span>}
-  </div>
-
-  {others.length >= SEARCH_FROM && (
-    <div class="tl-controls" hidden>
-      <label class="blog-search tl-search"><span aria-hidden="true">⌕</span><input type="search" id="tl-search" placeholder="Search tools by name, technology or category..." aria-label="Search tools" /></label>
-      <div class="category-filters tl-filters" role="group" aria-label="Filter tools by category">
-        <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{others.length}</small></button>
-        {categories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
-      </div>
-      <p class="tl-count" id="tl-count" role="status" aria-live="polite">{others.length} tools</p>
+{lab.length > 0 && (
+  <section class="container tx-section tx-lab-section" aria-labelledby="tx-lab">
+    <div class="tx-section-head">
+      <h2 id="tx-lab">In the Lab</h2>
+      <p>Areas I am exploring for future tools. They are not available yet.</p>
     </div>
-  )}
-
-  <ul class="tl-grid" id="tl-grid">
-    {others.map(t => (
-      <li data-category={t.category} data-search={`${t.name} ${t.description} ${t.category} ${(t.tags ?? []).join(' ')} ${t.audience ?? ''}`.toLowerCase()}>
-        <ToolCard tool={t} />
-      </li>
-    ))}
-    <li class="tl-lab-note">
-      <div class="tl-lab">
-        <span class="tl-lab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3" /><path d="M7.5 15h9" /></svg></span>
-        <h3>New tools are in the lab</h3>
-        <p>This hub grows as new tools for designing, evaluating and running AI solutions are ready. Each one is built on the same principles: practical, free and grounded in official documentation.</p>
-      </div>
-    </li>
-  </ul>
-  {others.length >= SEARCH_FROM && <p class="empty-results" id="tl-empty" hidden>No tools match your search. Try another term or category.</p>}
-</section>
+    <ul class="tx-lab">
+      {lab.map(a => (
+        <li class="tx-lab-card">
+          <span class="tx-lab-ico" aria-hidden="true"><Icon name={a.icon} /></span>
+          <h3>{a.category}</h3>
+          <p>{a.summary}</p>
+          <span class="tx-lab-label">In the Lab</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
 </Base>
 
 <script>
-  // Search + category filter for the tool grid (progressive enhancement: without JavaScript every tool is listed and
-  // the controls stay hidden). Only rendered once the grid has enough tools to need it.
+  // Search + category filter for additional available tools (progressive enhancement: without JavaScript every tool is
+  // listed and the controls stay hidden). Only rendered once there are enough tools to need it.
   const controls = document.querySelector<HTMLElement>('.tl-controls');
   if (controls) {
     controls.hidden = false;
-    const items = [...document.querySelectorAll<HTMLElement>('#tl-grid > li:not(.tl-lab-note)')];
+    const items = [...document.querySelectorAll<HTMLElement>('#tl-grid > li')];
     const buttons = [...controls.querySelectorAll<HTMLButtonElement>('.filter-button')];
     const search = controls.querySelector<HTMLInputElement>('#tl-search')!;
     const count = controls.querySelector<HTMLElement>('#tl-count')!;

@@ -23,6 +23,12 @@
 //                 'coming-soon' : listed as a disabled card (only when deliberately enabled); no page
 //                 'planned'     : roadmap only, never displayed and no page
 //   featured    – highlighted first on the landing page
+//   showcase    – optional: how an available tool is presented in "Available Tools" on /tools/
+//                   summary     – the description on the landing page
+//                   action      – the button label (e.g. "Open Pattern Explorer")
+//                   capabilities– 3–5 short points; "{count}" is replaced with the tool's live item count
+//                                 (TOOL_COUNTS in src/pages/tools/index.astro, e.g. the number of patterns)
+//                   shot        – authentic screenshots in /public (light and dark, 800/1200/1600 px wide) and alt text
 //   order       – display order (lower first)
 //   seo         – page title, meta description, Open Graph image (site-relative, 1200x630), its alt text and an
 //                 optional ogSubtitle (the line under the title on the share image; defaults to the category)
@@ -37,6 +43,7 @@ export interface Tool {
   audience?: string; tags?: string[]; highlights?: string[];
   icon: string; category: ToolCategory; status: ToolStatus; featured?: boolean; order: number;
   seo: { title: string; description: string; ogImage: string; ogAlt: string; ogSubtitle?: string };
+  showcase?: { summary: string; action: string; capabilities: string[]; shot?: { light: string; dark: string; alt: string } };
 }
 
 export const tools: Tool[] = [
@@ -50,6 +57,13 @@ export const tools: Tool[] = [
     tags: ['Microsoft Agent Framework', 'Microsoft Foundry', 'Copilot Studio', 'Multi-agent', 'Python', 'C#'],
     highlights: ['20 patterns as step-by-step workflow simulations', 'Side-by-side comparison of any two patterns', 'Implementation guidance in Python, C#, Foundry and Copilot Studio', 'Downloadable PDF reports'],
     icon: 'agentic', category: 'Agentic AI', status: 'available', featured: true, order: 1,
+    showcase: {
+      summary: 'Explore and compare agentic AI architecture patterns through interactive workflow simulations, technical guidance, and implementation examples.',
+      action: 'Open Pattern Explorer',
+      capabilities: ['{count} patterns as step-by-step workflow simulations', 'Side-by-side comparison of any two patterns', 'Implementation guidance for Python, C#, Microsoft Foundry and Copilot Studio', 'Downloadable PDF reports'],
+      // Captured from /tools/agentic-ai-patterns/ (sequential orchestration simulation). '{w}' = 800 | 1200 | 1600.
+      shot: { light: '/editorial/tools-light-{w}.webp', dark: '/editorial/tools-{w}.webp', alt: 'Screenshot of the Agentic AI Pattern Explorer running the sequential orchestration simulation' },
+    },
     seo: {
       title: 'Agentic AI Pattern Explorer | Tools | Essam Shaaban',
       description: 'Learn how AI agents work together: explore 20 agentic AI patterns with step-by-step simulations, side-by-side comparisons and implementation guidance.',
@@ -83,14 +97,25 @@ export const getTool = (id: string) => {
 };
 /** Landing page category filters: only categories that have a listed tool, in TOOL_CATEGORIES order. */
 export const toolCategories = TOOL_CATEGORIES.map(name => ({ name, count: listedTools.filter(t => t.category === name).length })).filter(c => c.count > 0);
+/**
+ * "In the Lab" on /tools/: areas being explored for future tools. They are not products: no page, no link, no dates.
+ * An area is hidden automatically once a tool in its category is available (it then appears under Available Tools).
+ */
+export const LAB_AREAS: { category: ToolCategory; summary: string; icon: string }[] = [
+  { category: 'Architecture', summary: 'Agent and MCP solution design.', icon: 'network' },
+  { category: 'Evaluation', summary: 'Agent quality, reliability, and readiness.', icon: 'evolve' },
+  { category: 'Power Platform', summary: 'Application design and automation utilities.', icon: 'workflow' },
+  { category: 'Security & Governance', summary: 'Responsible AI and enterprise security controls.', icon: 'govern' },
+  { category: 'Cost & Operations', summary: 'Resource, performance, and operational optimization.', icon: 'layers' },
+];
 /** The landing page (/tools/). The main navigation keeps the short label "Tools" (src/data/nav.ts). */
 export const TOOLS_PAGE = {
   title: 'Developer Tools & AI Labs',
-  subtitle: 'Hands-on tools for designing, comparing and building AI agents and intelligent enterprise solutions, free to use in your browser.',
+  subtitle: 'Interactive tools, architecture simulations, and experimental utilities for developers and architects building solutions with Microsoft Power Platform, agentic AI, and enterprise technologies.',
   seoTitle: 'Developer Tools & AI Labs | Essam Shaaban',
   ogImage: '/og/tools.jpg',
   ogSubtitle: 'Interactive tools for AI agents and enterprise solutions',
   /** Short facts shown under the heading (true of every listed tool). */
-  promises: ['Free to use', 'Runs in your browser', 'No sign-in', 'Grounded in official documentation'],
+  promises: ['Free to Use', 'Browser-Based', 'No Sign-In Required', 'Documentation-Grounded'],
   ogAlt: 'Developer Tools & AI Labs — Essam Shaaban',
 };
