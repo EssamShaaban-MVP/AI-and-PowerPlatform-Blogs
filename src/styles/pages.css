@@ -1436,3 +1436,21 @@ a.tl-card:hover .tl-open-ico,a.tl-card:focus-visible .tl-open-ico{transform:tran
 .ag-teaser-more:hover .ag-teaser-go{text-decoration:underline;text-underline-offset:4px}
 @media (max-width:640px){.ag-teaser{gap:10px}.ag-teaser .pp-card{padding:14px 16px}.ag-teaser .pp-card:not(.ag-teaser-more) .pp-card-kind{display:none}.ag-teaser .pp-card h3{padding-right:24px}}
 .footer-privacy{color:inherit;text-decoration:underline;text-underline-offset:3px}.footer-privacy:hover{color:var(--text-1)}
+
+/* Every credential is clickable: its verify link is stretched over the whole card (one link per card, so keyboard
+   and screen reader users meet a single, clearly named link), and Journey chips are links too. Certifications open
+   their own Microsoft Learn credential page. */
+.cx-card .cx-verify::after,.cx-hl .cx-verify::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.cx-card:has(.cx-verify),.cx-hl:has(.cx-verify){cursor:pointer}
+.cx-hl .cx-req{position:relative;z-index:2}   /* keep the requirement chips' tooltips reachable above the card link */
+.cx-card .cx-verify:focus-visible,.cx-hl .cx-verify:focus-visible{outline:none}
+.cx-card:has(.cx-verify:focus-visible),.cx-hl:has(.cx-verify:focus-visible){outline:2px solid var(--cyan-strong);outline-offset:3px}
+:root[data-theme="light"] .cx-card:has(.cx-verify:focus-visible),:root[data-theme="light"] .cx-hl:has(.cx-verify:focus-visible){outline-color:var(--ed-accent,#0067b8)}
+.cx-card:has(.cx-verify:hover) .cx-verify,.cx-hl:has(.cx-verify:hover) .cx-verify{text-decoration:underline;text-underline-offset:3px}
+.cx-chip.is-link{position:relative;transition:border-color .2s,background-color .2s}
+.cx-chip.is-link>a{display:flex;align-items:center;gap:inherit;min-width:0;color:inherit;text-decoration:none}
+.cx-chip.is-link>a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.cx-chip.is-link:hover{border-color:color-mix(in srgb,var(--cyan-strong) 55%,var(--line));background:color-mix(in srgb,var(--cyan-strong) 8%,transparent)}
+.cx-chip.is-link>a:focus-visible{outline:none}
+.cx-chip.is-link:has(>a:focus-visible){outline:2px solid var(--cyan-strong);outline-offset:2px}
+:root[data-theme="light"] .cx-chip.is-link:has(>a:focus-visible){outline-color:var(--ed-accent,#0067b8)}
