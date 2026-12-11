@@ -24,6 +24,11 @@ database_name = "engagement"
 database_id = "b37b38c5-f309-4b93-a767-bec8a9611b7f"   # production database, created 2026-12-06 (region ENAM)
 migrations_dir = "migrations"
 
+# New-comment email to the site owner (Cloudflare Email Sending). On the Workers Free plan it can only deliver to a
+# verified destination address in the account. Recipient and sender are the NOTIFY_TO / NOTIFY_FROM secrets.
+[[send_email]]
+name = "NOTIFY_EMAIL"
+
 [triggers]
 crons = ["17 3 * * *"]       # daily at 03:17 UTC: retention cleanup + content sync
 

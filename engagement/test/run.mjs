@@ -23,6 +23,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const TEAM = 'dev.cloudflareaccess.test', AUD = 'dev-audience', ADMIN_EMAIL = 'admin@example.test';
 
 // ---------- results ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 let section = '';
 const group = name => { section = name; console.log(`\n## ${name}`); };
@@ -87,6 +88,8 @@ writeFileSync(devVarsPath, [
   `CSRF_SECRET=${randomUUID()}${randomUUID()}`,
   'TURNSTILE_SECRET=1x0000000000000000000000000000000AA',
   `ADMIN_EMAILS=${ADMIN_EMAIL}`,
+  'NOTIFY_TO=owner@example.test',
+  'NOTIFY_FROM=comments@example.test',
   `ACCESS_TEAM_DOMAIN=${TEAM}`,
   `ACCESS_AUD=${AUD}`,
   `ACCESS_JWKS=${JSON.stringify({ keys: [jwk] })}`,
@@ -314,6 +317,9 @@ async function main() {
   check('Honeypot field filled -> fake success', r.status === 202, r.text);
   r = await pub(`/v1/comments?contentId=${A}`);
   check('Pending comments are not public', r.status === 200 && r.data.count === 0, r.text);
+  await sleep(1500);
+  check('Owner emailed about the new comment', devLog.includes(`comment notification sent ${c1}`), devLog.slice(-600));
+  check('Honeypot submission sends no email', !devLog.includes(`comment notification sent ${honeypotId}`));
 
   group('Moderation');
   r = await admin('/api/comments?status=pending');

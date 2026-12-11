@@ -1,6 +1,7 @@
 // Public REST API used by essamshaaban.com. Returns only aggregate counters and approved comments: no visitor
 // analytics, event logs or identifiers are ever returned here.
 import { verifyTurnstile } from './turnstile';
+import { notifyNewComment } from './notify';
 import {
   type Env, HttpError, json, readJson, isUuid, isContentId, isCommentId, requireContentId, cleanText, charLength,
   nowIso, dayOf, browserHash, newCommentId, rateLimit, isAutomated,
@@ -163,7 +164,8 @@ export function isReservedName(env: Env, name: string): boolean {
 }
 
 // POST /v1/comments  { contentId, parentId?, displayName, body, turnstileToken, submissionId, website? }
-async function postComment(req: Request, env: Env): Promise<Response> {
+// Visitor comments are stored as 'pending' and the owner is emailed a link to the moderation queue.
+async function postComment(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const body = await readJson(req);
   const contentId = requireContentId(body.contentId);
   if (!isUuid(body.submissionId)) throw new HttpError(400, 'invalid_submission_id');
@@ -179,7 +181,7 @@ async function postComment(req: Request, env: Env): Promise<Response> {
   else if (isReservedName(env, name)) errors.displayName = 'This name is reserved. Please use a different name.';
   if (charLength(text) < BODY_MIN || charLength(text) > BODY_MAX) errors.body = `Enter a comment between ${BODY_MIN} and ${BODY_MAX} characters.`;
   if (Object.keys(errors).length) return json({ error: 'validation_failed', fields: errors }, 422);
-  let parentId: string | null = null;
+  let parentId: string | null = null, parentName: string | null = null;
   if (body.parentId !== undefined && body.parentId !== null) {
     if (!isCommentId(body.parentId)) throw new HttpError(400, 'invalid_parent');
     parentId = body.parentId;
@@ -189,10 +191,11 @@ async function postComment(req: Request, env: Env): Promise<Response> {
   if (isAutomated(req)) throw new HttpError(403, 'automated');
   if (!(await activeContent(env, contentId))) throw new HttpError(404, 'unknown_content');
   if (parentId) {
-    const parent = await env.DB.prepare(`SELECT id, parent_id FROM comments WHERE id = ? AND content_id = ? AND status = 'approved'`)
-      .bind(parentId, contentId).first<{ id: string; parent_id: string | null }>();
+    const parent = await env.DB.prepare(`SELECT id, parent_id, display_name FROM comments WHERE id = ? AND content_id = ? AND status = 'approved'`)
+      .bind(parentId, contentId).first<{ id: string; parent_id: string | null; display_name: string }>();
     if (!parent) throw new HttpError(400, 'invalid_parent', 'The comment you replied to is no longer available.');
     parentId = parent.parent_id ?? parent.id; // replies stay one level deep
+    parentName = parent.display_name;
   }
   if (!(await rateLimit(env, req, LIMITS.comment)) || !(await rateLimit(env, req, LIMITS.commentDaily)))
     throw new HttpError(429, 'rate_limited', 'You have posted several comments recently. Please try again later.');
@@ -206,6 +209,11 @@ async function postComment(req: Request, env: Env): Promise<Response> {
     const again = await env.DB.prepare('SELECT id FROM comments WHERE idempotency_key = ?').bind(submissionId).first<{ id: string }>();
     return json({ id: again?.id ?? id, status: 'pending' }, 202);
   }
+  // Email the owner in the background: a failed or unconfigured notification never affects the submission.
+  ctx.waitUntil((async () => {
+    const content = await env.DB.prepare('SELECT title, path FROM content WHERE id = ?').bind(contentId).first<{ title: string; path: string }>().catch(() => null);
+    await notifyNewComment(env, { id, contentId, title: content?.title ?? contentId, path: content?.path ?? '', parentId, parentName, name, body: text, at });
+  })());
   return json({ id, status: 'pending' }, 202);
 }
 
@@ -282,7 +290,7 @@ export async function handlePublic(req: Request, env: Env, ctx: ExecutionContext
   if (p === '/v1/reactions/state' && m === 'POST') return loveState(req, env);
   if (p === '/v1/reactions/love' && m === 'PUT') return putLove(req, env);
   if (p === '/v1/comments' && m === 'GET') return getComments(req, env, url);
-  if (p === '/v1/comments' && m === 'POST') return postComment(req, env);
+  if (p === '/v1/comments' && m === 'POST') return postComment(req, env, ctx);
   const rep = p.match(/^\/v1\/comments\/([^/]+)\/report$/);
   if (rep && m === 'POST') {
     if (!isCommentId(rep[1])) throw new HttpError(404, 'not_found');

@@ -20,6 +20,10 @@ export interface Env {
   TURNSTILE_SECRET: string;
   ADMIN_EMAILS: string;
   SENDER_API_TOKEN?: string;
+  // new-comment email notification (all three required, otherwise no email is sent)
+  NOTIFY_EMAIL?: SendEmail;
+  NOTIFY_TO?: string;
+  NOTIFY_FROM?: string;
   // development only (ignored unless ENVIRONMENT = "development")
   ACCESS_JWKS?: string;
 }

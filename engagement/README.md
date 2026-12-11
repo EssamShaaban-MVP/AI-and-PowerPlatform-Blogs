@@ -40,7 +40,7 @@ GitHub Pages build ─ /engagement-content.json ◀── content sync (daily cr
   - The server stores `HMAC(VISITOR_SALT, "love:" + id)`; reports use the `"report:"` prefix. These codes can't be matched to visitor-statistics codes, even if the same value were sent for both.
   - The public total is recomputed from the reactions table in the same transaction.
 - **Lifetime counters are independent of the detailed logs.** `content_stats.views` is only ever incremented, and nothing recomputes it from `view_events`. The retention job deletes old `view_events` and `visitors` rows but never touches `content_stats` or `daily_views`, so public counts and historical totals are unaffected.
-- **Comments**: a display name (self-reported, labelled as such) and text; no email or account. Every visitor comment starts as `pending`.
+- **Comments**: a display name (self-reported, labelled as such) and text; no email or account. Every visitor comment starts as `pending`, and the owner is emailed a link to the moderation queue.
   - Replies are one level deep (a reply to a reply attaches to the top-level comment).
   - Author replies are created in the admin portal and get the `Author` badge. Names that imitate the author or staff are reserved, including look-alike characters.
   - Text is stored and rendered as plain text (`textContent`, `white-space: pre-line`).
@@ -176,6 +176,8 @@ The deploy created only the Worker, its two custom domains (with their DNS recor
 | `TURNSTILE_SECRET` | External service credential | Worker secret | Read from the existing widget with the Turnstile API (not rotated); uploaded with the deploy |
 | `ADMIN_EMAILS` | Sensitive backend config (personal data) | Worker secret | Uploaded with the deploy (the administrator authorized in the Access policy) |
 | `SENDER_API_TOKEN` | External service credential | Worker secret | **Not requested** (newsletter stays disabled) |
+| `NOTIFY_EMAIL` | `send_email` binding (Cloudflare Email Sending) | `wrangler.toml` | Unrestricted binding; on the Workers Free plan it can only deliver to a verified destination address |
+| `NOTIFY_TO`, `NOTIFY_FROM` | Sensitive backend config (personal data) | Worker secrets | Recipient (a verified destination address) and sender (an address on essamshaaban.com) of the new-comment email. If either is missing, no email is sent; comments are unaffected |
 | `ACCESS_JWKS` | Development only | `.dev.vars` | Ignored unless `ENVIRONMENT=development`; never deployed |
 
 **Environment separation**:
@@ -517,7 +519,7 @@ When a daily limit is hit, requests fail until 00:00 UTC. The site degrades grac
 
 **Daily** (automatic, 03:17 UTC): retention cleanup and content sync. Nothing to do. If a run fails, it is retried the next day; counters are never affected.
 
-**Moderation**: new comments appear as **Pending** in the portal and on the Overview badge. Approve, reject or mark spam; reply as author from **Approved**. Reported comments appear under **Reported**.
+**Moderation**: you get an email for every new comment (subject “New comment awaiting approval: …”) with a link to `https://admin.essamshaaban.com/#moderation`. New comments appear as **Pending** in the portal and on the Overview badge. Approve, reject or mark spam; reply as author from **Approved**. Reported comments appear under **Reported**.
 
 **New articles or tools**: nothing to do. The website deploy publishes the manifest, and the daily sync registers them. To register them immediately, use Content → *Sync from website…*.
 
