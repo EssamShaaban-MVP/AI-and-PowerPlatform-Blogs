@@ -99,6 +99,7 @@ const D = {
   durableAgents: L('Durable agents with Microsoft Agent Framework (Azure Functions)', 'https://learn.microsoft.com/azure/durable-task/sdks/durable-agents-microsoft-agent-framework'),
   csHitlWorkflows: L('Copilot Studio: human-in-the-loop gates in workflows', 'https://learn.microsoft.com/microsoft-copilot-studio/guidance/workflows-human-in-the-loop'),
   react: L('ReAct: Synergizing Reasoning and Acting in Language Models', 'https://arxiv.org/abs/2210.03629', 'research'),
+  selfRefine: L('Self-Refine: Iterative Refinement with Self-Feedback', 'https://arxiv.org/abs/2303.17651', 'research'),
   reflexion: L('Reflexion: Language Agents with Verbal Reinforcement Learning', 'https://arxiv.org/abs/2303.11366', 'research'),
   debate: L('Improving Factuality and Reasoning in Language Models through Multiagent Debate', 'https://arxiv.org/abs/2305.14325', 'research'),
 };
@@ -182,7 +183,7 @@ const SPECS: Omit<PatternSpec, 'considerations' | 'cost' | 'freshness'>[] = [
   {
     id: 'handoff', name: 'Handoff orchestration', category: MAF,
     support: 'native', supportNote: 'Built-in Agent Framework orchestration.',
-    technical: 'Agents in a mesh transfer full control and context to a better-suited agent by calling injected handoff tools; one agent is active at a time and owns the task after handoff.',
+    technical: 'Agents in a mesh transfer control to a better-suited agent by calling injected handoff tools; one agent is active at a time and owns the task after handoff. The conversation goes with it: by default, user and agent messages are synchronized between participants, while tool calls and their results are not.',
     execution: 'Dynamic delegation, one active agent', complexity: 'Medium', coordination: 'Agents decide when and to whom to hand off',
     latency: { level: 'Medium', note: 'Grows with the number of handoffs' },
     scalability: 'Add specialists with handoff rules; routing quality degrades as options multiply.',
@@ -190,7 +191,7 @@ const SPECS: Omit<PatternSpec, 'considerations' | 'cost' | 'freshness'>[] = [
     human: { level: 'Recommended', note: 'Conversations commonly return to the user between turns, and a human agent is a typical escalation target when no specialist fits.' },
     whenToUse: ['The right specialist only becomes clear during the conversation', 'Customer support triage', 'Interactive, multi-turn conversations'],
     whenToAvoid: ['The route is known upfront (use a router)', 'The caller must keep ownership of the task (use agents-as-tools)', 'Strictly bounded latency'],
-    advantages: ['Full context moves with the task', 'No central orchestrator bottleneck', 'Natural multi-turn user experience'],
+    advantages: ['The conversation history moves with the task', 'No central orchestrator bottleneck', 'Natural multi-turn user experience'],
     limitations: ['Risk of infinite handoff loops', 'Unpredictable routing paths', 'Agents must support local tool execution'],
     useCases: ['Customer service triage to billing, tech or sales', 'IT help desk escalation', 'Insurance claims intake'],
     security: ['Restrict which agents each agent may hand off to', 'Gate sensitive tools with approval (e.g. refunds)', 'Re-check authorization at the receiving agent'],
@@ -204,8 +205,8 @@ const SPECS: Omit<PatternSpec, 'considerations' | 'cost' | 'freshness'>[] = [
   },
   {
     id: 'magentic', name: 'Magentic orchestration', category: MAF,
-    support: 'native', supportNote: 'Built-in Agent Framework orchestration (based on Magentic-One).',
-    technical: 'A manager agent builds and continuously revises a task ledger, assigns subtasks to specialist agents, tracks progress and re-plans until the goal is met.',
+    support: 'native', supportNote: 'Built-in Agent Framework orchestration (based on Magentic-One). In .NET the Magentic types are marked experimental (MAAIW001).',
+    technical: 'A manager agent records a plan in a task ledger, assigns each step to a specialist agent and updates a progress ledger every round; when progress stalls it re-plans, within round, stall and reset limits.',
     execution: 'Plan–delegate–evaluate loop', complexity: 'High', coordination: 'Manager maintains a task ledger and selects agents dynamically',
     latency: { level: 'High', note: 'Many planning and execution rounds' },
     scalability: 'Handles open-ended problems; cost and runtime grow with re-planning iterations.',
@@ -391,19 +392,19 @@ const SPECS: Omit<PatternSpec, 'considerations' | 'cost' | 'freshness'>[] = [
   {
     id: 'makerchecker', name: 'Maker–checker orchestration', category: 'Quality control pattern',
     support: 'building-blocks', supportNote: 'A turn-based form of group chat orchestration (Azure Architecture Center).',
-    technical: 'A maker proposes a deliverable or action; an independent checker validates it against defined rules and approves it, returns it for rework, or rejects it.',
-    execution: 'Turn-based propose–verify loop', complexity: 'Medium', coordination: 'Checker decision: approve, rework or reject',
+    technical: 'A maker proposes a deliverable or action; an independent checker validates it against defined rules and either approves it or returns it with feedback, until approval or an iteration cap. This explorer adds an outright reject outcome as an illustrative extension.',
+    execution: 'Turn-based propose–verify loop', complexity: 'Medium', coordination: 'Checker decision: approve or send back (reject is an illustrative extension)',
     latency: { level: 'Medium', note: 'At least two turns; rework adds more' },
     scalability: 'Scales well; checker rules must stay clear as volume grows.',
     predictability: { level: 'High', note: 'Explicit acceptance criteria and iteration cap' },
     human: { level: 'Optional', note: 'The checker can be an agent or a person; regulated work often requires a human checker or sign-off.' },
     whenToUse: ['Four-eyes control and segregation of duties', 'Regulated or financial actions', 'Clear acceptance criteria exist'],
     whenToAvoid: ['No objective rules for the checker', 'Low-risk, high-volume actions', 'Real-time interactions'],
-    advantages: ['Independent verification', 'Explicit approve/rework/reject outcomes', 'Strong audit trail'],
+    advantages: ['Independent verification', 'Explicit approve or rework outcomes', 'Strong audit trail'],
     limitations: ['Checker and maker can share blind spots', 'Rework loops add latency', 'Needs maintained acceptance criteria'],
     useCases: ['Payment and invoice approval', 'Configuration change review', 'Regulatory document validation'],
     security: ['Separate identities and permissions for maker and checker', 'Checker cannot be bypassed by the maker', 'Log each decision with reason'],
-    failure: ['Iteration cap with escalation to a human reviewer', 'Rejected work terminates cleanly', 'Persist state at decision points'],
+    failure: ['Iteration cap with escalation to a human reviewer, or the best result with a quality warning', 'If you add a reject outcome, make rejected work terminate cleanly', 'Persist state at decision points'],
     implementations: [
       { tech: AF, support: 'building-blocks', note: 'Group chat orchestration with a turn-based manager' },
       { tech: CS, support: 'custom', note: 'Custom flow; human approval for critical actions' },
@@ -432,7 +433,7 @@ const SPECS: Omit<PatternSpec, 'considerations' | 'cost' | 'freshness'>[] = [
       { tech: FD, support: 'custom', note: 'Prompt design within an agent' },
       { tech: CS, support: 'custom', note: 'Prompt design within an agent' },
     ],
-    docs: [D.afLooping, D.reflexion, D.azMakerChecker],
+    docs: [D.afLooping, D.selfRefine, D.reflexion, D.azMakerChecker],
   },
   {
     id: 'react', name: 'ReAct (reasoning and acting) pattern', category: 'Reasoning technique',
@@ -641,7 +642,7 @@ const CONSIDERATIONS: Record<string, string[]> = {
     'Consider a different model or prompt for the evaluator so it does not share the generator’s blind spots.',
   ],
   makerchecker: [
-    'Give the checker clear acceptance criteria so its approve, rework and reject decisions are consistent.',
+    'Give the checker clear acceptance criteria so its approve and rework decisions are consistent.',
     'Run the loop as a turn-based sequence driven by the chat manager, with an iteration cap and defined fallback behavior.',
     'Keep maker and checker identities and permissions separate so the maker can never approve its own work.',
   ],
@@ -711,7 +712,7 @@ const COST: Record<string, { level: Level; note: string }> = {
 // REVIEWED: the date a person (or a supervised review) last checked the pattern's technical content against the
 // sources below. Update it by hand only after an actual review; never derive it from the build or deploy date.
 // Versions and availability are recorded only as stated in Microsoft Learn on that date (links in `source`).
-const REVIEWED = '2026-12-05';                                                   // full technical review of all 20 patterns
+const REVIEWED = '2026-12-11';                                                   // full technical review of all 20 patterns
 const AFv = { name: 'Microsoft Agent Framework', version: 'Python 1.26 release line' };
 const FDv = { name: 'Microsoft Foundry Agent Service' }, CSv = { name: 'Copilot Studio' };
 const AV = {
@@ -807,13 +808,13 @@ const GUIDE: Record<string, { analogy: string; confusedWith: Confusion[] }> = {
     { id: 'magentic', text: 'Magentic’s manager re-evaluates after every step and picks among several agents. Here one executor follows the plan until a step fails.' },
     { id: 'sequential', text: 'Sequential order is fixed when you design the workflow. Here a planner writes the steps for each request.' }] },
   evaluator: { analogy: 'Like a writer and an editor who scores each draft and sends it back until it meets the bar.', confusedWith: [
-    { id: 'makerchecker', text: 'Maker–checker is a compliance gate that can reject outright. Evaluator–optimizer is a quality loop that keeps improving the draft.' },
+    { id: 'makerchecker', text: 'Microsoft’s Azure Architecture Center treats evaluator–optimizer as another name for the maker–checker loop. This explorer separates them for teaching: here the evaluator scores quality against criteria; the maker–checker example frames the checker as a rules-based approval gate.' },
     { id: 'reflection', text: 'In reflection the same agent critiques itself. Here a separate evaluator does the scoring.' }] },
   makerchecker: { analogy: 'Like a bank’s four-eyes rule: one person prepares a payment, another independently approves it.', confusedWith: [
-    { id: 'evaluator', text: 'Evaluator–optimizer loops to raise quality. Maker–checker validates against rules and can reject.' },
+    { id: 'evaluator', text: 'Microsoft documents evaluator–optimizer as another name for maker–checker. This explorer uses the two to contrast a quality-scoring loop with a rules-based approval gate; the distinction is illustrative.' },
     { id: 'human', text: 'Here the checker can be an agent. In human-in-the-loop the approver is always a person.' }] },
   reflection: { analogy: 'Like proofreading your own essay before handing it in.', confusedWith: [
-    { id: 'evaluator', text: 'Evaluator–optimizer uses a separate agent to judge the work. Here the same agent reviews its own output.' }] },
+    { id: 'evaluator', text: 'Evaluator–optimizer uses a separate agent to judge the work. Here the same agent reviews its own output, as in Self-Refine. Microsoft also uses “reflection loops” as a name for multi-agent maker–checker loops.' }] },
   react: { analogy: 'Like a detective: think about the next clue, check it, learn from the result and repeat until the case is solved.', confusedWith: [
     { id: 'single', text: 'Single agent is the architecture (one agent with tools). ReAct is the step-by-step way such an agent reasons and acts.' },
     { id: 'planner', text: 'Planner–executor writes the whole plan first. ReAct decides one step at a time from what it just learned.' }] },
@@ -895,9 +896,9 @@ export const patternCatalog: PatternText[] = ([
     flow: 'Input, then a generator, then an evaluator and a quality check: pass goes to the output, fail sends feedback to the generator and repeats.',
     roles: [null, ['Generator', 'Drafts, then improves from feedback.'], ['Evaluator', 'Scores each version against criteria.']] },
   { id: 'makerchecker', tab: 'Maker–checker', group: 2, kind: 'Quality control pattern', title: 'Maker–checker orchestration',
-    desc: 'A maker creates a deliverable or proposes an action; an independent checker validates it against set rules: approve, send back for rework, or reject.',
+    desc: 'A maker creates a deliverable or proposes an action; an independent checker validates it against set rules and approves it or sends it back for rework. The simulation also shows an illustrative reject outcome.',
     use: 'Regulated work that needs independent, four-eyes control.',
-    flow: 'Input, then a maker agent, then a checker agent validates: approved goes to output, rework returns to the maker, rejected terminates.',
+    flow: 'Input, then a maker agent, then a checker agent validates: approved goes to output, rework returns to the maker, and (as an illustrative extension) rejected terminates.',
     roles: [['Maker', 'Prepares the payment request.'], null, ['Checker', 'Independently validates it against the rules.']] },
   { id: 'reflection', tab: 'Reflection', group: 2, kind: 'Reasoning technique', title: 'Reflection pattern',
     desc: 'One agent critiques its own draft, finds weaknesses and refines it before answering. Generation, review and refinement stay inside the same agent.',

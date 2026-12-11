@@ -203,8 +203,9 @@ var input = "Hello, world!";${CS_RUN}`, {
       flow: ['BuildConcurrent fans the input out to all agents.', 'Each agent streams updates independently.', 'The WorkflowOutputEvent holds the aggregated messages from all agents.'],
       security: SEC, docs: [D.afConc] }),
     foundry(['Create a Foundry agent per independent analysis.', 'Fan out with ConcurrentBuilder (Python) or BuildConcurrent (C#) and aggregate in code.']),
-    copilot(['Copilot Studio’s documented multi-agent patterns are orchestrator-driven; there is no built-in parallel fan-out of agents.', 'For true parallel execution, run the concurrent workflow in Agent Framework and connect it to Copilot Studio through a supported connection type (see “Add other agents”).'],
-      ['Copilot Studio passes the request to the connected agent.', 'The external workflow runs the agents in parallel and returns one merged answer.']),
+    copilot(['Copilot Studio’s documented multi-agent patterns are orchestrator-driven; there is no concurrent orchestration that fans one input out to several agents.', 'Agents on the Microsoft Copilot harness can delegate independent assignments to task agents, which can run in parallel within a request. Task agents are available only in early-release environments, so don’t treat them as production-ready.', 'For true parallel execution, run the concurrent workflow in Agent Framework and connect it to Copilot Studio through a supported connection type (see “Add other agents”).'],
+      ['Copilot Studio passes the request to the connected agent.', 'The external workflow runs the agents in parallel and returns one merged answer.'],
+      { docs: [D.csOtherAgents, D.csMulti, D.csTaskAgents] }),
   ] },
 
   // ---------------------------------------------------------------- 3 · Group chat
@@ -710,6 +711,7 @@ workflow = GroupChatBuilder(
       flow: ['The generator drafts; the evaluator scores against explicit criteria.', 'Feedback loops back to the generator through the shared conversation.', 'The loop ends when the evaluator passes the draft or the round limit is reached.'],
       security: [...SEC, 'Keep a hard iteration limit: evaluator loops can otherwise run indefinitely and accumulate cost.'], docs: [D.afGroup, D.afEval, D.afLooping] }),
     cs('illustrative', `// Generator/evaluator loop with a custom termination rule (same API as the Maker–checker example).
+// ApprovalBasedManager ends the chat when the evaluator’s reply contains "approve": instruct it to say so on a pass.
 var workflow = AgentWorkflowBuilder
     .CreateGroupChatBuilderWith(agents =>
         new ApprovalBasedManager(agents, "Evaluator") { MaximumIterationCount = 6 })
@@ -746,7 +748,7 @@ workflow = GroupChatBuilder(
     selection_func=take_turns,
     termination_condition=decided,
 ).build()`, {
-      flow: ['The maker proposes; the checker validates independently.', 'Required changes send the work back to the maker (rework loop).', 'The chat ends on approval, rejection or the round limit. Microsoft documents maker–checker loops as a form of group chat.'],
+      flow: ['The maker proposes; the checker validates independently.', 'Required changes send the work back to the maker (rework loop).', 'The chat ends on approval or the round limit. The REJECTED outcome is this example’s illustrative addition: Microsoft documents maker–checker loops as approve or send back, a form of group chat.'],
       security: [...SEC, 'For regulated work, make the checker a person or require human sign-off on the checker’s decision.'], docs: [D.azMakerChecker, D.afGroup] }),
     cs('verified', `${CS_SETUP}
 public class ApprovalBasedManager : RoundRobinGroupChatManager
@@ -807,7 +809,7 @@ async def reflect(task: str, max_rounds: int = 2) -> str:
 
 print(await reflect("Explain yesterday's outage to a non-technical customer."))`, {
       flow: ['The same agent generates a draft.', 'It critiques its own draft against criteria.', 'It revises; the loop stops when the critique passes or the round limit is reached.'],
-      security: [...SEC, 'Self-critique is not independent review: keep human or separate-agent review for high-stakes outputs.'], docs: [D.reflexion, D.afLooping] }),
+      security: [...SEC, 'Self-critique is not independent review: keep human or separate-agent review for high-stakes outputs.'], docs: [D.selfRefine, D.afLooping] }),
     cs('illustrative', `AIAgent agent = projectClient.AsAIAgent(deploymentName, name: "ReflectiveWriter",
     instructions: "You write clear, accurate customer communications.");
 
@@ -820,7 +822,7 @@ for (int round = 0; round < 2; round++)
     draft = (await agent.RunAsync($"Revise using this critique: {critique}\\n\\nDraft: {draft}")).Text;
 }`, {
       flow: ['Generate, critique, revise with one agent.', 'A bounded loop prevents endless self-revision.'],
-      security: SEC, docs: [D.reflexion] }),
+      security: SEC, docs: [D.selfRefine] }),
     foundry(['Implement the reflection loop in Agent Framework with a Foundry model; measure the improvement with Foundry evaluators.'], [D.foundryEvals]),
     copilot(['Add an instruction for the agent to check its answer against the sources before replying. This is a prompt technique, not a configurable loop.'],
       ['The agent drafts and self-checks within one response.']),
@@ -983,7 +985,7 @@ app.Run();
     foundry(['Trigger Foundry-hosted agents from Azure Event Grid or Service Bus through your own handler.'], [D.eventGrid]),
     copilot(['Add an event trigger to the agent (for example a new item in a list or a received email).', 'Write trigger instructions that describe what the agent should do with the event payload.'],
       ['The event fires the trigger.', 'The agent runs autonomously with the payload.'], {
-        security: ['Event triggers run with the maker’s credentials for the connection: scope that account carefully.', 'Apply data policies to the trigger connectors.', 'Monitor autonomous runs in the agent’s activity.'],
+        security: ['On the standard harness, event triggers run with the maker’s credentials for the connection: scope that account carefully. A preview experience lets a shared autonomous agent run with each user’s own credentials.', 'Apply data policies to the trigger connectors.', 'Monitor autonomous runs in the agent’s activity.'],
         docs: [D.csTriggers] }),
   ] },
 

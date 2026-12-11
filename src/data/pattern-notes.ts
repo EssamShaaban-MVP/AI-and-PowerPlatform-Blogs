@@ -14,7 +14,7 @@ export const NODE_NOTES: Record<string, Record<string, string>> = {
   swarm: { in: 'Task enters', b: 'Starts, checks facts', n: 'Analyses, delegates', p: 'Writes, can finish', out: 'Finished task' },
   planner: { in: 'User goal', pl: 'Writes the steps', plan: 'Ordered steps', ex: 'Runs each step', out: 'Completed plan' },
   evaluator: { in: 'The brief', gen: 'Drafts and revises', ev: 'Scores vs criteria', out: 'Passing version' },
-  makerchecker: { in: 'Payment', mk: 'Prepares and submits', ck: 'Checks the rules', out: 'Approved', end: 'Rejected, stopped' },
+  makerchecker: { in: 'Payment', mk: 'Prepares and submits', ck: 'Checks the rules', out: 'Approved', end: 'Rejected (illustrative)' },
   reflection: { in: 'User request', gen: 'First draft', rev: 'Critiques own work', ref: 'Improves the draft', out: 'Refined answer' },
   react: { in: 'Question', rs: 'Decides next step', act: 'Calls the tool', tool: 'Live metrics', obs: 'Reads the result', out: 'Answer' },
   consensus: { in: 'One question', b: 'Recommends A', n: 'Recommends B', p: 'Recommends A', vote: 'Majority wins', out: 'Option A' },

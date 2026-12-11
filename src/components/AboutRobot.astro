@@ -266,6 +266,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
             <div class="ag-facts-wide"><dt>Scalability</dt><dd>{sp.scalability}</dd></div>
             <div class="ag-facts-wide"><dt>Human intervention</dt><dd><strong>{sp.human.level}</strong> · <span class="ag-muted">{sp.human.note}</span></dd></div>
           </dl>
+          <p class="ag-filter-note">Complexity, latency, predictability and cost are qualitative ratings relative to the other patterns, not measured benchmarks.</p>
           <div class="ag-acc-list">
             <details class="ag-acc"><summary>When to use · when to avoid</summary>
               <div class="ag-acc-cols"><div><h4>Use when</h4><ul>{sp.whenToUse.map(x => <li>{x}</li>)}</ul></div><div><h4>Avoid when</h4><ul class="is-neg">{sp.whenToAvoid.map(x => <li>{x}</li>)}</ul></div></div>
@@ -1344,7 +1345,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
               S(0.5, [spawn()], { say: 'A new request arrives.', hl: ['in'] }),
               S(0.55, [mv(0, 'src', 0)], { say: 'Bolt (triage) takes ownership.', dg: ['e0'] }),
               S(1.2, [hold(0, 0, { sweep: true })], { say: 'Triage: who should own this?', hl: ['b'] }),
-              S(0.85, [mv(0, 0, first)], { say: `Hands off to ${NAMES[first]}, with the full context.`, dg: [first === 1 ? 'h1' : 'h2'], mode: 'handoff' }),
+              S(0.85, [mv(0, 0, first)], { say: `Hands off to ${NAMES[first]}, with the conversation so far.`, dg: [first === 1 ? 'h1' : 'h2'], mode: 'handoff' }),
             ];
             if (path.length > 1) st.push(
               S(1.0, [work(0, 1, { keep: true })], { say: 'Nova owns it now… but it also needs a report.', hl: ['n'] }),
@@ -1369,8 +1370,8 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
             S(0.7, [mv(0, 1, 0)], { ledger: 'ap-p', say: 'Task 1 → Bolt: gather the data.', dg: ['db'] }),
             S(0.6, [work(0, 0, { keep: true })], { say: 'Bolt gathers the data.', hl: ['b'] }),
             S(0.7, [mv(0, 0, 1)], { ledger: 'dp-p', say: 'Bolt reports back to the manager.', dg: ['-db'] }),
-            S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { ledger: 'da-p', say: 'Progress check: 3 rows are missing. Goal not met.', dg: ['ev'] }),
-            S(0.8, [hold(0, 1)], { talk: 1, ledger: 'ddap', say: 'Re-plan: a new task is added to the ledger.', dg: ['rp'] }),
+            S(1.0, [work(0, 1, { keep: true, tint: 'fail' })], { ledger: 'da-p', say: 'Progress ledger: 3 rows are still missing. Progress has stalled.', dg: ['ev'] }),
+            S(0.8, [hold(0, 1)], { talk: 1, ledger: 'ddap', say: 'Stalled, so Nova re-plans: a new task is added to the ledger.', dg: ['rp'] }),
             S(0.7, [mv(0, 1, 0)], { say: 'Task 3 → Bolt: re-fetch the missing rows.', dg: ['db'] }),
             S(0.45, [work(0, 0, { keep: true })], { say: 'Bolt re-fetches them.', hl: ['b'] }),
             S(0.7, [mv(0, 0, 1)], { ledger: 'dddp', say: '…and reports back.', dg: ['-db'] }),
@@ -1529,7 +1530,7 @@ const MARKER_COLORS: Record<string, string> = { flow: '#5cc4ff', fb: '#ffc857', 
             );
             else st.push(
               S(1.0, [work(0, 2, { keep: true, tint: 'fail' })], { say: 'Pixel validates: the payee is on a blocked list.', dg: ['v'] }),
-              S(1.0, [hold(0, 2, { drop: true })], { say: 'Rejected: the request is terminated.', dg: ['rj'], term: true }),
+              S(1.0, [hold(0, 2, { drop: true })], { say: 'Rejected (illustrative extension): the request is terminated.', dg: ['rj'], term: true }),
             );
             return st;
           },
