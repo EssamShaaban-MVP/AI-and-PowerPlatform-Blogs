@@ -469,6 +469,7 @@
       const L = o.links;
       $('#nl-links').replaceChildren('Sender.net: ', ...[['Dashboard', L.dashboard], ['API tokens', L.apiTokens], ['API documentation', L.apiDocs], ['Free plan limits', L.freePlan], ['Tracking settings', L.tracking], ['Compliance', L.compliance]]
         .flatMap(([t, u], i) => [i ? ' · ' : '', h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]));
+      sendPickerState();
       if (!$('#nl-article').dataset.loaded) loadArticleOptions();
       if (c.apiToken && st.groupId) loadSubscribers();
       else $('#nl-subscribers').replaceChildren(empty('Select the production subscriber group to list subscribers.'));
@@ -478,10 +479,52 @@
   async function loadArticleOptions() {
     try {
       const r = await api('newsletter/articles');
+      state.nlArticles = r.items;
       $('#nl-article').append(...r.items.slice(0, 40).map(i => h('option', { value: i.id }, i.title)));
       $('#nl-article').dataset.loaded = '1';
-    } catch {}
+      fillSendPicker();
+    } catch { $('#nl-send-article').replaceChildren(h('option', { value: '' }, 'Could not load the articles')); }
   }
+  function fillSendPicker() {
+    const sel = $('#nl-send-article'), keep = sel.value, items = state.nlArticles || [];
+    sel.replaceChildren(h('option', { value: '' }, items.length ? 'Select an article…' : 'No published articles'),
+      ...items.map(i => {
+        const sent = i.status === 'sent' || i.status === 'sending';
+        return h('option', { value: i.id, disabled: sent || null }, `${i.title} (${i.date})${sent ? ' · already sent' : ''}`);
+      }));
+    if (keep && items.some(i => i.id === keep && i.status !== 'sent' && i.status !== 'sending')) sel.value = keep;
+    sendPickerState();
+  }
+  function sendPickerState() {
+    const o = state.nl, id = $('#nl-send-article').value, msg = $('#nl-send-state');
+    const ready = o && o.enabled && o.group;
+    $('#nl-send-btn').disabled = !ready || !id;
+    $('#nl-send-preview').disabled = !id;
+    if (state.nlSendNote) msg.textContent = state.nlSendNote;
+    else if (!o) msg.textContent = '';
+    else if (!o.enabled) msg.textContent = 'The newsletter backend is switched off.';
+    else if (!o.group) msg.textContent = 'Select the production subscriber group (in "Setup and switches" below) first.';
+    else msg.textContent = `Goes to "${o.group.title}": ${fmt(o.group.active)} active subscriber${o.group.active === 1 ? '' : 's'}.` +
+      (o.configured.addressSource === 'none' ? ' Note: a postal address source must be set (below) before a campaign can go out.' : '');
+  }
+  $('#nl-send-article').addEventListener('change', () => { state.nlSendNote = ''; sendPickerState(); });
+  $('#nl-send-preview').addEventListener('click', () => { const id = $('#nl-send-article').value; if (id) previewArticle(id); });
+  $('#nl-send-btn').addEventListener('click', async () => {
+    const o = state.nl, id = $('#nl-send-article').value;
+    const a = (state.nlArticles || []).find(i => i.id === id);
+    if (!a || !o || !o.group) return;
+    if (!confirm(`Send "${a.title}" to ${fmt(o.group.active)} active subscriber${o.group.active === 1 ? '' : 's'} in "${o.group.title}" now?\n\nThis sends a real email campaign and cannot be undone. The article can't be sent again afterwards.`)) return;
+    const btn = $('#nl-send-btn'); btn.disabled = true; $('#nl-send-state').textContent = 'Sending…';
+    try {
+      const r = await api('newsletter/articles/action', { method: 'POST', body: { id, action: 'send' } });
+      const res = r.result || {};
+      const text = res.sent && res.sent.length ? `Sent "${a.title}" to the subscribers.` : `Not sent: ${res.paused || (res.failed && res.failed.length ? 'the send failed (see "New-article announcements")' : 'nothing to send')}.`;
+      say(text);
+      state.nlSendNote = text;
+      $('#nl-article').dataset.loaded = ''; $('#nl-article').replaceChildren(h('option', { value: '' }, 'Latest article'));
+      await loadNewsletter();
+    } catch (e) { fail(e); sendPickerState(); }
+  });
   async function setSetting(key, value, done) {
     try { await api('newsletter/settings', { method: 'POST', body: { key, value } }); say(done); loadNewsletter(); }
     catch (e) { fail(e); loadNewsletter(); }

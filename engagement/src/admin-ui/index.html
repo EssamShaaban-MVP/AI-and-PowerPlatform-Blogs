@@ -150,6 +150,16 @@
     <p class="muted">Sender.net is the source of truth for subscribers and unsubscribes; this page reads it live. The period selector above doesn't apply here.</p>
     <div class="kpis" id="nl-kpis"></div>
     <div id="nl-warnings"></div>
+    <section class="card" aria-labelledby="h-nl-send">
+      <div class="card-head"><h2 id="h-nl-send">Send an article to subscribers</h2></div>
+      <p class="muted small">Pick a published article and email it to every active subscriber in the production group. Each article can be sent only once.</p>
+      <div class="nl-setup">
+        <label>Article <select id="nl-send-article"><option value="">Loading articles…</option></select></label>
+        <button type="button" class="btn" id="nl-send-preview" disabled>Preview</button>
+        <button type="button" class="btn primary" id="nl-send-btn" disabled>Send to subscribers</button>
+      </div>
+      <p class="small" id="nl-send-state" role="status"></p>
+    </section>
     <div class="grid2">
       <section class="card">
         <div class="card-head"><h2>Setup and switches</h2></div>

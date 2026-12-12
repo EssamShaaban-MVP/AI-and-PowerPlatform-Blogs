@@ -1,13 +1,13 @@
-// Email newsletter (Sender.net, through the engagement Worker). While `enabled` is false no sign-up form, script or
-// style is rendered on the site's pages. Enable it only after the Worker side is configured (engagement/README.md,
-// "Newsletter"). Local testing: PUBLIC_NEWSLETTER_ENABLED=true npm run build
+// Email newsletter (Sender.net, through the engagement Worker). The sign-up form is shown; whether it accepts sign-ups
+// is decided by the "Public subscriptions" switch in the admin portal (off: the form answers "not available").
+// PUBLIC_NEWSLETTER_ENABLED=false at build time removes the form, script and style from every page.
 // `pagesEnabled`: the /newsletter/confirm/ and /newsletter/unsubscribe/ pages exist whenever the engagement system is
 // on, even while the sign-up form is hidden, so links in emails already sent (and test emails) always work.
 import { engagement } from './engagement';
 const env = import.meta.env;
 
 export const newsletter = {
-  enabled: engagement.enabled && (env.PUBLIC_NEWSLETTER_ENABLED ? env.PUBLIC_NEWSLETTER_ENABLED === 'true' : false),
+  enabled: engagement.enabled && (env.PUBLIC_NEWSLETTER_ENABLED ? env.PUBLIC_NEWSLETTER_ENABLED === 'true' : true),
   pagesEnabled: engagement.enabled,
   apiBase: engagement.apiBase,
   turnstileSiteKey: engagement.turnstileSiteKey,

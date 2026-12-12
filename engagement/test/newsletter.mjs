@@ -529,7 +529,12 @@ async function phase1() {
   r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: 'article:not-live-yet', action: 'skip' } });
   check('Skip -> skipped', r.status === 200 && st('not-live-yet')?.status === 'skipped');
   r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: 'article:not-live-yet', action: 'send' } });
-  check('A skipped article cannot be sent -> 409', r.status === 409, r.status);
+  check('A skipped article can still be sent on purpose (here paused: no postal address)', r.status === 200 && /postal address/.test(r.data.result.paused ?? '') && st('not-live-yet')?.status === 'held', r.data);
+  await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: 'article:not-live-yet', action: 'skip' } });
+  r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: 'article:never-published', action: 'send' } });
+  check('Sending an article that is not in the published feed -> 404', r.status === 404, r.status);
+  r = await admin('/api/newsletter/articles');
+  check('Article picker lists every published article with its newsletter status', r.status === 200 && r.data.items.length === W.items.length && r.data.items.find(i => i.id === 'article:not-live-yet')?.status === 'skipped' && r.data.items.some(i => i.status === 'baseline'), r.data.items?.slice(0, 3));
   r = await req(API + '/api/newsletter/overview', { headers: { 'Cf-Access-Jwt-Assertion': adminToken }, origin: null });
   check('Newsletter admin API not reachable outside the admin path', r.status === 404, r.status);
   await stopDev();
@@ -557,6 +562,17 @@ async function phase2() {
   check('Sending a sent article again -> 409 (never twice)', r.status === 409 && camp.sends === 1, r.status);
   r = await publish();
   check('Next deployment run: no duplicate', camp.sends === 1 && autoCount() === 1 && r.data.discovered === 0, r.data);
+
+  group('Campaign: hand-picked older article (recorded as history)');
+  const histId = row(`SELECT article_id FROM newsletter_articles WHERE status = 'baseline' ORDER BY article_id LIMIT 1`)?.article_id;
+  check('Picked article is history (baseline)', row(`SELECT status FROM newsletter_articles WHERE article_id = '${histId}'`)?.status === 'baseline', histId);
+  r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: histId, action: 'send' } });
+  const histCamp = [...S.campaigns.values()].find(c => c.title === `[auto] ${histId}`);
+  check('Older article sent once to the production group', r.data?.result?.sent?.[0] === histId && histCamp?.sends === 1 && histCamp.groups[0] === GROUP, r.data);
+  r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: histId, action: 'send' } });
+  check('Sending it a second time -> 409 already emailed', r.status === 409 && /already emailed/.test(r.data?.message ?? JSON.stringify(r.data)) && histCamp.sends === 1, r.data);
+  r = await admin('/api/newsletter/articles');
+  check('Article picker marks it as sent', r.data.items.find(i => i.id === histId)?.status === 'sent');
 
   group('Campaign: automation on');
   r = await setting('automation', true);

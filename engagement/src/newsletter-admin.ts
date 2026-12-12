@@ -319,7 +319,9 @@ async function preview(env: Env, url: URL) {
 
 async function articleList(env: Env) {
   const items = await fetchFeed(env);
-  return json({ items: items.map(i => ({ id: i.id, title: i.title, date: i.date })) });
+  const { results } = await env.DB.prepare('SELECT article_id, status, sent_at FROM newsletter_articles').all<{ article_id: string; status: string; sent_at: string | null }>();
+  const st = new Map(results.map(r => [r.article_id, r]));
+  return json({ items: items.map(i => ({ id: i.id, title: i.title, date: i.date, url: i.url, status: st.get(i.id)?.status ?? null, sentAt: st.get(i.id)?.sent_at ?? null })) });
 }
 
 /** The HTML email as a standalone document; index.ts serves it with a sandboxed, script-free CSP of its own. */
@@ -384,7 +386,16 @@ async function articleAction(req: Request, env: Env, admin: Admin) {
   const body = await readJson(req);
   const id = body.id, action = body.action;
   if (!isContentId(id) || !id.startsWith('article:')) throw new HttpError(400, 'invalid_content_id');
-  const row = await env.DB.prepare('SELECT status FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string }>();
+  let row = await env.DB.prepare('SELECT status FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string }>();
+  if (!row && action === 'send') {
+    // Any published article can be sent by hand, once: it must be in the deployed site's feed.
+    const item = (await fetchFeed(env)).find(i => i.id === id);
+    if (!item) throw new HttpError(404, 'not_found', 'This article is not in the published site.');
+    const at = nowIso();
+    await env.DB.prepare(`INSERT OR IGNORE INTO newsletter_articles (article_id, title, url, published_on, status, first_seen_at, updated_at) VALUES (?, ?, ?, ?, 'held', ?, ?)`)
+      .bind(item.id, item.title, item.url, item.date, at, at).run();
+    row = await env.DB.prepare('SELECT status FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string }>();
+  }
   if (!row) throw new HttpError(404, 'not_found');
   if (action === 'skip') {
     if (!['held', 'failed', 'queued'].includes(row.status)) throw new HttpError(409, 'invalid_state', `Cannot skip an article that is ${row.status}.`);
@@ -394,8 +405,10 @@ async function articleAction(req: Request, env: Env, admin: Admin) {
   }
   if (action === 'send') {
     if (!newsletterEnabled(env)) throw new HttpError(503, 'newsletter_disabled', 'The newsletter backend is switched off.');
-    if (!['held', 'failed', 'queued'].includes(row.status)) throw new HttpError(409, 'invalid_state', `Cannot send an article that is ${row.status}.`);
-    await env.DB.prepare(`UPDATE newsletter_articles SET status = 'queued', last_error = NULL, attempts = CASE WHEN status = 'failed' THEN 0 ELSE attempts END, updated_at = ? WHERE article_id = ? AND status IN ('held', 'failed', 'queued')`).bind(nowIso(), id).run();
+    // Sent (or being sent) articles are refused: an article is emailed at most once. Older articles recorded as history
+    // ('baseline') and skipped ones can be sent on purpose from the portal.
+    if (!['held', 'failed', 'queued', 'baseline', 'skipped'].includes(row.status)) throw new HttpError(409, 'invalid_state', row.status === 'sent' ? 'This article was already emailed to subscribers.' : `Cannot send an article that is ${row.status}.`);
+    await env.DB.prepare(`UPDATE newsletter_articles SET status = 'queued', last_error = NULL, attempts = CASE WHEN status = 'failed' THEN 0 ELSE attempts END, updated_at = ? WHERE article_id = ? AND status IN ('held', 'failed', 'queued', 'baseline', 'skipped')`).bind(nowIso(), id).run();
     await audit(env, admin, id, 'newsletter_send');
     const result = await processPublish(env, 'admin', null, id);
     return json({ ok: true, result });
