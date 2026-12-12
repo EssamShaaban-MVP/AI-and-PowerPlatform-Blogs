@@ -274,8 +274,8 @@ function previewFooter(env: Env, cfg: NlConfig): FooterAddress {
 }
 async function render(env: Env, template: string, articleId: string | null, cfg: NlConfig): Promise<Rendered> {
   const site = siteUrl(env);
-  if (template === 'confirmation') return confirmationEmail(env, `${site}/newsletter/confirm/#t=PREVIEW-ONLY`, transactionalFooter(env));
-  if (template === 'welcome') return welcomeEmail(env, `${site}/newsletter/unsubscribe/#t=PREVIEW-ONLY`, transactionalFooter(env));
+  if (template === 'confirmation') return confirmationEmail(env, `${site}/newsletter/confirm/?t=PREVIEW-ONLY`, transactionalFooter(env));
+  if (template === 'welcome') return welcomeEmail(env, `${site}/newsletter/unsubscribe/?t=PREVIEW-ONLY`, transactionalFooter(env));
   if (template === 'article') {
     const items = await fetchFeed(env);
     let item = articleId ? items.find(i => i.id === articleId) : items[0];

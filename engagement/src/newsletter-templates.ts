@@ -141,6 +141,34 @@ ${identityText(env, f)}
   return { subject, preheader, html: layout(env, { preheader, title: subject, body, footer }), text };
 }
 
+/** Sent instead of a confirmation when the address is already an active subscriber. */
+export function alreadySubscribedEmail(env: Env, unsubscribeUrl: string, f: FooterAddress = {}): Rendered {
+  const site = siteUrl(env), unsub = safeUrl(unsubscribeUrl);
+  const subject = "You're already subscribed";
+  const preheader = 'No action needed: this address already receives new articles.';
+  const body = `<h1 style="margin:0 0 14px;font-size:24px;line-height:1.3;color:${C.ink}">You're already subscribed</h1>
+<p style="margin:0 0 14px;color:${C.ink2}">Someone, probably you, entered this address in the subscription form on ${esc(siteHost(env))}. It is already subscribed, so there is nothing to confirm and nothing has changed.</p>
+<p style="margin:0 0 18px;color:${C.ink2}">You'll keep receiving a short email when a new article is published.</p>
+${button(`${site}/blog/`, 'Browse the articles')}
+<p style="margin:18px 0 0;color:${C.ink2}">${AUTHOR}</p>`;
+  const footer = `You're receiving this one-time note because this address was entered in the subscription form on ${esc(siteHost(env))}.<br><a href="${unsub}" style="color:${C.ink3}">Unsubscribe</a> · <a href="${privacyUrl(env)}" style="color:${C.ink3}">Privacy Notice</a><br>${identity(env, f)}`;
+  const text = `You're already subscribed
+
+Someone, probably you, entered this address in the subscription form on ${siteHost(env)}. It is already subscribed, so there is nothing to confirm and nothing has changed.
+
+You'll keep receiving a short email when a new article is published.
+
+Browse the articles: ${site}/blog/
+
+${AUTHOR}
+
+Unsubscribe: ${unsub}
+Privacy Notice: ${privacyUrl(env)}
+${identityText(env, f)}
+`;
+  return { subject, preheader, html: layout(env, { preheader, title: subject, body, footer }), text };
+}
+
 // ---------- 3. new article (Sender.net campaign) ----------
 /** `unsubscribe` is Sender.net's unsubscribe merge tag (replaced per recipient by Sender.net), or a plain URL in previews. */
 export function articleEmail(env: Env, a: ArticleItem, unsubscribe: string, f: FooterAddress = {}): Rendered {

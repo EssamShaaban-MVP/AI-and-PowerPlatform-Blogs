@@ -7,7 +7,7 @@
 //                                       background) emails an encrypted, single-use confirmation link through
 //                                       Sender.net's transactional API. Nothing is created in Sender.net, no address
 //                                       is stored.
-//   2. /newsletter/confirm/#t=…        website page; the visitor presses "Confirm subscription" (a button, so link
+//   2. /newsletter/confirm/?t=…        website page; the visitor presses "Confirm subscription" (a button, so link
 //                                       scanners that open URLs cannot subscribe anyone)
 //   3. POST /v1/newsletter/confirm     opens the link (AES-GCM, 48 h, used once), creates the subscriber in the group
 //                                       or re-subscribes a contact that had unsubscribed, records the consent (hashed
@@ -22,7 +22,7 @@
 import { verifyTurnstile } from './turnstile';
 import { type Env, HttpError, json, readJson, isUuid, rateLimit, isAutomated, hmacHex, nowIso, dayOf, toB64Url } from './util';
 import { getSubscriber, createSubscriber, addToGroup, resubscribe, unsubscribeSubscriber, sendTransactional, getGroup, statusOf, inGroup, SenderError } from './sender';
-import { confirmationEmail, welcomeEmail, isMergeTag, type FooterAddress } from './newsletter-templates';
+import { confirmationEmail, welcomeEmail, alreadySubscribedEmail, isMergeTag, type FooterAddress } from './newsletter-templates';
 
 export const CONSENT_WORDING = 'v1-2026-12';     // version of the form text shown next to the Subscribe button
 const CONFIRM_TTL_MS = 48 * 3600_000;
@@ -220,14 +220,23 @@ async function sendConfirmation(env: Env, groupId: string, email: string, source
   const st = statusOf(sub);
   // Bounced, spam-reported or any other non-subscribable state: suppressed, nothing is sent.
   if (sub && st !== 'active' && st !== 'unsubscribed') { await release(); return; }
-  // Already active in the group: nothing to confirm.
-  if (sub && st === 'active' && inGroup(sub, groupId)) { await release(); return; }
+  // Already active in the group: nothing to confirm. A short "you're already subscribed" note goes to the address
+  // itself (the website's answer stays the same, so it reveals nothing to whoever submitted the form).
+  if (sub && st === 'active' && inGroup(sub, groupId)) {
+    const note = alreadySubscribedEmail(env, await unsubscribeUrl(env, email), transactionalFooter(env));
+    try {
+      await sendTransactional(env, { to: email, subject: note.subject, html: note.html, text: note.text }, `nl-already-${hash.slice(0, 40)}-${Math.floor(now / 600_000)}`);
+    } catch (e) { if (permanent(e)) await release(); throw e; }
+    await addUsage(env, 'confirmation', 1);
+    return;
+  }
   // Subscriber limit of the free plan: no new confirmations once the group is full.
   const group = await getGroup(env, groupId);
   if (!group) { await release(); throw new SenderError(404, 'group_not_found'); }
   if ((group.active_subscribers ?? 0) >= limits(env).subscribers) { await release(); throw new Error('subscriber limit reached'); }
   const token = await sealToken(env, { e: email, p: 'c', x: now + CONFIRM_TTL_MS, s: source, r: nowIso(), n: randomId() });
-  const msg = confirmationEmail(env, `${siteUrl(env)}/newsletter/confirm/#t=${token}`, transactionalFooter(env));
+  // The token goes in the query string: link tracking and redirects in mail clients can drop a #fragment.
+  const msg = confirmationEmail(env, `${siteUrl(env)}/newsletter/confirm/?t=${token}`, transactionalFooter(env));
   try {
     await sendTransactional(env, { to: email, subject: msg.subject, html: msg.html, text: msg.text }, `nl-confirm-${hash.slice(0, 40)}-${Math.floor(now / 600_000)}`);
   } catch (e) { if (permanent(e)) await release(); throw e; }  // an uncertain outcome keeps the email counted
@@ -275,11 +284,12 @@ export async function confirm(req: Request, env: Env, ctx: ExecutionContext): Pr
   return json({ status: 'confirmed' });
 }
 
+const unsubscribeUrl = async (env: Env, email: string) => `${siteUrl(env)}/newsletter/unsubscribe/?t=${await sealToken(env, { e: email, p: 'u' })}`;
+
 async function sendWelcome(env: Env, email: string, hash: string): Promise<void> {
   const used = await usage(env);
   if (used.total + 1 > limits(env).emails) return; // allowance exhausted: skip the welcome email, keep the subscription
-  const unsub = `${siteUrl(env)}/newsletter/unsubscribe/#t=${await sealToken(env, { e: email, p: 'u' })}`;
-  const msg = welcomeEmail(env, unsub, transactionalFooter(env));
+  const msg = welcomeEmail(env, await unsubscribeUrl(env, email), transactionalFooter(env));
   await sendTransactional(env, { to: email, subject: msg.subject, html: msg.html, text: msg.text }, `nl-welcome-${hash.slice(0, 40)}`);
   await addUsage(env, 'welcome', 1);
 }

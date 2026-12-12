@@ -200,7 +200,7 @@ async function stopDev() {
 const resetRate = () => sql(`DELETE FROM rate_limits WHERE key LIKE 'nl-%'`);
 const usageTotal = () => row(`SELECT COALESCE(SUM(count),0) AS n FROM newsletter_usage WHERE month = '${today.slice(0, 7)}'`).n;
 const msgsTo = e => S.messages.filter(m => m.to === e);
-const tokenFrom = (msg, kind) => msg?.text.match(new RegExp(`/newsletter/${kind}/#t=(v2\\.[A-Za-z0-9_-]+)`))?.[1];
+const tokenFrom = (msg, kind) => msg?.text.match(new RegExp(`/newsletter/${kind}/[?]t=(v2\\.[A-Za-z0-9_-]+)`))?.[1];
 // Same construction as the Worker (AES-256-GCM, key = SHA-256("nl-link-key|" + secret)); used to forge test links.
 async function forgeToken(payload, secret = NL_SECRET) {
   const te = new TextEncoder(), s = webcrypto.subtle;
@@ -268,7 +268,7 @@ async function phase1() {
   addSub('gone@example.com', 'unsubscribed');
   addSub('bounce@example.com', 'bounced');
   addSub('otherlist@example.com', 'active', ['g_other']);
-  addSub('warmup@example.com', 'active'); // already in the group, so the warm-up sends no email
+  addSub('warmup@example.com', 'bounced'); // suppressed, so the warm-up sends no email
   // Warm-up: the first full request pays the cold-start cost (module load, first D1 writes), which isn't what's measured.
   await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('warmup@example.com') });
   await sleep(300); resetRate();
@@ -280,7 +280,7 @@ async function phase1() {
   }
   check('Identical answer for new, subscribed, unsubscribed, bounced and other-list addresses (202 check_email)', answers.every(a => a.status === 202 && a.text === answers[0].text), answers.map(a => `${a.e}:${a.status}`).join(' '));
   check('Answer returned before Sender.net is contacted (timing does not depend on the address)', Math.max(...answers.map(a => a.ms)) - Math.min(...answers.map(a => a.ms)) < 400, answers.map(a => a.ms).join(','));
-  await until(() => msgsTo('new.person@example.com').length && msgsTo('otherlist@example.com').length && msgsTo('gone@example.com').length);
+  await until(() => msgsTo('new.person@example.com').length && msgsTo('otherlist@example.com').length && msgsTo('gone@example.com').length && msgsTo('member@example.com').length);
   await sleep(500);
   const conf = msgsTo('new.person@example.com')[0];
   check('New address: one confirmation email via Sender.net transactional API', msgsTo('new.person@example.com').length === 1 && /confirm/i.test(conf?.subject ?? ''), S.messages.map(m => m.to));
@@ -289,7 +289,17 @@ async function phase1() {
   check('Confirmation has HTML + text, a 48 h link to the website confirm page', !!tokenFrom(conf, 'confirm') && /48 hours/.test(conf.text) && conf.html.includes('Confirm subscription'), conf?.text);
   check('Confirmation sent with an Idempotency-Key', !!conf?.idem);
   check('Not subscribed yet: no subscriber created in Sender.net before confirmation', !S.subs.has('new.person@example.com') && !S.calls.some(c => c.m === 'POST' && c.p === '/subscribers'));
-  check('Already-subscribed address: no email sent', msgsTo('member@example.com').length === 0);
+  const already = msgsTo('member@example.com');
+  check('Already-subscribed address: one "already subscribed" note (no confirmation link, nothing changed)', already.length === 1 && /already subscribed/i.test(already[0].subject) && !/newsletter\/confirm/.test(already[0].text) && !S.calls.some(c => c.m === 'PATCH'), already.map(m => m.subject));
+  check('The note carries a working unsubscribe link (query-string token)', !!tokenFrom(already[0], 'unsubscribe'), already[0]?.text);
+  {
+    // The website's confirm / unsubscribe page checks the token's shape before calling the API: it must accept real tokens.
+    const src = readFileSync(path.join(repo, 'src/lib/newsletter-client.ts'), 'utf8');
+    const m = src.match(/if \(!(\/\^v2[^\n]*?\$\/)\.test\(token\)\)/);
+    const re = m ? eval(m[1]) : null;
+    check('Website page accepts real confirmation and unsubscribe tokens (same shape check as the server)', !!re && re.test(tokenFrom(conf, 'confirm')) && re.test(tokenFrom(already[0], 'unsubscribe')), m?.[1]);
+  }
+  check('Confirmation link carries the token in the query string (survives link tracking)', /\/newsletter\/confirm\/\?t=v2\./.test(conf.text) && !conf.text.includes('#t='), conf.text.match(/https?:\S+confirm\S*/)?.[0]);
   check('Previously unsubscribed address: a confirmation email (renewed consent), not reactivated before confirming', msgsTo('gone@example.com').length === 1 && S.subs.get('gone@example.com').status === 'unsubscribed' && !S.calls.some(c => c.m === 'PATCH'));
   check('Confirmation link reveals no address (encrypted)', !Buffer.from(tokenFrom(conf, 'confirm').slice(3), 'base64url').toString('latin1').includes('new.person'));
   check('Bounced address: no email, untouched', msgsTo('bounce@example.com').length === 0 && S.subs.get('bounce@example.com').status === 'bounced');
@@ -299,8 +309,8 @@ async function phase1() {
   await sleep(800);
   check('Repeat sign-up within 10 minutes: same answer, no second email (throttle)', r.status === 202 && msgsTo('new.person@example.com').length === 1);
   check('D1 stores no email address (throttle keyed by a 64-hex hash)', rows('SELECT email_hash FROM newsletter_throttle').every(x => /^[0-9a-f]{64}$/.test(x.email_hash)));
-  check('Usage counted: 3 confirmation emails', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 3, rows('SELECT * FROM newsletter_usage'));
-  check('Global daily cap counter: 3 (slots of suppressed / already-subscribed addresses released)', row(`SELECT count FROM newsletter_daily WHERE kind = 'confirmation'`)?.count === 3, rows('SELECT * FROM newsletter_daily'));
+  check('Usage counted: 4 confirmation-type emails (3 confirmations + 1 already-subscribed note)', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 4, rows('SELECT * FROM newsletter_usage'));
+  check('Global daily cap counter: 4 (slot of the suppressed address released)', row(`SELECT count FROM newsletter_daily WHERE kind = 'confirmation'`)?.count === 4, rows('SELECT * FROM newsletter_daily'));
   resetRate();
   await Promise.all([1, 2, 3].map(() => pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('twin@example.com') })));
   await until(() => msgsTo('twin@example.com').length > 0); await sleep(800);
@@ -383,7 +393,7 @@ async function phase1() {
   // SQLITE_BUSY can only come from this harness reading the local database file while the Worker writes to it.
   check('No background error before the outage (other than test-harness database lock contention)', errBefore === null || /SQLITE_BUSY/.test(errBefore), errBefore);
   check('Outage recorded for the admin health panel (code only, no address)', /confirmation: Sender\.net 500 server_error/.test(errNow) && !/fails@/.test(errNow), errNow);
-  check('Failed email not counted as sent', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 4);
+  check('Failed email not counted as sent', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 5);
   delete S.fail['POST /message/send'];
   sql(`INSERT INTO newsletter_usage (month, kind, count) VALUES ('${today.slice(0, 7)}', 'campaign', 14997) ON CONFLICT(month, kind) DO UPDATE SET count = 14997`);
   r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('quota@example.com') });

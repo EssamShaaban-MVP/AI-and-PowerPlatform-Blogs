@@ -150,7 +150,8 @@ function initForm(root: HTMLElement) {
 function initAction(root: HTMLElement) {
   const api = (root.dataset.nlApi || '').replace(/\/+$/, '');
   const kind = root.dataset.nlAction as 'confirm' | 'unsubscribe';
-  const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+  // Links carry the token as ?t=… (older emails: #t=…); accept both.
+  const token = new URLSearchParams(location.search).get('t') || new URLSearchParams(location.hash.slice(1)).get('t') || '';
   // The token is only needed once: remove it from the address bar (and from history) straight away.
   try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ }
   const btn = root.querySelector<HTMLButtonElement>('[data-nl-go]')!;
@@ -164,7 +165,8 @@ function initAction(root: HTMLElement) {
     out.replaceChildren(Object.assign(document.createElement('strong'), { textContent: title }), document.createTextNode(' ' + text));
     out.focus();
   };
-  if (!/^[A-Za-z0-9_-]+\.[0-9a-f]{64}$/.test(token)) {
+  // Same shape check as the server (engagement/src/newsletter.ts, openToken): 'v2.' + base64url (AES-GCM).
+  if (!/^v2\.[A-Za-z0-9_-]{40,1400}$/.test(token)) {
     show('This link is incomplete.', kind === 'confirm' ? 'Please open the confirmation link from the email again, or subscribe again on the website.' : 'Please use the unsubscribe link from the email again.', false);
     return;
   }
