@@ -489,10 +489,11 @@
     const sel = $('#nl-send-article'), keep = sel.value, items = state.nlArticles || [];
     sel.replaceChildren(h('option', { value: '' }, items.length ? 'Select an article…' : 'No published articles'),
       ...items.map(i => {
-        const sent = i.status === 'sent' || i.status === 'sending';
-        return h('option', { value: i.id, disabled: sent || null }, `${i.title} (${i.date})${sent ? ' · already sent' : ''}`);
+        const busy = i.status === 'sending' || i.status === 'queued';
+        const tag = i.status === 'sent' ? ` · sent${i.sentAt ? ' ' + when(i.sentAt) : ''}` : busy ? ' · sending…' : '';
+        return h('option', { value: i.id, disabled: busy || null }, `${i.title} (${i.date})${tag}`);
       }));
-    if (keep && items.some(i => i.id === keep && i.status !== 'sent' && i.status !== 'sending')) sel.value = keep;
+    if (keep && items.some(i => i.id === keep && i.status !== 'sending' && i.status !== 'queued')) sel.value = keep;
     sendPickerState();
   }
   function sendPickerState() {
@@ -513,10 +514,14 @@
     const o = state.nl, id = $('#nl-send-article').value;
     const a = (state.nlArticles || []).find(i => i.id === id);
     if (!a || !o || !o.group) return;
-    if (!confirm(`Send "${a.title}" to ${fmt(o.group.active)} active subscriber${o.group.active === 1 ? '' : 's'} in "${o.group.title}" now?\n\nThis sends a real email campaign and cannot be undone. The article can't be sent again afterwards.`)) return;
+    const again = a.status === 'sent';
+    const who = `${fmt(o.group.active)} active subscriber${o.group.active === 1 ? '' : 's'} in "${o.group.title}"`;
+    if (!confirm(again
+      ? `"${a.title}" was already emailed to subscribers${a.sentAt ? ' on ' + when(a.sentAt) : ''}.\n\nSend it AGAIN to ${who} now? Everyone in the group receives it, including people who got it before. This cannot be undone.`
+      : `Send "${a.title}" to ${who} now?\n\nThis sends a real email campaign and cannot be undone.`)) return;
     const btn = $('#nl-send-btn'); btn.disabled = true; $('#nl-send-state').textContent = 'Sending…';
     try {
-      const r = await api('newsletter/articles/action', { method: 'POST', body: { id, action: 'send' } });
+      const r = await api('newsletter/articles/action', { method: 'POST', body: { id, action: 'send', again: again || undefined } });
       const res = r.result || {};
       const text = res.sent && res.sent.length ? `Sent "${a.title}" to the subscribers.` : `Not sent: ${res.paused || (res.failed && res.failed.length ? 'the send failed (see "New-article announcements")' : 'nothing to send')}.`;
       say(text);

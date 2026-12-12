@@ -169,7 +169,7 @@ async function sendArticle(env: Env, item: ArticleItem): Promise<string> {
     if (!campaignId) {
       // A campaign created by an interrupted earlier attempt (id not saved) is reused instead of creating another.
       const drafts = await listCampaigns(env, 1, 50, 'DRAFT');
-      campaignId = drafts.data.find(c => c.title === campaignTitle(item.id))?.id ?? null;
+      campaignId = drafts.data.find(c => c.title === campaignTitle(item.id))?.id ?? null; // drafts only: a sent campaign is never reused
       if (!campaignId) {
         const mail = articleEmail(env, item, cfg.unsubscribeTag, campaignFooter(env, cfg));
         campaignId = await createCampaign(env, { title: campaignTitle(item.id), subject: mail.subject, preheader: mail.preheader, html: mail.html, groupId: cfg.groupId });

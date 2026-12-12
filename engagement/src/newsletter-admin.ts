@@ -393,7 +393,7 @@ async function articleAction(req: Request, env: Env, admin: Admin) {
   const body = await readJson(req);
   const id = body.id, action = body.action;
   if (!isContentId(id) || !id.startsWith('article:')) throw new HttpError(400, 'invalid_content_id');
-  let row = await env.DB.prepare('SELECT status FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string }>();
+  let row = await env.DB.prepare('SELECT status, sent_at FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string; sent_at: string | null }>();
   if (!row && action === 'send') {
     // Any published article can be sent by hand, once: it must be in the deployed site's feed.
     const item = (await fetchFeed(env)).find(i => i.id === id);
@@ -401,7 +401,7 @@ async function articleAction(req: Request, env: Env, admin: Admin) {
     const at = nowIso();
     await env.DB.prepare(`INSERT OR IGNORE INTO newsletter_articles (article_id, title, url, published_on, status, first_seen_at, updated_at) VALUES (?, ?, ?, ?, 'held', ?, ?)`)
       .bind(item.id, item.title, item.url, item.date, at, at).run();
-    row = await env.DB.prepare('SELECT status FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string }>();
+    row = await env.DB.prepare('SELECT status, sent_at FROM newsletter_articles WHERE article_id = ?').bind(id).first<{ status: string; sent_at: string | null }>();
   }
   if (!row) throw new HttpError(404, 'not_found');
   if (action === 'skip') {
@@ -412,9 +412,18 @@ async function articleAction(req: Request, env: Env, admin: Admin) {
   }
   if (action === 'send') {
     if (!newsletterEnabled(env)) throw new HttpError(503, 'newsletter_disabled', 'The newsletter backend is switched off.');
-    // Sent (or being sent) articles are refused: an article is emailed at most once. Older articles recorded as history
-    // ('baseline') and skipped ones can be sent on purpose from the portal.
-    if (!['held', 'failed', 'queued', 'baseline', 'skipped'].includes(row.status)) throw new HttpError(409, 'invalid_state', row.status === 'sent' ? 'This article was already emailed to subscribers.' : `Cannot send an article that is ${row.status}.`);
+    // Any published article can be sent from the portal: new ones, older ones recorded as history ('baseline'), skipped
+    // ones, and - only with the explicit `again` flag - ones already sent (a new campaign each time). Automatic runs
+    // never resend. A resend within 10 minutes of the last send is refused (double click / duplicate request guard).
+    if (row.status === 'sent') {
+      if (body.again !== true) throw new HttpError(409, 'invalid_state', 'This article was already emailed to subscribers. Confirm to send it again.');
+      if (row.sent_at && Date.now() - Date.parse(row.sent_at) < 10 * 60_000) throw new HttpError(409, 'recently_sent', 'This article was emailed less than 10 minutes ago.');
+      const again = await env.DB.prepare(`UPDATE newsletter_articles SET status = 'queued', campaign_id = NULL, attempts = 0, last_error = NULL, updated_at = ? WHERE article_id = ? AND status = 'sent' RETURNING article_id`).bind(nowIso(), id).first();
+      if (!again) throw new HttpError(409, 'invalid_state', 'This article is already being sent.');
+      await audit(env, admin, id, 'newsletter_resend');
+      return json({ ok: true, result: await processPublish(env, 'admin', null, id) });
+    }
+    if (!['held', 'failed', 'queued', 'baseline', 'skipped'].includes(row.status)) throw new HttpError(409, 'invalid_state', `Cannot send an article that is ${row.status}.`);
     await env.DB.prepare(`UPDATE newsletter_articles SET status = 'queued', last_error = NULL, attempts = CASE WHEN status = 'failed' THEN 0 ELSE attempts END, updated_at = ? WHERE article_id = ? AND status IN ('held', 'failed', 'queued', 'baseline', 'skipped')`).bind(nowIso(), id).run();
     await audit(env, admin, id, 'newsletter_send');
     const result = await processPublish(env, 'admin', null, id);

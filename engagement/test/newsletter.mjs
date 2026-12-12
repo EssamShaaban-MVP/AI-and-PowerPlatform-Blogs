@@ -651,6 +651,21 @@ async function phase2() {
   r = await admin('/api/newsletter/articles');
   check('Article picker marks it as sent', r.data.items.find(i => i.id === histId)?.status === 'sent');
 
+  group('Campaign: sending an already sent article again (explicit)');
+  const campsBeforeResend = S.campaigns.size;
+  r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: histId, action: 'send', again: true } });
+  check('Resend within 10 minutes of the last send -> 409 recently_sent, nothing sent', r.status === 409 && r.data?.error === 'recently_sent' && S.campaigns.size === campsBeforeResend, r.data);
+  sql(`UPDATE newsletter_articles SET sent_at = '2026-01-01T00:00:00.000Z' WHERE article_id = '${histId}'`);
+  r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: histId, action: 'send' } });
+  check('Without the explicit "again" flag -> still 409', r.status === 409 && S.campaigns.size === campsBeforeResend, r.status);
+  r = await admin('/api/newsletter/articles/action', { method: 'POST', body: { id: histId, action: 'send', again: true } });
+  const resendCamps = [...S.campaigns.values()].filter(c => c.title === `[auto] ${histId}`);
+  check('Explicit resend: a NEW campaign is created and sent once; the earlier campaign is not sent again', r.status === 200 && r.data?.result?.sent?.[0] === histId && resendCamps.length === 2 && resendCamps.every(c => c.sends === 1) && S.campaigns.size === campsBeforeResend + 1, { status: r.status, data: r.data, camps: resendCamps.map(c => c.sends) });
+  check('Resend audited, article back to sent with a new date', !!row(`SELECT 1 AS x FROM audit_log WHERE action = 'newsletter_resend'`) && row(`SELECT status, sent_at FROM newsletter_articles WHERE article_id = '${histId}'`)?.sent_at > '2026-01-02', row(`SELECT status, sent_at FROM newsletter_articles WHERE article_id = '${histId}'`));
+  const campsAfterResend = S.campaigns.size;
+  r = await publish();
+  check('Automatic runs never resend a sent article', S.campaigns.size === campsAfterResend && resendCamps.every(c => c.sends === 1), r.data);
+
   group('Campaign: automation on');
   r = await setting('automation', true);
   check('Automation switched on (audited)', r.data?.value === true && !!row(`SELECT 1 AS x FROM audit_log WHERE action = 'automation_on'`));
