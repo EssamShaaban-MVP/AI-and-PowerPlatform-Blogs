@@ -10,8 +10,8 @@ import {
   campaignFooter, transactionalFooter, addressTag, UNSUBSCRIBE_TAGS, type NlConfig,
 } from './newsletter';
 import {
-  getSubscriber, groupSubscribers, unsubscribeSubscriber, deleteSubscriber, getGroup, listGroups, createGroup, listCampaigns, getCampaign,
-  campaignStat, createCampaign, sendCampaign, createSubscriber, addToGroup, resubscribe, sendTransactional, statusOf, inGroup, SenderError,
+  getSubscriber, groupSubscribers, unsubscribeSubscriber, enableTransactional, deleteSubscriber, getGroup, listGroups, createGroup, listCampaigns, getCampaign,
+  campaignStat, createCampaign, sendCampaign, createSubscriber, addToGroup, resubscribe, sendTransactional, statusOf, tStatusOf, inGroup, SenderError,
   type SenderSubscriber, type SenderGroup,
 } from './sender';
 import { processPublish, fetchFeed } from './newsletter-publish';
@@ -45,7 +45,7 @@ async function needGroup(env: Env, which: 'production' | 'test' = 'production'):
   return { cfg, gid };
 }
 const int = (v: string | null, def: number, min: number, max: number) => { const n = Number.parseInt(v ?? '', 10); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
-const subRow = (s: SenderSubscriber) => ({ email: s.email, status: statusOf(s) || 'unknown', created: s.created ?? null, unsubscribedAt: s.unsubscribed_at ?? null, bouncedAt: s.bounced_at ?? null });
+const subRow = (s: SenderSubscriber) => ({ email: s.email, status: statusOf(s) || 'unknown', transactional: tStatusOf(s) || null, created: s.created ?? null, unsubscribedAt: s.unsubscribed_at ?? null, bouncedAt: s.bounced_at ?? null });
 const groupRow = (g: SenderGroup) => ({ id: String(g.id), title: g.title, active: g.active_subscribers ?? 0, unsubscribed: g.unsubscribed_count ?? 0, bounced: g.bounced_count ?? 0, total: g.recipient_count ?? null });
 const adminList = (env: Env) => (env.ADMIN_EMAILS ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
@@ -220,16 +220,23 @@ async function subscriberAction(req: Request, env: Env, admin: Admin) {
   const email = normalizeEmail(body.email);
   if (!email) throw new HttpError(400, 'invalid_email');
   const action = body.action;
-  if (action !== 'unsubscribe' && action !== 'delete') throw new HttpError(400, 'invalid_action');
+  if (action !== 'unsubscribe' && action !== 'delete' && action !== 'transactional_on') throw new HttpError(400, 'invalid_action');
   await wrap(async () => {
     if (action === 'unsubscribe') {
-      if (!(await unsubscribeSubscriber(env, email))) throw new HttpError(404, 'not_found', 'No subscriber with this address.');
+      const sub = await getSubscriber(env, email);
+      if (!sub || !(await unsubscribeSubscriber(env, email, tStatusOf(sub) === 'active'))) throw new HttpError(404, 'not_found', 'No subscriber with this address.');
+    } else if (action === 'transactional_on') {
+      // For a person who asked to get emails again (e.g. to re-subscribe): bounced or spam-reported channels stay blocked.
+      const sub = await getSubscriber(env, email);
+      if (!sub) throw new HttpError(404, 'not_found', 'No subscriber with this address.');
+      if (['bounced', 'spam_reported'].includes(tStatusOf(sub))) throw new HttpError(409, 'blocked', `This address is ${tStatusOf(sub).replace('_', ' ')} for transactional emails and can't be re-enabled.`);
+      await enableTransactional(env, email);
     } else {
       await deleteSubscriber(env, email);
       await env.DB.prepare('DELETE FROM newsletter_consents WHERE email_hash = ?').bind(await emailHash(env, email)).run();
     }
   });
-  await audit(env, admin, 'newsletter', action === 'delete' ? 'subscriber_delete' : 'subscriber_unsubscribe', maskEmail(email));
+  await audit(env, admin, 'newsletter', action === 'delete' ? 'subscriber_delete' : action === 'transactional_on' ? 'subscriber_transactional_on' : 'subscriber_unsubscribe', maskEmail(email));
   return json({ ok: true, action, note: action === 'delete' ? 'Sender.net deletes subscribers asynchronously; it can take a short while.' : undefined });
 }
 

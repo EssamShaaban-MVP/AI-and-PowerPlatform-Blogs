@@ -21,7 +21,7 @@
 // Unsubscribing works whenever the API token and link secret exist, whatever the switches say.
 import { verifyTurnstile } from './turnstile';
 import { type Env, HttpError, json, readJson, isUuid, rateLimit, isAutomated, hmacHex, nowIso, dayOf, toB64Url } from './util';
-import { getSubscriber, createSubscriber, addToGroup, resubscribe, unsubscribeSubscriber, sendTransactional, getGroup, statusOf, inGroup, SenderError } from './sender';
+import { getSubscriber, createSubscriber, addToGroup, resubscribe, unsubscribeSubscriber, sendTransactional, getGroup, statusOf, tStatusOf, inGroup, SenderError } from './sender';
 import { confirmationEmail, welcomeEmail, alreadySubscribedEmail, isMergeTag, type FooterAddress } from './newsletter-templates';
 
 export const CONSENT_WORDING = 'v1-2026-12';     // version of the form text shown next to the Subscribe button
@@ -220,6 +220,16 @@ async function sendConfirmation(env: Env, groupId: string, email: string, source
   const st = statusOf(sub);
   // Bounced, spam-reported or any other non-subscribable state: suppressed, nothing is sent.
   if (sub && st !== 'active' && st !== 'unsubscribed') { await release(); return; }
+  // Transactional email channel blocked in Sender.net (an earlier opt-out of that channel, a bounce or a complaint):
+  // Sender.net would not deliver the email. Nothing is sent; the owner sees why in the admin portal.
+  const tst = tStatusOf(sub);
+  if (sub && tst && tst !== 'active') {
+    await release();
+    // Nothing was sent: free this address's slot so it can be retried as soon as the owner has fixed the status.
+    await db.prepare(`UPDATE newsletter_throttle SET sends = MAX(0, sends - 1), last_at = '1970-01-01T00:00:00.000Z' WHERE email_hash = ?`).bind(hash).run();
+    await noteError(env, 'confirmation', new Error(`not deliverable: transactional email status is ${tst} in Sender.net (Subscribers: search the address)`));
+    return;
+  }
   // Already active in the group: nothing to confirm. A short "you're already subscribed" note goes to the address
   // itself (the website's answer stays the same, so it reveals nothing to whoever submitted the form).
   if (sub && st === 'active' && inGroup(sub, groupId)) {
@@ -304,7 +314,7 @@ export async function unsubscribe(req: Request, env: Env): Promise<Response> {
   const p = await openToken(env, body.token, 'u');
   try {
     const sub = await getSubscriber(env, p.e);
-    if (sub && statusOf(sub) === 'active') await unsubscribeSubscriber(env, p.e);
+    if (sub && statusOf(sub) === 'active') await unsubscribeSubscriber(env, p.e, tStatusOf(sub) === 'active');
   } catch (e) { await noteError(env, 'unsubscribe', e); return unavailable(); }
   return json({ status: 'unsubscribed' });
 }

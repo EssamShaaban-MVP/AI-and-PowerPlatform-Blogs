@@ -13,7 +13,7 @@ export interface SenderSubscriber {
   id: string;
   email: string;
   created?: string;
-  status?: { email?: string };                  // 'active' | 'unsubscribed' | 'bounced' | 'spam_reported' (lower case)
+  status?: { email?: string; temail?: string };  // promotional / transactional email channel: 'active' | 'unsubscribed' | 'bounced' | 'spam_reported' (lower case)
   unsubscribed_at?: string | null;
   bounced_at?: string | null;
   subscriber_tags?: { id: string | number; title?: string }[]; // the groups the subscriber belongs to
@@ -74,9 +74,20 @@ export async function addToGroup(env: Env, email: string, groupId: string): Prom
   if (r.status === 404) throw new SenderError(404, 'group_not_found');
 }
 
-/** PATCH /subscribers/{email} {subscriber_status: UNSUBSCRIBED}. Returns false when the address does not exist. */
-export async function unsubscribeSubscriber(env: Env, email: string): Promise<boolean> {
-  const r = await call(env, 'PATCH', `/subscribers/${enc(email)}`, { subscriber_status: 'UNSUBSCRIBED', trigger_automation: false });
+/**
+ * PATCH /subscribers/{email} {subscriber_status: UNSUBSCRIBED}: unsubscribes from the newsletter (promotional email
+ * channel). Sender.net keeps a separate transactional email channel; when it was active it is stated explicitly as
+ * ACTIVE so that leaving the newsletter never blocks a later confirmation email if the person signs up again.
+ * Returns false when the address does not exist.
+ */
+export async function unsubscribeSubscriber(env: Env, email: string, keepTransactional = false): Promise<boolean> {
+  const r = await call(env, 'PATCH', `/subscribers/${enc(email)}`, { subscriber_status: 'UNSUBSCRIBED', ...(keepTransactional ? { transactional_email_status: 'ACTIVE' } : {}), trigger_automation: false });
+  return r.status !== 404;
+}
+
+/** PATCH {transactional_email_status: ACTIVE}: administrator action, for a person who asked to receive emails again. */
+export async function enableTransactional(env: Env, email: string): Promise<boolean> {
+  const r = await call(env, 'PATCH', `/subscribers/${enc(email)}`, { transactional_email_status: 'ACTIVE', trigger_automation: false });
   return r.status !== 404;
 }
 
@@ -97,6 +108,8 @@ export async function deleteSubscriber(env: Env, email: string): Promise<void> {
 }
 
 export const statusOf = (s: SenderSubscriber | null) => (s?.status?.email ?? '').toLowerCase();
+/** Transactional email channel ('' when Sender.net doesn't report it). */
+export const tStatusOf = (s: SenderSubscriber | null) => (s?.status?.temail ?? '').toLowerCase();
 export const inGroup = (s: SenderSubscriber | null, groupId: string) => !!s?.subscriber_tags?.some(t => String(t.id) === String(groupId));
 
 // ---------- groups ----------

@@ -70,9 +70,9 @@ function signPublish(body, { ts = Math.floor(Date.now() / 1000), nonce = randomB
 const publish = (body = { ref: 'a'.repeat(40) }, opts) => { const s = signPublish(body, opts); return pub('/v1/newsletter/publish', { method: 'POST', raw: s.raw, headers: s.headers, origin: null, ua: 'essamshaaban-newsletter-workflow/1' }); };
 
 // ---------- mock Sender.net API (documented v2 endpoints only) ----------
-const S = { subs: new Map(), campaigns: new Map(), messages: [], calls: [], idem: new Map(), fail: {}, seq: 100, groupActiveOverride: null };
-const subJson = s => ({ id: s.id, email: s.email, created: s.created, status: { email: s.status }, unsubscribed_at: s.status === 'unsubscribed' ? s.created : null, bounced_at: s.status === 'bounced' ? s.created : null, subscriber_tags: [...s.groups].map(g => ({ id: g, title: 'Website subscribers' })) });
-const addSub = (email, status = 'active', groups = [GROUP]) => S.subs.set(email, { id: 's' + (S.seq++), email, status, groups: new Set(groups), created: '2026-12-01 10:00:00' });
+const S = { subs: new Map(), campaigns: new Map(), messages: [], dropped: [], calls: [], idem: new Map(), fail: {}, seq: 100, groupActiveOverride: null };
+const subJson = s => ({ id: s.id, email: s.email, created: s.created, status: { email: s.status, temail: s.temail }, unsubscribed_at: s.status === 'unsubscribed' ? s.created : null, bounced_at: s.status === 'bounced' ? s.created : null, subscriber_tags: [...s.groups].map(g => ({ id: g, title: 'Website subscribers' })) });
+const addSub = (email, status = 'active', groups = [GROUP], temail = 'active') => S.subs.set(email, { id: 's' + (S.seq++), email, status, temail, groups: new Set(groups), created: '2026-12-01 10:00:00' });
 const GROUPS = new Map([[GROUP, 'Website subscribers'], ['g_other', 'Other list']]);
 const groupInfo = (gid = GROUP) => {
   const members = [...S.subs.values()].filter(s => s.groups.has(gid));
@@ -100,6 +100,9 @@ const senderMock = http.createServer(async (q, s) => {
     const x = S.subs.get(decodeURIComponent(mm[1])); if (!x) return send(404, { message: 'Not found' });
     if (body.subscriber_status === 'ACTIVE' && S.refuseReactivate) return send(422, { message: 'The subscriber cannot be reactivated.' });
     if (body.subscriber_status) x.status = body.subscriber_status.toLowerCase();
+    // Worst case modelled: unsubscribing without stating the transactional channel unsubscribes that channel too.
+    if (body.transactional_email_status) x.temail = body.transactional_email_status.toLowerCase();
+    else if (body.subscriber_status === 'UNSUBSCRIBED') x.temail = 'unsubscribed';
     for (const g of body.groups ?? []) x.groups.add(g);
     return send(200, { success: true, message: 'Success', data: [] });
   }
@@ -125,6 +128,9 @@ const senderMock = http.createServer(async (q, s) => {
     const k = q.headers['idempotency-key'];
     if (k && S.idem.has(k)) return send(200, S.idem.get(k));
     const r = { success: true, message: 'Email sent', emailId: 'e' + (S.seq++) };
+    // Sender.net accepts but doesn't deliver to a contact whose transactional channel is not active (modelled).
+    const tc = S.subs.get(body.to?.email);
+    if (tc && tc.temail !== 'active') { S.dropped.push(body.to?.email); return send(200, r); }
     S.messages.push({ to: body.to?.email, from: body.from, subject: body.subject, html: body.html, text: body.text, idem: k });
     if (k) S.idem.set(k, r);
     return send(200, r);
@@ -381,6 +387,38 @@ async function phase1() {
   check('Unsubscribing works while public subscriptions are off', r.status === 200 && S.subs.get('leaver@example.com').status === 'unsubscribed', r);
   await setting('subscriptions', true);
 
+  group('Unsubscribe keeps confirmation emails possible; re-subscribing works');
+  resetRate();
+  check('Unsubscribe link left the transactional channel active (stated explicitly to Sender.net)', S.subs.get('new.person@example.com').temail === 'active' && S.calls.filter(c => c.m === 'PATCH' && c.body?.subscriber_status === 'UNSUBSCRIBED').every(c => c.body.transactional_email_status === 'ACTIVE'), S.subs.get('new.person@example.com'));
+  addSub('comeback@example.com', 'active');
+  r = await pub('/v1/newsletter/unsubscribe', { method: 'POST', body: { token: await forgeToken({ e: 'comeback@example.com', p: 'u' }) } });
+  resetRate();
+  r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('comeback@example.com') });
+  await until(() => msgsTo('comeback@example.com').length);
+  check('Unsubscribed, then signs up again: the confirmation email is delivered', r.status === 202 && msgsTo('comeback@example.com').length === 1 && /confirm/i.test(msgsTo('comeback@example.com')[0].subject) && !S.dropped.includes('comeback@example.com'), S.dropped);
+  r = await pub('/v1/newsletter/confirm', { method: 'POST', body: { token: tokenFrom(msgsTo('comeback@example.com')[0], 'confirm') } });
+  check('...and confirming re-subscribes them', r.data?.status === 'confirmed' && S.subs.get('comeback@example.com').status === 'active', r.data);
+  await until(() => msgsTo('comeback@example.com').length === 2); // the welcome email, before the error check below
+  sql(`DELETE FROM newsletter_settings WHERE key = 'last_error'`);
+  addSub('legacy@example.com', 'unsubscribed', [GROUP], 'unsubscribed');
+  resetRate();
+  r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('legacy@example.com') });
+  await until(() => /not deliverable/.test(row(`SELECT value FROM newsletter_settings WHERE key = 'last_error'`)?.value ?? ''));
+  const legacyErr = row(`SELECT value FROM newsletter_settings WHERE key = 'last_error'`)?.value ?? '';
+  check('Transactional channel blocked in Sender.net: nothing sent, reason shown in the portal (no address)', r.status === 202 && !msgsTo('legacy@example.com').length && !S.dropped.includes('legacy@example.com') && /not deliverable: transactional email status is unsubscribed/.test(legacyErr) && !/legacy@/.test(legacyErr), legacyErr);
+  r = await admin('/api/newsletter/subscribers?email=legacy@example.com');
+  check('Portal search shows the transactional status', r.data?.items?.[0]?.transactional === 'unsubscribed' && r.data.items[0].status === 'unsubscribed', r.data);
+  r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'legacy@example.com', action: 'transactional_on' } });
+  check('Portal "Allow confirmation emails": transactional channel active again, newsletter status unchanged, audited', r.status === 200 && S.subs.get('legacy@example.com').temail === 'active' && S.subs.get('legacy@example.com').status === 'unsubscribed' && !!row(`SELECT 1 AS x FROM audit_log WHERE action = 'subscriber_transactional_on'`), r);
+  resetRate();
+  r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('legacy@example.com') });
+  await until(() => msgsTo('legacy@example.com').length);
+  check('...the person can sign up again straight away and gets the confirmation', msgsTo('legacy@example.com').length === 1, S.dropped);
+  addSub('hardbounce@example.com', 'unsubscribed', [GROUP], 'bounced');
+  r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'hardbounce@example.com', action: 'transactional_on' } });
+  check('A bounced transactional channel cannot be re-enabled -> 409', r.status === 409 && S.subs.get('hardbounce@example.com').temail === 'bounced', r.status);
+  sql(`DELETE FROM newsletter_settings WHERE key = 'last_error'`);
+
   group('Failures and limits');
   resetRate();
   const errBefore = row(`SELECT value FROM newsletter_settings WHERE key = 'last_error'`)?.value ?? null;
@@ -393,7 +431,7 @@ async function phase1() {
   // SQLITE_BUSY can only come from this harness reading the local database file while the Worker writes to it.
   check('No background error before the outage (other than test-harness database lock contention)', errBefore === null || /SQLITE_BUSY/.test(errBefore), errBefore);
   check('Outage recorded for the admin health panel (code only, no address)', /confirmation: Sender\.net 500 server_error/.test(errNow) && !/fails@/.test(errNow), errNow);
-  check('Failed email not counted as sent', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 5);
+  check('Failed email not counted as sent', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 7, rows('SELECT * FROM newsletter_usage')); // + comeback@ and legacy@
   delete S.fail['POST /message/send'];
   sql(`INSERT INTO newsletter_usage (month, kind, count) VALUES ('${today.slice(0, 7)}', 'campaign', 14997) ON CONFLICT(month, kind) DO UPDATE SET count = 14997`);
   r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('quota@example.com') });
@@ -480,7 +518,7 @@ async function phase1() {
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'remove.me@example.com', action: 'unsubscribe' } });
   check('Admin unsubscribe -> Sender.net status unsubscribed', r.status === 200 && S.subs.get('remove.me@example.com').status === 'unsubscribed', r);
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'otherlist@example.com', action: 'delete' } });
-  check('Admin delete -> removed from Sender.net and consent record deleted', r.status === 200 && !S.subs.has('otherlist@example.com') && rows('SELECT * FROM newsletter_consents').length === 2, r);
+  check('Admin delete -> removed from Sender.net and consent record deleted', r.status === 200 && !S.subs.has('otherlist@example.com') && rows('SELECT * FROM newsletter_consents').length === 3, r); // includes comeback@ (re-subscribed above)
   const auditRows = rows(`SELECT action, note FROM audit_log WHERE target = 'newsletter'`);
   check('Audit log records actions with masked addresses only', auditRows.some(a => a.action === 'subscriber_delete' && a.note === 'o***@example.com') && auditRows.every(a => !/[a-z0-9]{2,}@/i.test(a.note ?? '')), auditRows);
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'nobody@example.com', action: 'unsubscribe' } });

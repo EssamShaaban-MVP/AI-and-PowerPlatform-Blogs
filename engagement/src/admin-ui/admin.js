@@ -577,20 +577,26 @@
     try {
       const q = state.nlQuery, s = $('#nl-status').value;
       const r = await api(q ? `newsletter/subscribers?email=${encodeURIComponent(q)}` : `newsletter/subscribers?page=${state.nlPage}&limit=25${s ? '&status=' + s : ''}`);
-      const rows = r.items.map(x => [x.email, h('span', { class: 'pill ' + x.status }, x.status.replace('_', ' ')), when(x.created), x.unsubscribedAt ? when(x.unsubscribedAt) : x.bouncedAt ? 'bounced ' + when(x.bouncedAt) : '',
+      const rows = r.items.map(x => [x.email, h('span', { class: 'pill ' + x.status }, x.status.replace('_', ' ')),
+        x.transactional ? h('span', { class: 'pill ' + x.transactional }, x.transactional.replace('_', ' ')) : '—',
+        when(x.created), x.unsubscribedAt ? when(x.unsubscribedAt) : x.bouncedAt ? 'bounced ' + when(x.bouncedAt) : '',
         h('div', { class: 'row-actions' },
           x.status === 'active' ? h('button', { type: 'button', onclick: () => subAct(x.email, 'unsubscribe') }, 'Unsubscribe') : null,
+          x.transactional === 'unsubscribed' ? h('button', { type: 'button', onclick: () => subAct(x.email, 'transactional_on') }, 'Allow confirmation emails') : null,
           h('button', { type: 'button', class: 'danger', onclick: () => subAct(x.email, 'delete') }, 'Delete'))]);
-      $('#nl-subscribers').replaceChildren(rows.length ? table(['Email', 'Status', 'Subscribed', 'Unsubscribed / bounced', ''], rows) : empty(q ? 'No subscriber with this address.' : r.filtered ? 'No subscriber with this status on this page.' : 'No subscribers yet.'),
+      $('#nl-subscribers').replaceChildren(rows.length ? table(['Email', 'Newsletter', 'Confirmation emails', 'Subscribed', 'Unsubscribed / bounced', ''], rows) : empty(q ? 'No subscriber with this address.' : r.filtered ? 'No subscriber with this status on this page.' : 'No subscribers yet.'),
         q ? '' : h('div', { class: 'pager' }, `Page ${r.page} of ${r.pages} · ${fmt(r.total)} in the group`,
           h('button', { type: 'button', class: 'btn', disabled: r.page <= 1, onclick: () => { state.nlPage--; loadSubscribers(); } }, '← Previous'),
-          h('button', { type: 'button', class: 'btn', disabled: r.page >= r.pages, onclick: () => { state.nlPage++; loadSubscribers(); } }, 'Next →')));
+          h('button', { type: 'button', class: 'btn', disabled: r.page >= r.pages, onclick: () => { state.nlPage++; loadSubscribers(); } }, 'Next →')),
+        q ? '' : h('p', { class: 'muted small' }, 'Sender.net may leave unsubscribed people out of this list. To check anyone, search for their exact address above.'));
     } catch (e) { $('#nl-subscribers').replaceChildren(empty(e.message)); }
   }
   async function subAct(email, action) {
-    const msg = action === 'delete' ? `Delete ${email} from Sender.net?\n\nThis removes the contact and its history and deletes the consent record. It cannot be undone.` : `Unsubscribe ${email}?\n\nThey will stop receiving newsletter emails. They can only come back by subscribing and confirming again.`;
+    const msg = action === 'delete' ? `Delete ${email} from Sender.net?\n\nThis removes the contact and its history and deletes the consent record. It cannot be undone.`
+      : action === 'transactional_on' ? `Allow confirmation and welcome emails to ${email} again?\n\nOnly do this if the person asked for it (for example, to subscribe again). It does not subscribe them: they still have to sign up and confirm.`
+      : `Unsubscribe ${email}?\n\nThey will stop receiving newsletter emails. They can only come back by subscribing and confirming again.`;
     if (!confirm(msg)) return;
-    try { const r = await api('newsletter/subscribers/action', { method: 'POST', body: { email, action } }); say(action === 'delete' ? `Deleted. ${r.note || ''}` : 'Unsubscribed.'); loadSubscribers(); }
+    try { const r = await api('newsletter/subscribers/action', { method: 'POST', body: { email, action } }); say(action === 'delete' ? `Deleted. ${r.note || ''}` : action === 'transactional_on' ? 'Confirmation emails allowed again. The person can now sign up on the website.' : 'Unsubscribed.'); loadSubscribers(); }
     catch (e) { fail(e); }
   }
   $('#nl-search-form').addEventListener('submit', e => { e.preventDefault(); state.nlQuery = $('#nl-q').value.trim(); state.nlPage = 1; loadSubscribers(); });
