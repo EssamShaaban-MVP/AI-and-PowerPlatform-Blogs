@@ -235,7 +235,7 @@ async function sendConfirmation(env: Env, groupId: string, email: string, source
   if (sub && st === 'active' && inGroup(sub, groupId)) {
     const note = alreadySubscribedEmail(env, await unsubscribeUrl(env, email), transactionalFooter(env));
     try {
-      await sendTransactional(env, { to: email, subject: note.subject, html: note.html, text: note.text }, `nl-already-${hash.slice(0, 40)}-${Math.floor(now / 600_000)}`);
+      await sendTransactional(env, { to: email, subject: note.subject, html: note.html, text: note.text }, `nl-already-${hash.slice(0, 32)}-${randomId()}`);
     } catch (e) { if (permanent(e)) await release(); throw e; }
     await addUsage(env, 'confirmation', 1);
     return;
@@ -244,11 +244,14 @@ async function sendConfirmation(env: Env, groupId: string, email: string, source
   const group = await getGroup(env, groupId);
   if (!group) { await release(); throw new SenderError(404, 'group_not_found'); }
   if ((group.active_subscribers ?? 0) >= limits(env).subscribers) { await release(); throw new Error('subscriber limit reached'); }
-  const token = await sealToken(env, { e: email, p: 'c', x: now + CONFIRM_TTL_MS, s: source, r: nowIso(), n: randomId() });
+  // One id per claimed request: it makes the link single-use and is the email's idempotency key (retries of this
+  // request are deduplicated by Sender.net; a later, separately claimed request is a new email).
+  const nonce = randomId();
+  const token = await sealToken(env, { e: email, p: 'c', x: now + CONFIRM_TTL_MS, s: source, r: nowIso(), n: nonce });
   // The token goes in the query string: link tracking and redirects in mail clients can drop a #fragment.
   const msg = confirmationEmail(env, `${siteUrl(env)}/newsletter/confirm/?t=${token}`, transactionalFooter(env));
   try {
-    await sendTransactional(env, { to: email, subject: msg.subject, html: msg.html, text: msg.text }, `nl-confirm-${hash.slice(0, 40)}-${Math.floor(now / 600_000)}`);
+    await sendTransactional(env, { to: email, subject: msg.subject, html: msg.html, text: msg.text }, `nl-confirm-${hash.slice(0, 32)}-${nonce}`);
   } catch (e) { if (permanent(e)) await release(); throw e; }  // an uncertain outcome keeps the email counted
   await addUsage(env, 'confirmation', 1);
 }
@@ -290,17 +293,21 @@ export async function confirm(req: Request, env: Env, ctx: ExecutionContext): Pr
     `INSERT INTO newsletter_consents (email_hash, confirmed_at, requested_at, source, wording) VALUES (?1, ?2, ?3, ?4, ?5)
      ON CONFLICT(email_hash) DO UPDATE SET confirmed_at = excluded.confirmed_at, requested_at = excluded.requested_at, source = excluded.source, wording = excluded.wording`,
   ).bind(hash, nowIso(), typeof p.r === 'string' ? p.r.slice(0, 40) : null, typeof p.s === 'string' ? p.s.slice(0, 20) : null, CONSENT_WORDING).run();
-  ctx.waitUntil(sendWelcome(env, email, hash).catch(e => noteError(env, 'welcome', e)));
+  await resetThrottle(env, hash); // the request was completed by the address owner: a later sign-up starts afresh
+  ctx.waitUntil(sendWelcome(env, email, hash, String(p.n)).catch(e => noteError(env, 'welcome', e)));
   return json({ status: 'confirmed' });
 }
 
 const unsubscribeUrl = async (env: Env, email: string) => `${siteUrl(env)}/newsletter/unsubscribe/?t=${await sealToken(env, { e: email, p: 'u' })}`;
 
-async function sendWelcome(env: Env, email: string, hash: string): Promise<void> {
+/** Clears an address's confirmation-email throttle. Only called with a valid link token (the address owner acting). */
+const resetThrottle = (env: Env, hash: string) => env.DB.prepare('DELETE FROM newsletter_throttle WHERE email_hash = ?').bind(hash).run();
+
+async function sendWelcome(env: Env, email: string, hash: string, linkId: string): Promise<void> {
   const used = await usage(env);
   if (used.total + 1 > limits(env).emails) return; // allowance exhausted: skip the welcome email, keep the subscription
   const msg = welcomeEmail(env, await unsubscribeUrl(env, email), transactionalFooter(env));
-  await sendTransactional(env, { to: email, subject: msg.subject, html: msg.html, text: msg.text }, `nl-welcome-${hash.slice(0, 40)}`);
+  await sendTransactional(env, { to: email, subject: msg.subject, html: msg.html, text: msg.text }, `nl-welcome-${hash.slice(0, 32)}-${linkId}` /* one welcome per confirmation link (the link is single-use) */);
   await addUsage(env, 'welcome', 1);
 }
 
@@ -316,5 +323,7 @@ export async function unsubscribe(req: Request, env: Env): Promise<Response> {
     const sub = await getSubscriber(env, p.e);
     if (sub && statusOf(sub) === 'active') await unsubscribeSubscriber(env, p.e, tStatusOf(sub) === 'active');
   } catch (e) { await noteError(env, 'unsubscribe', e); return unavailable(); }
+  // The owner (who holds the link) changed the state: a sign-up right after unsubscribing gets its confirmation email.
+  await resetThrottle(env, await emailHash(env, p.e)).catch(() => {});
   return json({ status: 'unsubscribed' });
 }

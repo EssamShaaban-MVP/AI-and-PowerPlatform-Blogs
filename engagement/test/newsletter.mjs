@@ -380,7 +380,8 @@ async function phase1() {
   check('Valid unsubscribe token -> 200 and Sender.net status UNSUBSCRIBED', r.status === 200 && S.subs.get('new.person@example.com').status === 'unsubscribed', r);
   r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('new.person@example.com') });
   await sleep(700);
-  check('Signing up again within 10 minutes of the last email: same answer, throttled, still unsubscribed', r.status === 202 && msgsTo('new.person@example.com').length === 2 && S.subs.get('new.person@example.com').status === 'unsubscribed');
+  await until(() => msgsTo('new.person@example.com').length === 3);
+  check('Signing up again right after unsubscribing: a new confirmation email (unsubscribing resets the address limit), still unsubscribed until confirmed', r.status === 202 && msgsTo('new.person@example.com').length === 3 && /confirm/i.test(msgsTo('new.person@example.com')[2].subject) && S.subs.get('new.person@example.com').status === 'unsubscribed', msgsTo('new.person@example.com').map(m => m.subject));
   addSub('leaver@example.com', 'active');
   await setting('subscriptions', false);
   r = await pub('/v1/newsletter/unsubscribe', { method: 'POST', body: { token: await forgeToken({ e: 'leaver@example.com', p: 'u' }) } });
@@ -414,6 +415,34 @@ async function phase1() {
   r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('legacy@example.com') });
   await until(() => msgsTo('legacy@example.com').length);
   check('...the person can sign up again straight away and gets the confirmation', msgsTo('legacy@example.com').length === 1, S.dropped);
+  // Full cycle by the same person, back to back: sign up -> confirm -> unsubscribe -> sign up again at once.
+  resetRate();
+  await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('cycle@example.com') });
+  await until(() => msgsTo('cycle@example.com').length === 1);
+  r = await pub('/v1/newsletter/confirm', { method: 'POST', body: { token: tokenFrom(msgsTo('cycle@example.com')[0], 'confirm') } });
+  await until(() => msgsTo('cycle@example.com').length === 2);
+  check('Cycle: confirmed, welcome email received', r.data?.status === 'confirmed' && /welcome/i.test(msgsTo('cycle@example.com')[1].subject), r.data);
+  r = await pub('/v1/newsletter/unsubscribe', { method: 'POST', body: { token: tokenFrom(msgsTo('cycle@example.com')[1], 'unsubscribe') } });
+  check('Cycle: unsubscribed with the welcome email link', r.status === 200 && S.subs.get('cycle@example.com').status === 'unsubscribed');
+  for (let round = 1; round <= 3; round++) {
+    resetRate();
+    const before = msgsTo('cycle@example.com').length;
+    await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('cycle@example.com') });
+    await until(() => msgsTo('cycle@example.com').length > before);
+    const m = msgsTo('cycle@example.com').at(-1);
+    const ok = msgsTo('cycle@example.com').length === before + 1 && /confirm/i.test(m.subject);
+    r = ok ? await pub('/v1/newsletter/confirm', { method: 'POST', body: { token: tokenFrom(m, 'confirm') } }) : null;
+    await until(() => msgsTo('cycle@example.com').length === before + 2);
+    check(`Cycle round ${round}: signing up again right after unsubscribing sends the confirmation; confirming re-subscribes`, ok && r.data?.status === 'confirmed' && S.subs.get('cycle@example.com').status === 'active', { ok, r: r?.data, n: msgsTo('cycle@example.com').length - before });
+    r = await pub('/v1/newsletter/unsubscribe', { method: 'POST', body: { token: tokenFrom(msgsTo('cycle@example.com').at(-1), 'unsubscribe') } });
+  }
+  resetRate();
+  await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('cycle@example.com') });
+  await sleep(300);
+  const nCycle = msgsTo('cycle@example.com').length;
+  await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('cycle@example.com') });
+  await sleep(800);
+  check('A repeated sign-up without confirming is still throttled (one email per 10 minutes)', msgsTo('cycle@example.com').length === nCycle, msgsTo('cycle@example.com').length - nCycle);
   addSub('hardbounce@example.com', 'unsubscribed', [GROUP], 'bounced');
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'hardbounce@example.com', action: 'transactional_on' } });
   check('A bounced transactional channel cannot be re-enabled -> 409', r.status === 409 && S.subs.get('hardbounce@example.com').temail === 'bounced', r.status);
@@ -431,7 +460,7 @@ async function phase1() {
   // SQLITE_BUSY can only come from this harness reading the local database file while the Worker writes to it.
   check('No background error before the outage (other than test-harness database lock contention)', errBefore === null || /SQLITE_BUSY/.test(errBefore), errBefore);
   check('Outage recorded for the admin health panel (code only, no address)', /confirmation: Sender\.net 500 server_error/.test(errNow) && !/fails@/.test(errNow), errNow);
-  check('Failed email not counted as sent', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 7, rows('SELECT * FROM newsletter_usage')); // + comeback@ and legacy@
+  check('Failed email not counted as sent', row(`SELECT count FROM newsletter_usage WHERE kind = 'confirmation'`)?.count === 13, rows('SELECT * FROM newsletter_usage')); // + comeback@, legacy@, new.person@ again, cycle@ x5
   delete S.fail['POST /message/send'];
   sql(`INSERT INTO newsletter_usage (month, kind, count) VALUES ('${today.slice(0, 7)}', 'campaign', 14997) ON CONFLICT(month, kind) DO UPDATE SET count = 14997`);
   r = await pub('/v1/newsletter/subscribe', { method: 'POST', body: subscribeBody('quota@example.com') });
@@ -518,7 +547,7 @@ async function phase1() {
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'remove.me@example.com', action: 'unsubscribe' } });
   check('Admin unsubscribe -> Sender.net status unsubscribed', r.status === 200 && S.subs.get('remove.me@example.com').status === 'unsubscribed', r);
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'otherlist@example.com', action: 'delete' } });
-  check('Admin delete -> removed from Sender.net and consent record deleted', r.status === 200 && !S.subs.has('otherlist@example.com') && rows('SELECT * FROM newsletter_consents').length === 3, r); // includes comeback@ (re-subscribed above)
+  check('Admin delete -> removed from Sender.net and consent record deleted', r.status === 200 && !S.subs.has('otherlist@example.com') && rows('SELECT * FROM newsletter_consents').length === 4, r); // includes comeback@ and cycle@ (re-subscribed above)
   const auditRows = rows(`SELECT action, note FROM audit_log WHERE target = 'newsletter'`);
   check('Audit log records actions with masked addresses only', auditRows.some(a => a.action === 'subscriber_delete' && a.note === 'o***@example.com') && auditRows.every(a => !/[a-z0-9]{2,}@/i.test(a.note ?? '')), auditRows);
   r = await admin('/api/newsletter/subscribers/action', { method: 'POST', body: { email: 'nobody@example.com', action: 'unsubscribe' } });
