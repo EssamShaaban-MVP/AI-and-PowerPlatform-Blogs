@@ -10,7 +10,7 @@ import {
   campaignFooter, transactionalFooter, addressTag, UNSUBSCRIBE_TAGS, type NlConfig,
 } from './newsletter';
 import {
-  getSubscriber, groupSubscribers, unsubscribeSubscriber, enableTransactional, deleteSubscriber, getGroup, listGroups, createGroup, listCampaigns, getCampaign,
+  getSubscriber, groupSubscribers, listSubscribers, unsubscribeSubscriber, enableTransactional, deleteSubscriber, getGroup, listGroups, createGroup, listCampaigns, getCampaign,
   campaignStat, createCampaign, sendCampaign, createSubscriber, addToGroup, resubscribe, sendTransactional, statusOf, tStatusOf, inGroup, SenderError,
   type SenderSubscriber, type SenderGroup,
 } from './sender';
@@ -45,7 +45,33 @@ async function needGroup(env: Env, which: 'production' | 'test' = 'production'):
   return { cfg, gid };
 }
 const int = (v: string | null, def: number, min: number, max: number) => { const n = Number.parseInt(v ?? '', 10); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
-const subRow = (s: SenderSubscriber) => ({ email: s.email, status: statusOf(s) || 'unknown', transactional: tStatusOf(s) || null, created: s.created ?? null, unsubscribedAt: s.unsubscribed_at ?? null, bouncedAt: s.bounced_at ?? null });
+const subRow = (s: SenderSubscriber) => {
+  const status = statusOf(s) || 'unknown';
+  // Sender.net keeps the date of an earlier unsubscribe after a re-subscription: only shown while it applies.
+  return { email: s.email, status, transactional: tStatusOf(s) || null, created: s.created ?? null, unsubscribedAt: status === 'unsubscribed' ? s.unsubscribed_at ?? null : null, bouncedAt: status === 'bounced' ? s.bounced_at ?? null : null };
+};
+const MAX_SCAN_PAGES = 25; // 25 x 100 contacts: the free plan's 2,500-subscriber limit
+
+/**
+ * The website's subscribers, whatever their status. Sender.net's group listing omits unsubscribed people, so this reads
+ * every contact in the account and keeps those in the production group or with a consent record from this website
+ * (matched by the keyed hash: D1 still holds no addresses).
+ */
+async function websiteContacts(env: Env, gid: string): Promise<{ list: SenderSubscriber[]; truncated: boolean }> {
+  const { results } = await env.DB.prepare('SELECT email_hash FROM newsletter_consents').all<{ email_hash: string }>();
+  const consented = new Set(results.map(r => r.email_hash));
+  const list: SenderSubscriber[] = [];
+  for (let page = 1; page <= MAX_SCAN_PAGES; page++) {
+    const r = await listSubscribers(env, page, 100);
+    for (const s of r.data) {
+      if (inGroup(s, gid)) { list.push(s); continue; }
+      const e = normalizeEmail(s.email);
+      if (e && consented.has(await emailHash(env, e))) list.push(s);
+    }
+    if (!r.data.length || page >= (r.meta?.last_page ?? page)) return { list, truncated: false };
+  }
+  return { list, truncated: true };
+}
 const groupRow = (g: SenderGroup) => ({ id: String(g.id), title: g.title, active: g.active_subscribers ?? 0, unsubscribed: g.unsubscribed_count ?? 0, bounced: g.bounced_count ?? 0, total: g.recipient_count ?? null });
 const adminList = (env: Env) => (env.ADMIN_EMAILS ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
@@ -192,10 +218,17 @@ async function subscribers(env: Env, url: URL) {
       return json({ items: s ? [{ ...subRow(s), inGroup: inGroup(s, gid) }] : [], page: 1, pages: 1, total: s ? 1 : 0, search: true });
     }
     const page = int(url.searchParams.get('page'), 1, 1, 1000), limit = int(url.searchParams.get('limit'), 25, 5, 100);
-    const r = await groupSubscribers(env, gid, page, limit);
-    let items = r.data.map(subRow);
-    if (STATUSES.includes(status)) items = items.filter(i => i.status === status); // the API has no status filter: per page
-    return json({ items, page: r.meta?.current_page ?? page, pages: r.meta?.last_page ?? 1, total: r.meta?.total ?? r.data.length, search: false, filtered: STATUSES.includes(status) });
+    if (which === 'test') {
+      const r = await groupSubscribers(env, gid, page, limit);
+      return json({ items: r.data.map(subRow), page: r.meta?.current_page ?? page, pages: r.meta?.last_page ?? 1, total: r.meta?.total ?? r.data.length, search: false, filtered: false });
+    }
+    const { list, truncated } = await websiteContacts(env, gid);
+    const all = list.map(subRow);
+    const counts: Record<string, number> = {};
+    for (const i of all) counts[i.status] = (counts[i.status] ?? 0) + 1;
+    const rows = STATUSES.includes(status) ? all.filter(i => i.status === status) : all;
+    const pages = Math.max(1, Math.ceil(rows.length / limit)), p = Math.min(page, pages);
+    return json({ items: rows.slice((p - 1) * limit, p * limit), page: p, pages, total: rows.length, counts, truncated, search: false, filtered: STATUSES.includes(status) });
   });
 }
 
@@ -204,10 +237,9 @@ async function exportSubscribers(env: Env, admin: Admin, url: URL) {
   const status = url.searchParams.get('status') ?? '';
   const rows: unknown[][] = [];
   await wrap(async () => {
-    for (let page = 1; page <= 40; page++) {
-      const r = await groupSubscribers(env, gid, page, 100);
-      for (const s of r.data) { const x = subRow(s); if (!STATUSES.includes(status) || x.status === status) rows.push([x.email, x.status, x.created, x.unsubscribedAt, x.bouncedAt]); }
-      if (!r.data.length || page >= (r.meta?.last_page ?? page)) break;
+    for (const s of (await websiteContacts(env, gid)).list) {
+      const x = subRow(s);
+      if (!STATUSES.includes(status) || x.status === status) rows.push([x.email, x.status, x.created, x.unsubscribedAt, x.bouncedAt]);
     }
   });
   await audit(env, admin, 'newsletter', 'export_subscribers', `${rows.length} rows${STATUSES.includes(status) ? ` (${status})` : ''}`);

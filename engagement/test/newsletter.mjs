@@ -71,7 +71,7 @@ const publish = (body = { ref: 'a'.repeat(40) }, opts) => { const s = signPublis
 
 // ---------- mock Sender.net API (documented v2 endpoints only) ----------
 const S = { subs: new Map(), campaigns: new Map(), messages: [], dropped: [], calls: [], idem: new Map(), fail: {}, seq: 100, groupActiveOverride: null };
-const subJson = s => ({ id: s.id, email: s.email, created: s.created, status: { email: s.status, temail: s.temail }, unsubscribed_at: s.status === 'unsubscribed' ? s.created : null, bounced_at: s.status === 'bounced' ? s.created : null, subscriber_tags: [...s.groups].map(g => ({ id: g, title: 'Website subscribers' })) });
+const subJson = s => ({ id: s.id, email: s.email, created: s.created, status: { email: s.status, temail: s.temail }, unsubscribed_at: s.unsubAt ?? (s.status === 'unsubscribed' ? s.created : null), bounced_at: s.status === 'bounced' ? s.created : null, subscriber_tags: [...s.groups].map(g => ({ id: g, title: 'Website subscribers' })) });
 const addSub = (email, status = 'active', groups = [GROUP], temail = 'active') => S.subs.set(email, { id: 's' + (S.seq++), email, status, temail, groups: new Set(groups), created: '2026-12-01 10:00:00' });
 const GROUPS = new Map([[GROUP, 'Website subscribers'], ['g_other', 'Other list']]);
 const groupInfo = (gid = GROUP) => {
@@ -112,7 +112,13 @@ const senderMock = http.createServer(async (q, s) => {
   if (m === 'POST' && p === '/groups') { const id = 'g' + (S.seq++); GROUPS.set(id, body.title); return send(200, { success: true, data: groupInfo(id) }); }
   if (m === 'GET' && (mm = p.match(/^\/groups\/([^/]+)\/subscribers$/)) && GROUPS.has(mm[1])) {
     const page = Number(u.searchParams.get('page') || 1), limit = Number(u.searchParams.get('limit') || 10);
-    const all = [...S.subs.values()].filter(x => x.groups.has(mm[1]));
+    // Modelled on Sender.net: the group listing omits contacts that are not active (they still carry the group).
+    const all = [...S.subs.values()].filter(x => x.groups.has(mm[1]) && x.status === 'active');
+    return send(200, { data: all.slice((page - 1) * limit, page * limit).map(subJson), meta: { current_page: page, last_page: Math.max(1, Math.ceil(all.length / limit)), total: all.length, per_page: limit } });
+  }
+  if (m === 'GET' && p === '/subscribers') {
+    const page = Number(u.searchParams.get('page') || 1), limit = Number(u.searchParams.get('limit') || 10);
+    const all = [...S.subs.values()];
     return send(200, { data: all.slice((page - 1) * limit, page * limit).map(subJson), meta: { current_page: page, last_page: Math.max(1, Math.ceil(all.length / limit)), total: all.length, per_page: limit } });
   }
   if (m === 'POST' && p === '/campaigns') { const id = 'c' + (S.seq++); S.campaigns.set(id, { id, ...body, status: 'DRAFT', sends: 0 }); return send(200, { success: true, message: 'Campaign created', data: { id, status: 'DRAFT' } }); }
@@ -534,7 +540,15 @@ async function phase1() {
   check('Overview warns that the postal address is missing', r.data.warnings.some(w => /postal address/i.test(w)));
   check('No secret values in the overview', !r.text.includes(TOKEN) && !r.text.includes(NL_SECRET) && !r.text.includes(PUB_SECRET));
   r = await admin('/api/newsletter/subscribers?page=1&limit=25');
-  check('Subscriber list (paginated, live from Sender.net)', r.status === 200 && r.data.total === [...S.subs.values()].filter(x => x.groups.has(GROUP)).length && r.data.items[0].email, r.data);
+  check('Subscriber list (paginated, live from Sender.net), unsubscribed people included', r.status === 200 && r.data.total === [...S.subs.values()].filter(x => x.groups.has(GROUP)).length && r.data.items[0].email && (r.data.counts?.unsubscribed ?? 0) > 0, r.data);
+  addSub('elsewhere@example.com', 'active', ['g_other']);
+  r = await admin('/api/newsletter/subscribers?page=1&limit=100');
+  check('Contacts from other Sender.net lists (no website consent) are not shown', r.status === 200 && !r.data.items.some(i => i.email === 'elsewhere@example.com'), r.data.items.map(i => i.email));
+  S.subs.delete('elsewhere@example.com');
+  S.subs.get('gone@example.com').unsubAt = '2026-12-01 11:00:00'; // Sender.net keeps the old date after re-subscribing
+  r = await admin('/api/newsletter/subscribers?page=1&limit=100');
+  const reSub = r.data.items.find(i => i.email === 'gone@example.com');
+  check('Re-subscribed contact: active, old unsubscribe date not shown', reSub?.status === 'active' && reSub.unsubscribedAt === null, reSub);
   r = await admin('/api/newsletter/subscribers?page=1&limit=100&status=unsubscribed');
   check('Status filter returns only that status', r.status === 200 && r.data.filtered && r.data.items.length > 0 && r.data.items.every(i => i.status === 'unsubscribed'), r.data);
   r = await admin('/api/newsletter/subscribers?email=MEMBER@example.com');

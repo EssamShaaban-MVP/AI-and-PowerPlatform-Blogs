@@ -127,6 +127,12 @@ export async function createGroup(env: Env, title: string): Promise<SenderGroup>
   if (r.status === 404 || !r.data?.data?.id) throw new SenderError(r.status, 'no_group_id');
   return { ...r.data.data, id: String(r.data.data.id) };
 }
+/** GET /subscribers: every contact in the account, whatever its status (the group listing omits unsubscribed ones). */
+export async function listSubscribers(env: Env, page: number, limit: number): Promise<Page<SenderSubscriber>> {
+  const r = await call<Page<SenderSubscriber>>(env, 'GET', `/subscribers?page=${page}&limit=${limit}`);
+  return r.data ?? { data: [] };
+}
+
 export async function groupSubscribers(env: Env, groupId: string, page: number, limit: number): Promise<Page<SenderSubscriber>> {
   const r = await call<Page<SenderSubscriber>>(env, 'GET', `/groups/${enc(groupId)}/subscribers?page=${page}&limit=${limit}`);
   if (r.status === 404) throw new SenderError(404, 'group_not_found');

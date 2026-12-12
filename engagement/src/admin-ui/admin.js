@@ -590,10 +590,10 @@
           x.transactional === 'unsubscribed' ? h('button', { type: 'button', onclick: () => subAct(x.email, 'transactional_on') }, 'Allow confirmation emails') : null,
           h('button', { type: 'button', class: 'danger', onclick: () => subAct(x.email, 'delete') }, 'Delete'))]);
       $('#nl-subscribers').replaceChildren(rows.length ? table(['Email', 'Newsletter', 'Confirmation emails', 'Subscribed', 'Unsubscribed / bounced', ''], rows) : empty(q ? 'No subscriber with this address.' : r.filtered ? 'No subscriber with this status on this page.' : 'No subscribers yet.'),
-        q ? '' : h('div', { class: 'pager' }, `Page ${r.page} of ${r.pages} · ${fmt(r.total)} in the group`,
+        q ? '' : h('div', { class: 'pager' }, `Page ${r.page} of ${r.pages} · ${fmt(r.total)} ${r.filtered ? 'with this status' : 'website subscribers'}`,
           h('button', { type: 'button', class: 'btn', disabled: r.page <= 1, onclick: () => { state.nlPage--; loadSubscribers(); } }, '← Previous'),
           h('button', { type: 'button', class: 'btn', disabled: r.page >= r.pages, onclick: () => { state.nlPage++; loadSubscribers(); } }, 'Next →')),
-        q ? '' : h('p', { class: 'muted small' }, 'Sender.net may leave unsubscribed people out of this list. To check anyone, search for their exact address above.'));
+        q || !r.counts ? '' : h('p', { class: 'muted small' }, Object.entries(r.counts).map(([k, n]) => `${k.replace('_', ' ')}: ${fmt(n)}`).join(' · ') + (r.truncated ? ' · only the first 2,500 contacts in the Sender.net account were checked' : '')));
     } catch (e) { $('#nl-subscribers').replaceChildren(empty(e.message)); }
   }
   async function subAct(email, action) {
