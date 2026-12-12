@@ -103,7 +103,10 @@ All requests are JSON (`Content-Type: application/json`, max 8 KB). Writes need 
 | `POST /v1/comments` | `{ contentId, parentId?, displayName (2–50), body (2–2000), turnstileToken, submissionId: uuid }` | `202 { id, status: "pending" }`; `422 { fields }` for validation; `429` rate limited. The same `submissionId` returns the original comment |
 | `POST /v1/comments/:id/report` | `{ reason: spam\|abuse\|off-topic\|other, browserId? }` | `202` |
 | `POST /v1/voila/feedback` | `{ submissionId: uuid, rating: up\|down, reason?: inaccurate\|incomplete\|not_helpful\|off_topic\|other, comment? (≤1000), question, answer, intent?, page?, lang? }` | `202 { saved: true }`. The same `submissionId` updates the record (switching to `up` clears reason and comment); `422 { fields }` for a long comment; `429` above 30 per hour / 120 per day per network |
-| `POST /v1/newsletter/subscribe` | | `503 newsletter_disabled` (prepared, off) |
+| `POST /v1/newsletter/subscribe` | `{ email, consent: true, source?, turnstileToken, submissionId: uuid, website? }` | `202 { status: "check_email" }` for every valid address (no enumeration); `422` invalid address; `429` rate limited; `503 newsletter_disabled` while off. See §14 |
+| `POST /v1/newsletter/confirm` | `{ token }` (from the confirmation link's `#t=` fragment) | `{ status: confirmed \| already_subscribed \| already_confirmed \| not_reactivated }`; `400` invalid link, `410` expired |
+| `POST /v1/newsletter/unsubscribe` | `{ token }` | `{ status: "unsubscribed" }` |
+| `POST /v1/newsletter/publish` | Raw JSON, signed with `X-Newsletter-Timestamp`, `-Nonce`, `-Signature` (HMAC-SHA256 with `NEWSLETTER_PUBLISH_SECRET`) | Called by GitHub Actions after a successful Pages deploy; 401 bad signature, 409 replayed nonce |
 
 Rate limits (per network, fixed windows):
 
@@ -175,7 +178,11 @@ The deploy created only the Worker, its two custom domains (with their DNS recor
 | `VISITOR_SALT`, `IP_SALT`, `CSRF_SECRET` | Sensitive backend secrets | Worker secrets | Generated (32 random bytes each); uploaded with the deploy |
 | `TURNSTILE_SECRET` | External service credential | Worker secret | Read from the existing widget with the Turnstile API (not rotated); uploaded with the deploy |
 | `ADMIN_EMAILS` | Sensitive backend config (personal data) | Worker secret | Uploaded with the deploy (the administrator authorized in the Access policy) |
-| `SENDER_API_TOKEN` | External service credential | Worker secret | **Not requested** (newsletter stays disabled) |
+| `SENDER_API_TOKEN` | External service credential | Worker secret | Sender.net API token (set 2026-12-12) |
+| `NEWSLETTER_POSTAL_ADDRESS` | Personal data (optional) | Worker secret only, never a var | Only if the address is not taken from Sender.net Company info; never returned by any endpoint |
+| `NEWSLETTER_SECRET` | Sensitive backend secret | Worker secret | ≥32 random characters; encrypts confirmation/unsubscribe links and hashes addresses in D1. Rotating it invalidates outstanding links |
+| `NEWSLETTER_PUBLISH_SECRET` | Sensitive backend secret | Worker secret **and** GitHub repository secret (same value) | Authenticates the post-deploy webhook |
+| `NEWSLETTER_ENABLED`, `SENDER_GROUP_ID`, `NEWSLETTER_FROM_EMAIL`, `NEWSLETTER_FROM_NAME`, `NEWSLETTER_UNSUBSCRIBE_TAG`, `NEWSLETTER_ADDRESS_TAG`, `NEWSLETTER_DAILY_CONFIRMATIONS`, `NEWSLETTER_SITE_URL`, `NEWSLETTER_FEED_URL`, `NEWSLETTER_*_LIMIT` | Non-sensitive backend config | `wrangler.toml` `[vars]` | See §14. The production group, switches and address source are managed in the admin portal (D1) |
 | `NOTIFY_EMAIL` | `send_email` binding (Cloudflare Email Sending) | `wrangler.toml` | Unrestricted binding; on the Workers Free plan it can only deliver to a verified destination address |
 | `NOTIFY_TO`, `NOTIFY_FROM` | Sensitive backend config (personal data) | Worker secrets | Recipient (a verified destination address) and sender (an address on essamshaaban.com) of the new-comment email. If either is missing, no email is sent; comments are unaffected |
 | `ACCESS_JWKS` | Development only | `.dev.vars` | Ignored unless `ENVIRONMENT=development`; never deployed |
@@ -546,7 +553,7 @@ When a daily limit is hit, requests fail until 00:00 UTC. The site degrades grac
 - Self-reported names are only protected against obvious impersonation of the author.
 - Counters on cards can lag up to 30 seconds, and newly approved comments up to about 15 seconds (short caches).
 - Reporting a comment uses rate limits and per-browser deduplication rather than Turnstile; reports only flag a comment for review.
-- The newsletter is prepared (Sender.net adapter and disabled endpoint) but intentionally not wired. Enabling it needs Sender.net account approval, consent wording, double opt-in and a review of the adapter against Sender.net's current API.
+- Newsletter limitations are listed in §14.
 - The comment form needs JavaScript and the Turnstile script from `challenges.cloudflare.com`. Strict content blockers can prevent commenting; the form says so.
 - Automatic per-request invocation logs are turned off (to avoid storing visitor IPs). The Worker's own error logs remain.
 
@@ -562,3 +569,36 @@ When a daily limit is hit, requests fail until 00:00 UTC. The site degrades grac
   - Restore with D1 Time Travel: `npx wrangler d1 time-travel info engagement`, then `npx wrangler d1 time-travel restore engagement --timestamp=<ISO time>`.
 - Migrations are forward-only; undo a schema change by restoring the database.
 - **Never** delete or re-create the `engagement` database to "reset" it once it holds real data.
+- **Newsletter only**: see §14 → Rollback.
+
+## 14. Newsletter (Sender.net)
+
+Sender.net is the source of truth for subscribers and unsubscribes. D1 stores only orchestration state: settings, which articles were announced, estimated email counts, hashed consent records, throttles, used confirmation-link ids and webhook nonces (migration `0003_newsletter.sql`, applied to production 2026-12-12). No subscriber address is stored in D1.
+
+**Switches.** `NEWSLETTER_ENABLED` (`wrangler.toml`) is the master kill switch. In the admin portal: **Public subscriptions** (sign-up form accepts addresses) and **Automatic new-article emails**, both off by default and independent. Unsubscribing works whatever the switches say.
+
+**Sign-up flow (double opt-in).** Sender.net's API creates contacts as active immediately (its double opt-in exists only on Sender-hosted forms), so the opt-in is done here:
+
+1. The form posts to `/v1/newsletter/subscribe`: validation, honeypot, rate limits per network (5 per 10 min, 20 per day), Turnstile (action `newsletter`), monthly quota and a global daily cap (`NEWSLETTER_DAILY_CONFIRMATIONS`, 100). The answer is always `202 check_email` and is returned before Sender.net is contacted, so it reveals nothing about the address.
+2. In the background: a per-address slot (one email per 10 min, 3 per day) is claimed atomically before anything is sent, so concurrent submissions give one email. Bounced and spam-reported contacts get nothing; active members of the group get nothing. Others (new, other list, or previously unsubscribed) get a confirmation email via the transactional API (`POST /message/send`, idempotency key) with an encrypted link (AES-256-GCM, valid 48 hours, single use).
+3. `/newsletter/confirm/` (a page that requires a click, so link scanners don't confirm) calls `/v1/newsletter/confirm`. The link id is claimed atomically (a second use answers `already_confirmed`, no second welcome). The contact is created in the production group (`trigger_automation: false`), or re-subscribed (`subscriber_status: ACTIVE`) if it had unsubscribed and has now consented again; a hashed consent record is written and a welcome email sent.
+
+**New-article emails.** `.github/workflows/newsletter.yml` runs after "Deploy Astro to GitHub Pages" succeeds on `main`; `scripts/newsletter/notify.mjs` waits until `/newsletter-feed.json` reports the deployed commit, then calls the signed `/v1/newsletter/publish`. A daily cron run is the fallback.
+- The first run records every existing article as history; those are never emailed.
+- Only blog articles appear in the feed (no tools, no drafts). An article is identified by its stable id and emailed at most once; edits never re-send.
+- An article must answer 200 on the live site before it is queued. Articles dated more than 30 days ago are skipped; more than 5 new at once are all held for review.
+- With automation off, new articles wait in the admin portal (Preview / Send now / Skip).
+- Sending is paused (article held, reason shown) when no postal address source is set, no production group is selected or found, active subscribers exceed the free-plan limit, or the month's emails plus recipients would pass `NEWSLETTER_EMAIL_LIMIT − NEWSLETTER_EMAIL_RESERVE`.
+- Retries are safe: the article row is claimed atomically (deploy webhook, cron and portal can overlap), the campaign id is stored before sending, its status is read back before any retry (anything but DRAFT counts as sent), and a draft titled `[auto] <article id>` left by an interrupted run is reused.
+
+**Postal address.** Campaigns show it in the footer, visible to every recipient. Two sources: (a) **Sender.net Company info** (Account settings → General settings → Company info), inserted by Sender.net through the merge tag `{{ account.address }}` (`NEWSLETTER_ADDRESS_TAG`), so the address never passes through Cloudflare, GitHub or this code; or (b) the optional Worker secret `NEWSLETTER_POSTAL_ADDRESS` (`npx wrangler secret put NEWSLETTER_POSTAL_ADDRESS`). The admin overview only reports which source is used. Without either, campaigns to subscribers stay paused; confirmation and welcome emails carry no address line (never a placeholder).
+
+**Admin** (Newsletter tab): KPIs (subscription state, active subscribers, estimated emails and remaining allowance, confirmations today), warnings, switches, production group selection, isolated test group set-up (only the signed-in administrator; sends nothing), postal address source, unsubscribe merge tag (`{{unsubscribe_link}}` or `{$unsubscribe_link}`), integration health with all groups and ids, article queue and runs, subscriber lookup / list / status filter / CSV export / unsubscribe / delete (audited, masked addresses), campaigns with Sender.net statistics (no "delivered" figure), template preview, test email to yourself, and a real test campaign to the test group only (refused if the group holds anyone but portal administrators).
+
+**Activation (in order).** Done: secrets, migration, Worker deploy, website deploy (form hidden). Then, in the admin portal: select the production group → set up the test group → choose the postal address source → send a test campaign and check the unsubscribe link and footer (switch the unsubscribe tag if needed) → switch on public subscriptions → show the form on the site (`src/data/newsletter.ts`: final `: false` of `enabled` → `: true`, push) → when satisfied, switch on automatic article emails. Also switch off open/click tracking in Sender.net (it can't be set via the API).
+
+**Rollback.** Immediate: switch off public subscriptions and/or automation in the portal. Backend: `NEWSLETTER_ENABLED = "false"` and `npx wrangler deploy` (sign-ups, confirmations and campaigns answer 503; unsubscribing still works). Worker version: `npx wrangler rollback <version>` (before the newsletter: `0aab6d94-21f9-4e36-a692-0ca5d437b895`). Site form: set the `enabled` default back to `false` and push (the confirm/unsubscribe pages stay). Data: D1 bookmark before migration 0003: `00000089-00000000-0000513f-78df3d7a64f9a0753a31220d327d2a40` (`npx wrangler d1 time-travel restore engagement --bookmark=…`). Sender.net data is never changed by a rollback.
+
+**Limitations.** No Sender.net usage endpoint (counts are this system's own estimate; Sender.net's billing page is authoritative). Whether transactional emails count toward the 15,000/month is not documented, so they are counted. Sender.net confirms sends, not deliveries. Open/click tracking can't be set via the API. No webhooks on the free plan, so unsubscribes are read from Sender.net live. The subscriber search needs a complete address, and the status filter works per page. Rate-limit numbers aren't documented; 429 is retried on the next run.
+
+**Tests.** `node test/newsletter.mjs` runs the Worker locally against a mock Sender.net (port 8796) and a mock site (8797); no real API is contacted.

@@ -6,6 +6,8 @@ import { handlePublic } from './public';
 import { handleAdminApi } from './admin';
 import { requireAdmin } from './access';
 import { syncContent } from './sync';
+import { publishHook, processPublish, newsletterCleanup } from './newsletter-publish';
+import { newsletterEnabled } from './newsletter';
 import { type Env, HttpError, errorResponse, isDev, splitList, dayOf } from './util';
 import adminHtml from './admin-ui/index.html';
 import adminCss from './admin-ui/admin.css';
@@ -31,6 +33,10 @@ function withCors(res: Response, origin: string | null): Response {
 }
 
 async function publicApi(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  // Server-to-server webhook from GitHub Actions (no browser, no CORS): authenticated by its own HMAC signature.
+  if (url.pathname === '/v1/newsletter/publish') {
+    try { return await publishHook(req, env); } catch (e) { return toErrorResponse(e); }
+  }
   const origin = allowedOrigin(env, req.headers.get('Origin'));
   if (req.method === 'OPTIONS') {
     if (!origin) return errorResponse(403, 'origin_not_allowed');
@@ -65,13 +71,19 @@ const ADMIN_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
 
+// The newsletter email preview (an admin-only document of email HTML) needs inline styles; it gets its own policy that
+// is otherwise stricter than the portal's: sandboxed, no scripts, no connections, images only as embedded data.
+const PREVIEW_PATH = '/api/newsletter/preview.html';
+const PREVIEW_HEADERS = { ...ADMIN_HEADERS, 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox" };
+
 async function adminPortal(req: Request, env: Env, url: URL, path: string): Promise<Response> {
   const adminOrigin = url.origin;
   try {
     if (path.startsWith('/api/')) {
       const res = await handleAdminApi(req, env, path, url, adminOrigin);
       const out = new Response(res.body, res);
-      for (const [k, v] of Object.entries(ADMIN_HEADERS)) out.headers.set(k, v);
+      const headers = path === PREVIEW_PATH && res.ok ? PREVIEW_HEADERS : ADMIN_HEADERS;
+      for (const [k, v] of Object.entries(headers)) out.headers.set(k, v);
       return out;
     }
     // Only the three portal files exist on the admin host (plus /api/*); every other path is 404 for any method,
@@ -141,6 +153,12 @@ export default {
         const sync = await syncContent(env);
         console.log('engagement: content sync', JSON.stringify(sync));
       } catch (e) { console.error('engagement: content sync skipped', e instanceof Error ? e.message : String(e)); }
+      // Newsletter: purge expired throttles/nonces; announce articles a deployment webhook missed; retry failures.
+      try { await newsletterCleanup(env); } catch (e) { console.error('newsletter: cleanup failed', e instanceof Error ? e.message : String(e)); }
+      if (newsletterEnabled(env)) {
+        try { console.log('newsletter: daily check', JSON.stringify(await processPublish(env, 'cron'))); }
+        catch (e) { console.error('newsletter: daily check failed', e instanceof Error ? e.message : String(e)); }
+      }
     })());
   },
 } satisfies ExportedHandler<Env>;

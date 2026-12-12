@@ -5,6 +5,7 @@
 // Nothing here is hand-written article or statistics data. Only public site content is included.
 import { getCollection } from 'astro:content';
 import { site, projects } from '../data/site';
+import { newsletter } from '../data/newsletter';
 import { mvp, certifications } from '../data/credentials';
 import { impact } from '../data/impact';
 import { areas, tech } from '../data/expertise';
@@ -61,8 +62,8 @@ export async function GET() {
       transcript: opt(site.links.learnTranscript),
       github: opt(site.links.github),
       rss: url('/rss.xml'),
-      // Optional: add `newsletter: 'https://...'` to `site.links` in src/data/site.ts once a newsletter exists.
-      newsletter: opt((site.links as Record<string, string>).newsletter),
+      // The newsletter sign-up on the home page, only while the newsletter is enabled (src/data/newsletter.ts).
+      newsletter: newsletter.enabled ? url('/#newsletter') : undefined,
     },
   };
 

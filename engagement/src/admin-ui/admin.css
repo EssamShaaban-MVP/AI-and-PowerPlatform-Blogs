@@ -90,6 +90,26 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
 .top-item{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .top-item:last-child{border-bottom:0}
 .top-item a{color:var(--text);text-decoration:none}.top-item a:hover{text-decoration:underline}
+/* Newsletter */
+.badge.warn{background:var(--warn);color:#1b1300}
+.switch{flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--text);font-weight:600;margin:6px 0 12px}
+.switch input{width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.warnings{display:flex;flex-direction:column;gap:8px}
+.warning{padding:10px 14px;border:1px solid var(--warn);border-radius:10px;background:var(--card);color:var(--text);font-size:14px}
+.health{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}
+.health dt{color:var(--text-3)}.health dd{margin:0}
+.ok{color:var(--good)}.bad{color:var(--bad)}
+.pill.sent,.pill.confirmed,.pill.active{color:var(--good);border-color:currentColor}
+.pill.held,.pill.queued,.pill.sending{color:var(--warn);border-color:currentColor}
+.pill.failed,.pill.unsubscribed,.pill.bounced,.pill.spam_reported{color:var(--bad);border-color:currentColor}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter span{display:block;height:100%;background:var(--accent)}
+.meter.warn span{background:var(--warn)}.meter.bad span{background:var(--bad)}
+.nl-preview{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.nl-preview pre{white-space:pre-wrap;background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;max-height:760px;overflow:auto}
+.stats-row td{background:var(--card-2);font-size:13px}
 @media (max-width:720px){.top{padding:10px 16px;position:static;justify-content:space-between}.tabs{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}.tabs button{white-space:nowrap}.who #who{display:none}.comment>input{justify-self:start}.range-bar{padding:10px 16px}main{padding:16px 16px 48px}.comment{grid-template-columns:1fr}.bulk{top:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.chart rect.bar{fill:CanvasText}.seg button[aria-pressed="true"]{outline:2px solid CanvasText}}
+.nl-switches .switch{margin:4px 0 2px}.nl-switches p{margin:0 0 10px}
+.nl-setup{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;margin:14px 0 4px}.nl-setup select{max-width:100%}

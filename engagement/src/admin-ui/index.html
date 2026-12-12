@@ -18,6 +18,7 @@
     <button type="button" data-tab="moderation">Moderation <span class="badge" id="pending-badge" hidden></span></button>
     <button type="button" data-tab="feedback">Voilà feedback <span class="badge" id="feedback-badge" hidden></span></button>
     <button type="button" data-tab="content">Content</button>
+    <button type="button" data-tab="newsletter">Newsletter <span class="badge warn" id="nl-badge" hidden></span></button>
     <button type="button" data-tab="audit">Audit log</button>
   </nav>
   <div class="who">
@@ -142,6 +143,95 @@
       <button type="button" id="sync-btn">Sync from website…</button>
     </div>
     <div id="content-table"></div>
+  </section>
+
+  <section id="tab-newsletter" class="panel" aria-labelledby="h-newsletter" hidden>
+    <h1 id="h-newsletter">Newsletter</h1>
+    <p class="muted">Sender.net is the source of truth for subscribers and unsubscribes; this page reads it live. The period selector above doesn't apply here.</p>
+    <div class="kpis" id="nl-kpis"></div>
+    <div id="nl-warnings"></div>
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><h2>Setup and switches</h2></div>
+        <div class="nl-switches">
+          <label class="switch"><input type="checkbox" id="nl-subs"> <span>Public subscriptions</span></label>
+          <p class="muted small">When off, the sign-up form answers "not available". Confirming a link already emailed and unsubscribing keep working.</p>
+          <label class="switch"><input type="checkbox" id="nl-automation"> <span>Automatic new-article emails</span></label>
+          <p class="muted small">When on, a new article is emailed to all active subscribers after a successful production deployment. When off, new articles wait below until you send or skip them.</p>
+        </div>
+        <div class="nl-setup">
+          <label>Production subscriber group <select id="nl-group"><option value="">Select a group…</option></select></label>
+          <button type="button" class="btn" id="nl-group-save">Save group</button>
+        </div>
+        <div class="nl-setup">
+          <span class="small" id="nl-testgroup-state">Test group: not set up.</span>
+          <button type="button" class="btn" id="nl-testgroup-btn">Set up test group</button>
+        </div>
+        <p class="muted small">The test group contains only your own signed-in address. Setting it up sends nothing.</p>
+        <div class="nl-setup">
+          <label>Postal address in campaign footers <select id="nl-address">
+            <option value="none">Not configured (campaigns to subscribers stay paused)</option>
+            <option value="sender">From my Sender.net Company info (merge tag)</option>
+          </select></label>
+          <button type="button" class="btn" id="nl-address-save">Save</button>
+        </div>
+        <div class="nl-setup">
+          <label>Sender.net unsubscribe merge tag <select id="nl-unsub-tag"></select></label>
+          <button type="button" class="btn" id="nl-unsub-save">Save</button>
+        </div>
+        <div id="nl-config" class="small"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Integration health</h2><button type="button" class="btn" id="nl-refresh">Re-check</button></div>
+        <div id="nl-health"></div>
+      </section>
+    </div>
+    <section class="card">
+      <div class="card-head"><h2>New-article announcements</h2>
+        <div class="actions"><button type="button" class="btn" id="nl-run">Check for new articles now</button></div></div>
+      <p class="muted small">Articles found after the first run. Existing articles were recorded as history and are never emailed. Each article is emailed at most once.</p>
+      <div id="nl-articles"></div>
+      <details><summary>Recent runs</summary><div id="nl-runs"></div></details>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Subscribers</h2>
+        <div class="actions"><a class="btn" id="nl-export" href="api/newsletter/subscribers.csv" download>Export CSV</a></div></div>
+      <form class="filters" id="nl-search-form" role="search">
+        <label>Find by email address <input type="search" id="nl-q" placeholder="name@example.com" maxlength="254" autocomplete="off"></label>
+        <button type="submit" class="btn">Search</button>
+        <button type="button" class="btn" id="nl-clear">Show all</button>
+        <label>Status <select id="nl-status">
+          <option value="">All</option><option value="active">Active</option><option value="unsubscribed">Unsubscribed</option><option value="bounced">Bounced</option><option value="spam_reported">Spam reported</option>
+        </select></label>
+      </form>
+      <p class="muted small">Sender.net's API looks subscribers up by complete address only and has no status filter, so the status filter applies to each page. Unsubscribe and delete act in Sender.net; deleted subscribers are removed asynchronously. Exports are recorded in the audit log.</p>
+      <div id="nl-subscribers"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Campaigns</h2></div>
+      <div id="nl-campaigns"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Email templates and tests</h2></div>
+      <div class="filters">
+        <label>Template <select id="nl-template"><option value="article">New article</option><option value="confirmation">Confirmation (double opt-in)</option><option value="welcome">Welcome</option></select></label>
+        <label>Article <select id="nl-article"><option value="">Latest article</option></select></label>
+        <button type="button" class="btn" id="nl-preview-btn">Preview</button>
+        <button type="button" class="btn" id="nl-test-btn">Send a test email to me</button>
+        <button type="button" class="btn" id="nl-testcamp-btn">Send a test campaign to the test group</button>
+      </div>
+      <p class="muted small">A test email goes only to your own signed-in address. A test campaign is a real Sender.net campaign of the new-article email sent only to the isolated test group: it checks the unsubscribe link, the postal address, rendering and sender authentication. Both count toward the monthly allowance.</p>
+      <div id="nl-preview" class="nl-preview" hidden>
+        <p class="small"><strong>Subject:</strong> <span id="nl-subject"></span><br><strong>Preview text:</strong> <span id="nl-preheader"></span></p>
+        <p><a class="btn" id="nl-open" target="_blank" rel="noopener">Open the HTML email in a new tab</a> <span class="muted small">(shown as a sandboxed page without scripts; images embedded)</span></p>
+        <details open><summary>Plain-text version</summary><pre id="nl-text"></pre></details>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Notes and limits</h2>
+      <ul id="nl-notes" class="small"></ul>
+      <p class="small" id="nl-links"></p>
+    </section>
   </section>
 
   <section id="tab-audit" class="panel" aria-labelledby="h-audit" hidden>

@@ -80,6 +80,7 @@
     else if (t === 'moderation') loadComments();
     else if (t === 'feedback') loadFeedback();
     else if (t === 'content') loadContent();
+    else if (t === 'newsletter') loadNewsletter();
     else if (t === 'audit') { state.auditOffset = 0; loadAudit(state.auditTarget); state.auditTarget = null; }
   }
 
@@ -396,6 +397,227 @@
     } catch (e) { fail(e); }
   }
 
+  // ---- newsletter ----
+  const NL_STATUS = { baseline: 'history', held: 'waiting', queued: 'queued', sending: 'sending', sent: 'sent', failed: 'failed', skipped: 'skipped' };
+  state.nlPage = 1; state.nlCampPage = 1; state.nlQuery = ''; state.nl = null;
+  const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+  function meter(used, limit) {
+    const p = pct(used, limit);
+    const bar = h('span');
+    bar.style.width = p + '%'; // CSSOM, allowed by the portal's CSP (inline style attributes are not)
+    return h('div', { class: 'meter' + (p >= 95 ? ' bad' : p >= 80 ? ' warn' : ''), role: 'img', 'aria-label': `${p}% used` }, bar);
+  }
+  const ADDRESS_LABEL = { secret: 'Worker secret (NEWSLETTER_POSTAL_ADDRESS)', sender: 'Sender.net Company info (merge tag)', none: 'not configured' };
+  async function loadNewsletter() {
+    try {
+      const o = await api('newsletter/overview');
+      state.nl = o;
+      const kpi = (k, v, s, extra) => h('div', { class: 'kpi' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), s ? h('div', { class: 's' }, s) : null, extra || null);
+      const active = o.group ? o.group.active : null, st = o.settings;
+      $('#nl-kpis').replaceChildren(
+        kpi('Public subscriptions', o.enabled && st.subscriptions ? 'On' : 'Off', o.enabled ? (st.automation ? 'Automatic article emails on' : 'Automatic article emails off') : 'Backend switched off'),
+        kpi('Active subscribers', active === null ? '—' : fmt(active), `of ${fmt(o.limits.subscribers)} (free plan)`, active === null ? null : meter(active, o.limits.subscribers)),
+        kpi('Emails this month (estimate)', fmt(o.usage.total), `${fmt(o.usage.remaining)} of ${fmt(o.limits.emails)} left · ${o.usage.month} UTC`, meter(o.usage.total, o.limits.emails)),
+        kpi('Confirmations today', fmt(o.usage.confirmationsToday), `daily cap ${fmt(o.limits.dailyConfirmations)} (UTC)`),
+        kpi('Unsubscribed / bounced', o.group ? `${fmt(o.group.unsubscribed)} / ${fmt(o.group.bounced)}` : '—', 'in the production group'),
+        kpi('Confirmed sign-ups', fmt(o.consents), 'consent records (hashed)'));
+      const warn = o.warnings || [];
+      const b = $('#nl-badge'); b.hidden = !warn.length; b.textContent = warn.length ? String(warn.length) : ''; b.setAttribute('aria-label', `${warn.length} warnings`);
+      $('#nl-warnings').replaceChildren(warn.length ? h('div', { class: 'warnings', role: 'list' }, warn.map(w => h('div', { class: 'warning', role: 'listitem' }, '⚠ ', w))) : '');
+      $('#nl-subs').checked = !!st.subscriptions; $('#nl-automation').checked = !!st.automation;
+      const sel = $('#nl-group');
+      sel.replaceChildren(h('option', { value: '' }, o.groups.length ? 'Select a group…' : 'No groups found'),
+        ...o.groups.filter(g => g.id !== st.testGroupId).map(g => h('option', { value: g.id }, `${g.title} (id ${g.id}, ${fmt(g.active)} active)`)));
+      sel.value = st.groupId || '';
+      $('#nl-testgroup-state').textContent = o.testGroup ? `Test group: ${o.testGroup.title} (id ${o.testGroup.id}), ${fmt(o.testGroup.active)} active member${o.testGroup.active === 1 ? '' : 's'}.` : st.testGroupId ? 'Test group: configured id not found.' : 'Test group: not set up.';
+      const addr = $('#nl-address');
+      addr.value = o.configured.addressSource === 'sender' ? 'sender' : 'none';
+      addr.disabled = $('#nl-address-save').disabled = o.configured.addressSource === 'secret';
+      $('#nl-unsub-tag').replaceChildren(...st.unsubscribeTags.map(t => h('option', { value: t }, t)));
+      $('#nl-unsub-tag').value = st.unsubscribeTag;
+      const c = o.configured, yes = v => (v ? h('span', { class: 'ok' }, '✓ set') : h('span', { class: 'bad' }, '✗ missing'));
+      $('#nl-config').replaceChildren(h('dl', { class: 'health' },
+        h('dt', {}, 'Sender'), h('dd', {}, `${c.fromName || '—'} <${c.fromEmail || '—'}>`),
+        h('dt', {}, 'Postal address'), h('dd', {}, c.addressSource === 'none' ? h('span', { class: 'bad' }, ADDRESS_LABEL.none) : ADDRESS_LABEL[c.addressSource] + (c.addressSource === 'sender' ? ` · ${c.addressTag}` : '')),
+        h('dt', {}, 'Deploy webhook secret'), h('dd', {}, yes(c.publishSecret)),
+        h('dt', {}, 'History recorded'), h('dd', {}, o.baselineDone ? 'yes' : 'not yet (the first check records existing articles without sending)'),
+        h('dt', {}, 'Email estimate'), h('dd', {}, `confirmation ${fmt(o.usage.byKind.confirmation)} · welcome ${fmt(o.usage.byKind.welcome)} · test ${fmt(o.usage.byKind.test)} · campaign ${fmt(o.usage.byKind.campaign)}`)));
+      $('#nl-health').replaceChildren(h('dl', { class: 'health' },
+        h('dt', {}, 'Backend switch'), h('dd', {}, c.enabledFlag ? h('span', { class: 'ok' }, '✓ on') : h('span', { class: 'bad' }, 'off (NEWSLETTER_ENABLED)')),
+        h('dt', {}, 'API token'), h('dd', {}, yes(c.apiToken)),
+        h('dt', {}, 'Link secret'), h('dd', {}, yes(c.linkSecret)),
+        h('dt', {}, 'Sender.net API'), h('dd', {}, !c.apiToken ? '—' : o.api.ok ? h('span', { class: 'ok' }, `✓ reachable (${o.api.ms} ms)`) : h('span', { class: 'bad' }, o.api.error || 'failed')),
+        h('dt', {}, 'Production group'), h('dd', {}, o.group ? `${o.group.title} (id ${o.group.id})` : st.groupId ? h('span', { class: 'bad' }, 'selected id not found') : h('span', { class: 'bad' }, 'not selected')),
+        h('dt', {}, 'Test group'), h('dd', {}, o.testGroup ? `${o.testGroup.title} (id ${o.testGroup.id})` : 'not set up'),
+        h('dt', {}, 'Last background error'), h('dd', {}, o.lastError || 'none')),
+        o.groups.length ? h('div', {}, h('p', { class: 'small muted' }, 'Groups in the Sender.net account:'),
+          table(['Group', 'Id', 'Active', 'Unsubscribed', 'Bounced'], o.groups.map(g => [g.title, g.id, fmt(g.active), fmt(g.unsubscribed), fmt(g.bounced)]), [2, 3, 4])) : '');
+      $('#nl-articles').replaceChildren(o.articles.length ? table(['Article', 'Status', 'Recipients', 'Found', 'Note', ''], o.articles.map(a => [
+        h('a', { href: a.url, target: '_blank', rel: 'noopener' }, a.title),
+        h('span', { class: 'pill ' + a.status }, NL_STATUS[a.status] || a.status),
+        a.recipients === null ? '—' : fmt(a.recipients),
+        when(a.seenAt) + (a.sentAt ? ` · sent ${when(a.sentAt)}` : ''),
+        a.note || '',
+        ['held', 'failed', 'queued'].includes(a.status) ? h('div', { class: 'row-actions' },
+          h('button', { type: 'button', onclick: () => previewArticle(a.id) }, 'Preview'),
+          h('button', { type: 'button', onclick: () => articleAct(a, 'send') }, 'Send now'),
+          h('button', { type: 'button', class: 'danger', onclick: () => articleAct(a, 'skip') }, 'Skip')) : '']), [2])
+        : empty(o.baselineDone ? 'No new articles since the newsletter started.' : 'The first check will record existing articles as history (nothing is sent).'));
+      $('#nl-runs').replaceChildren(o.runs.length ? table(['Started', 'Trigger', 'Result'], o.runs.map(r => [when(r.startedAt), r.trigger + (r.ref ? ` ${r.ref.slice(0, 7)}` : ''),
+        r.result ? (r.result.message || `new ${r.result.discovered}, sent ${r.result.sent.length}, held ${r.result.held}, failed ${r.result.failed.length}${r.result.paused ? `, paused: ${r.result.paused}` : ''}`) : 'running or interrupted'])) : empty('No runs yet.'));
+      $('#nl-notes').replaceChildren(...o.notes.map(n => h('li', {}, n)));
+      const L = o.links;
+      $('#nl-links').replaceChildren('Sender.net: ', ...[['Dashboard', L.dashboard], ['API tokens', L.apiTokens], ['API documentation', L.apiDocs], ['Free plan limits', L.freePlan], ['Tracking settings', L.tracking], ['Compliance', L.compliance]]
+        .flatMap(([t, u], i) => [i ? ' · ' : '', h('a', { href: u, target: '_blank', rel: 'noopener' }, t)]));
+      if (!$('#nl-article').dataset.loaded) loadArticleOptions();
+      if (c.apiToken && st.groupId) loadSubscribers();
+      else $('#nl-subscribers').replaceChildren(empty('Select the production subscriber group to list subscribers.'));
+      if (c.apiToken) loadCampaigns(); else $('#nl-campaigns').replaceChildren(empty('SENDER_API_TOKEN is not set.'));
+    } catch (e) { fail(e); }
+  }
+  async function loadArticleOptions() {
+    try {
+      const r = await api('newsletter/articles');
+      $('#nl-article').append(...r.items.slice(0, 40).map(i => h('option', { value: i.id }, i.title)));
+      $('#nl-article').dataset.loaded = '1';
+    } catch {}
+  }
+  async function setSetting(key, value, done) {
+    try { await api('newsletter/settings', { method: 'POST', body: { key, value } }); say(done); loadNewsletter(); }
+    catch (e) { fail(e); loadNewsletter(); }
+  }
+  async function articleAct(a, action) {
+    if (action === 'send' && !confirm(`Send "${a.title}" to all active subscribers now?\n\nThis sends a real email campaign and cannot be undone.`)) return;
+    if (action === 'skip' && !confirm(`Skip "${a.title}"? It will never be emailed.`)) return;
+    try {
+      const r = await api('newsletter/articles/action', { method: 'POST', body: { id: a.id, action } });
+      say(action === 'skip' ? 'Skipped.' : r.result && r.result.sent.length ? 'Campaign sent.' : `Not sent: ${(r.result && (r.result.paused || (r.result.failed.length ? 'failed, see the note' : 'nothing to send'))) || 'see the note'}.`);
+      loadNewsletter();
+    } catch (e) { fail(e); }
+  }
+  $('#nl-subs').addEventListener('change', e => {
+    const on = e.target.checked;
+    if (on && !confirm('Turn on public subscriptions?\n\nThe sign-up form on the website starts accepting addresses and sends confirmation emails.')) { e.target.checked = false; return; }
+    setSetting('subscriptions', on, on ? 'Public subscriptions are on.' : 'Public subscriptions are off.');
+  });
+  $('#nl-automation').addEventListener('change', e => {
+    const on = e.target.checked;
+    if (on && !confirm('Turn on automatic new-article emails?\n\nFrom now on, every new article is emailed to all active subscribers after it is deployed.')) { e.target.checked = false; return; }
+    setSetting('automation', on, on ? 'Automatic article emails are on.' : 'Automatic article emails are off.');
+  });
+  $('#nl-group-save').addEventListener('click', () => {
+    const v = $('#nl-group').value;
+    if (!v) return say('Select a group first.', true);
+    if (!confirm(`Use "${$('#nl-group').selectedOptions[0].textContent}" as the production subscriber group?\n\nConfirmed subscribers are added to it and article campaigns are sent to it.`)) return;
+    setSetting('group_id', v, 'Production group saved.');
+  });
+  $('#nl-testgroup-btn').addEventListener('click', async () => {
+    if (!confirm('Set up the isolated test group?\n\nThe group is found or created in Sender.net and contains only your own signed-in address. No email is sent.')) return;
+    try { const r = await api('newsletter/test-group', { method: 'POST', body: {} }); say(`Test group ready: ${r.group.title} (id ${r.group.id})${r.created ? ', created' : ''}; member ${r.member}.`); loadNewsletter(); }
+    catch (e) { fail(e); }
+  });
+  $('#nl-address-save').addEventListener('click', () => {
+    const v = $('#nl-address').value;
+    if (v === 'sender' && !confirm('Use the postal address from your Sender.net Company info?\n\nSender.net inserts it in the footer of every campaign; every recipient sees it. Check that Account settings → Company info holds the address you want to show, then verify it with a test campaign.')) return;
+    setSetting('address_source', v, 'Postal address source saved.');
+  });
+  $('#nl-unsub-save').addEventListener('click', () => setSetting('unsubscribe_tag', $('#nl-unsub-tag').value, 'Unsubscribe merge tag saved.'));
+  $('#nl-refresh').addEventListener('click', loadNewsletter);
+  $('#nl-run').addEventListener('click', async () => {
+    try {
+      const r = await api('newsletter/run', { method: 'POST', body: {} });
+      say(r.message || `Checked: ${r.discovered} new, ${r.sent.length} sent, ${r.held} waiting, ${r.skipped} skipped${r.notReachable ? `, ${r.notReachable} not reachable yet` : ''}${r.paused ? `; paused: ${r.paused}` : ''}.`);
+      loadNewsletter();
+    } catch (e) { fail(e); }
+  });
+  async function loadSubscribers() {
+    try {
+      const q = state.nlQuery, s = $('#nl-status').value;
+      const r = await api(q ? `newsletter/subscribers?email=${encodeURIComponent(q)}` : `newsletter/subscribers?page=${state.nlPage}&limit=25${s ? '&status=' + s : ''}`);
+      const rows = r.items.map(x => [x.email, h('span', { class: 'pill ' + x.status }, x.status.replace('_', ' ')), when(x.created), x.unsubscribedAt ? when(x.unsubscribedAt) : x.bouncedAt ? 'bounced ' + when(x.bouncedAt) : '',
+        h('div', { class: 'row-actions' },
+          x.status === 'active' ? h('button', { type: 'button', onclick: () => subAct(x.email, 'unsubscribe') }, 'Unsubscribe') : null,
+          h('button', { type: 'button', class: 'danger', onclick: () => subAct(x.email, 'delete') }, 'Delete'))]);
+      $('#nl-subscribers').replaceChildren(rows.length ? table(['Email', 'Status', 'Subscribed', 'Unsubscribed / bounced', ''], rows) : empty(q ? 'No subscriber with this address.' : r.filtered ? 'No subscriber with this status on this page.' : 'No subscribers yet.'),
+        q ? '' : h('div', { class: 'pager' }, `Page ${r.page} of ${r.pages} · ${fmt(r.total)} in the group`,
+          h('button', { type: 'button', class: 'btn', disabled: r.page <= 1, onclick: () => { state.nlPage--; loadSubscribers(); } }, '← Previous'),
+          h('button', { type: 'button', class: 'btn', disabled: r.page >= r.pages, onclick: () => { state.nlPage++; loadSubscribers(); } }, 'Next →')));
+    } catch (e) { $('#nl-subscribers').replaceChildren(empty(e.message)); }
+  }
+  async function subAct(email, action) {
+    const msg = action === 'delete' ? `Delete ${email} from Sender.net?\n\nThis removes the contact and its history and deletes the consent record. It cannot be undone.` : `Unsubscribe ${email}?\n\nThey will stop receiving newsletter emails. They can only come back by subscribing and confirming again.`;
+    if (!confirm(msg)) return;
+    try { const r = await api('newsletter/subscribers/action', { method: 'POST', body: { email, action } }); say(action === 'delete' ? `Deleted. ${r.note || ''}` : 'Unsubscribed.'); loadSubscribers(); }
+    catch (e) { fail(e); }
+  }
+  $('#nl-search-form').addEventListener('submit', e => { e.preventDefault(); state.nlQuery = $('#nl-q').value.trim(); state.nlPage = 1; loadSubscribers(); });
+  $('#nl-clear').addEventListener('click', () => { $('#nl-q').value = ''; state.nlQuery = ''; state.nlPage = 1; loadSubscribers(); });
+  $('#nl-status').addEventListener('change', () => {
+    const s = $('#nl-status').value;
+    $('#nl-export').href = 'api/newsletter/subscribers.csv' + (s ? '?status=' + s : '');
+    state.nlPage = 1; if (!state.nlQuery) loadSubscribers();
+  });
+  async function loadCampaigns() {
+    try {
+      const r = await api(`newsletter/campaigns?page=${state.nlCampPage}`);
+      const body = h('tbody');
+      const KIND = { article: 'article', test: 'test', other: 'other' };
+      for (const c of r.items) {
+        const tr = h('tr', {}, ...[c.subject || c.title, KIND[c.kind] || '', h('span', { class: 'pill ' + String(c.status).toLowerCase() }, c.status), c.sentAt ? when(c.sentAt) : c.scheduledAt ? 'scheduled ' + when(c.scheduledAt) : '—',
+          fmt(c.recipients), fmt(c.sent), fmt(c.opens), fmt(c.clicks), fmt(c.bounces),
+          h('button', { type: 'button', class: 'btn', onclick: async ev => {
+            ev.target.disabled = true;
+            try {
+              const s = await api(`newsletter/campaigns/${encodeURIComponent(c.id)}/stats`);
+              tr.after(h('tr', { class: 'stats-row' }, h('td', { colspan: '10' }, `Recipients ${fmt(s.recipients)} · sent ${fmt(s.sent)} · opens ${fmt(s.opens)} · clicks ${fmt(s.clicks)} · hard bounces ${fmt(s.hardBounces)} · soft bounces ${fmt(s.softBounces)} · unsubscribes ${fmt(s.unsubscribes)} · spam complaints ${fmt(s.complaints)}`)));
+            } catch (e) { fail(e); ev.target.disabled = false; }
+          } }, 'Details')].map((v, i) => h('td', { class: i >= 4 && i <= 8 ? 'num' : null }, v)));
+        body.append(tr);
+      }
+      $('#nl-campaigns').replaceChildren(r.items.length ? h('div', { class: 'table-wrap' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Campaign', 'Type', 'Status', 'Sent', 'Recipients', 'Sent count', 'Opens', 'Clicks', 'Bounces', ''].map((t, i) => h('th', { scope: 'col', class: i >= 4 && i <= 8 ? 'num' : null }, t)))), body)) : empty('No campaigns yet.'),
+        h('p', { class: 'small muted' }, 'Sender.net figures. Sender.net does not confirm delivery, so no delivered figure is shown. Opens and clicks stay empty when tracking is off.'),
+        r.pages > 1 ? h('div', { class: 'pager' }, `Page ${r.page} of ${r.pages}`,
+          h('button', { type: 'button', class: 'btn', disabled: r.page <= 1, onclick: () => { state.nlCampPage--; loadCampaigns(); } }, '← Previous'),
+          h('button', { type: 'button', class: 'btn', disabled: r.page >= r.pages, onclick: () => { state.nlCampPage++; loadCampaigns(); } }, 'Next →')) : '');
+    } catch (e) { $('#nl-campaigns').replaceChildren(empty(e.message)); }
+  }
+  const tplQuery = () => { const t = $('#nl-template').value, a = $('#nl-article').value; return { t, a }; };
+  $('#nl-template').addEventListener('change', () => { $('#nl-article').disabled = $('#nl-template').value !== 'article'; });
+  async function showPreview(t, a) {
+    try {
+      const qs = `template=${t}${t === 'article' && a ? '&article=' + encodeURIComponent(a) : ''}`;
+      const r = await api(`newsletter/preview?${qs}`);
+      $('#nl-subject').textContent = r.subject; $('#nl-preheader').textContent = r.preheader;
+      $('#nl-text').textContent = r.text;
+      $('#nl-open').href = `api/newsletter/preview.html?${qs}`;
+      $('#nl-preview').hidden = false;
+      $('#nl-preview').scrollIntoView({ block: 'nearest' });
+    } catch (e) { fail(e); }
+  }
+  function previewArticle(id) {
+    $('#nl-template').value = 'article'; $('#nl-article').disabled = false;
+    if (![...$('#nl-article').options].some(o => o.value === id)) $('#nl-article').append(h('option', { value: id }, id));
+    $('#nl-article').value = id;
+    showPreview('article', id);
+  }
+  $('#nl-preview-btn').addEventListener('click', () => { const { t, a } = tplQuery(); showPreview(t, a); });
+  $('#nl-test-btn').addEventListener('click', async () => {
+    const { t, a } = tplQuery();
+    if (!confirm('Send a test of this template to your own signed-in address?\n\nIt counts toward the monthly email allowance.')) return;
+    try { const r = await api('newsletter/test', { method: 'POST', body: { template: t, article: t === 'article' && a ? a : undefined } }); say(`Test email sent to ${r.to}.`); }
+    catch (e) { fail(e); }
+  });
+  $('#nl-testcamp-btn').addEventListener('click', async () => {
+    const a = $('#nl-article').value;
+    if (!confirm('Send a real Sender.net test campaign of the new-article email to the isolated test group?\n\nOnly the test group (your own address) receives it. It counts toward the monthly allowance.')) return;
+    try {
+      const r = await api('newsletter/test-campaign', { method: 'POST', body: { article: a || undefined } });
+      say(`Test campaign ${r.campaignId} sent to ${r.recipients} test recipient${r.recipients === 1 ? '' : 's'} (unsubscribe tag ${r.unsubscribeTag}). Check the email's unsubscribe link and footer.`);
+      loadNewsletter();
+    } catch (e) { fail(e); }
+  });
+
   // ---- start ----
   (async () => {
     try {
@@ -403,7 +625,7 @@
       state.csrf = s.csrf;
       $('#who').textContent = s.email + (s.environment !== 'production' ? ` · ${s.environment}` : '');
       const initial = (location.hash || '').slice(1);
-      showTab(['overview', 'analytics', 'moderation', 'feedback', 'content', 'audit'].includes(initial) ? initial : 'overview');
+      showTab(['overview', 'analytics', 'moderation', 'feedback', 'content', 'newsletter', 'audit'].includes(initial) ? initial : 'overview');
     } catch (e) {
       fail(e);
       for (const p of $$('.panel')) p.hidden = true;

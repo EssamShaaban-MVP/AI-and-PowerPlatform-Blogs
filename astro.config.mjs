@@ -28,9 +28,10 @@ for (const p of patternCatalog) {
 export default defineConfig({
   site: 'https://essamshaaban.com',
   base: '/',
-  // Pages marked `soon` in src/data/nav.ts are not open yet: keep them out of the sitemap.
+  // Pages marked `soon` in src/data/nav.ts are not open yet: keep them out of the sitemap. The newsletter confirm /
+  // unsubscribe pages (noindex, opened only from email links) are never listed either.
   integrations: [sitemap({
-    filter: (page) => !soonPaths.some((p) => new URL(page).pathname.endsWith(p)),
+    filter: (page) => !soonPaths.some((p) => new URL(page).pathname.endsWith(p)) && !new URL(page).pathname.startsWith('/newsletter/'),
     serialize: (item) => {
       const day = lastmod.get(new URL(item.url).pathname);
       return day ? { ...item, lastmod: day } : item;

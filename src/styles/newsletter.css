@@ -1,0 +1,76 @@
+/* Newsletter sign-up (NewsletterSignup.astro) and the confirm / unsubscribe pages. Uses the site's semantic tokens
+   (--line, --text-1/2/3, --card-a/b, --cyan, --bg-0 and the editorial --ed-* tokens), so the dark and light themes
+   follow automatically. No pop-ups, no animation beyond the loading spinner (off with reduced motion). */
+.nl{--nl-accent:var(--ed-accent,#4cb8ff);--nl-err:#ff8a9b}
+:root[data-theme="light"] .nl,:root[data-theme="light"] .nl-page{--nl-accent:var(--ed-accent,#0067b8);--nl-err:#b3261e}
+.nl-sr,.nl-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.nl-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 48px;align-items:center}
+.nl-copy{display:flex;gap:16px;align-items:flex-start}
+.nl-ico,.nl-done-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card-b);color:var(--nl-accent)}
+.nl-eyebrow{display:block;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--nl-accent);margin-bottom:6px}
+.nl-title{margin:0 0 8px;font-size:clamp(22px,2.6vw,30px);line-height:1.2;color:var(--text-1)}
+.nl-text{margin:0;color:var(--text-2);font-size:15px;line-height:1.65}
+.nl-row{display:flex;gap:10px;align-items:stretch}
+.nl-input{flex:1;min-width:0;min-height:48px;font:inherit;font-size:16px;color:var(--text-1);background:var(--bg-0,#070d1a);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.nl-input::placeholder{color:var(--text-3)}
+.nl-input:focus{outline:2px solid var(--nl-accent);outline-offset:1px;border-color:var(--nl-accent)}
+.nl-input[aria-invalid="true"]{border-color:var(--nl-err)}
+.nl-btn{min-height:48px;padding:0 22px;font-size:14px;gap:10px;white-space:nowrap}
+.nl-btn:focus-visible{outline:2px solid var(--nl-accent);outline-offset:2px}
+.nl-btn:disabled{opacity:.75;cursor:progress;transform:none}
+.nl-spin{display:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:nl-spin .8s linear infinite}
+.nl-form[aria-busy="true"] .nl-spin{display:inline-block}
+@keyframes nl-spin{to{transform:rotate(360deg)}}
+.nl-err{margin:8px 0 0;color:var(--nl-err);font-size:14px;font-weight:600}
+.nl-err:empty{display:none}
+.nl-fine{margin:10px 0 0;font-size:13px;color:var(--text-3)}
+.nl-fine a{color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.nl-fine a:hover{color:var(--text-1)}
+.nl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.nl-turnstile:empty{display:none}
+.nl-turnstile{margin-top:10px}
+.nl-done{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card-b)}
+.nl-done[hidden]{display:none}
+.nl-done:focus{outline:none}
+.nl-done:focus-visible{outline:2px solid var(--nl-accent);outline-offset:2px}
+.nl-done p{margin:0;color:var(--text-2);font-size:15px;line-height:1.6}
+.nl-done strong{display:block;color:var(--text-1);margin-bottom:2px}
+.nl-done-ico{color:#3ecf8e}
+:root[data-theme="light"] .nl-done-ico{color:#13804f}
+
+/* Homepage band and end-of-article card */
+.nl-section{margin-top:clamp(56px,7vw,96px);margin-bottom:clamp(56px,7vw,96px)}
+.nl-section .nl-inner,.nl-article .nl-inner{border:1px solid var(--line);border-radius:var(--ed-radius,24px);background:linear-gradient(180deg,var(--card-a),var(--card-b));padding:clamp(22px,4vw,44px)}
+.nl-article{max-width:860px;margin-top:48px;margin-bottom:8px}
+.nl-article .nl-inner{grid-template-columns:1fr;border-radius:var(--r-card,16px);padding:clamp(20px,3vw,30px)}
+.nl-article .nl-title{font-size:clamp(21px,2.4vw,26px)}
+
+/* Compact footer row */
+.nl-footer{border-bottom:1px solid var(--line);padding-block:clamp(22px,3vw,30px)}
+.nl-footer .nl-inner{gap:14px 40px}
+.nl-footer .nl-ico{width:38px;height:38px;border-radius:10px}
+.nl-footer .nl-title{font-size:18px;margin-bottom:4px}
+.nl-footer .nl-text{font-size:13.5px;line-height:1.55}
+.nl-footer .nl-input,.nl-footer .nl-btn{min-height:44px}
+.nl-footer .nl-fine{font-size:12.5px}
+
+@media (max-width:860px){.nl-inner{grid-template-columns:1fr}}
+@media (max-width:520px){.nl-row{flex-direction:column}.nl-btn{width:100%}.nl-copy{gap:12px}.nl-ico{width:38px;height:38px}}
+@media (prefers-reduced-motion:reduce){.nl-spin{animation:none;border-right-color:currentColor;opacity:.6}}
+@media (forced-colors:active){.nl-input,.nl-done,.nl-section .nl-inner,.nl-article .nl-inner{border:1px solid CanvasText}.nl-btn{border:1px solid ButtonText}}
+
+/* Confirm / unsubscribe pages */
+.nl-page{max-width:640px;margin:clamp(48px,8vw,110px) auto;text-align:left}
+.nl-page .nl-card{border:1px solid var(--line);border-radius:var(--ed-radius,24px);background:linear-gradient(180deg,var(--card-a),var(--card-b));padding:clamp(24px,4vw,40px)}
+.nl-page h1{font-size:clamp(28px,4vw,38px);line-height:1.2;margin:14px 0 12px;color:var(--text-1)}
+.nl-page p{color:var(--text-2);font-size:16px;line-height:1.65}
+.nl-page .nl-go{margin-top:8px}
+.nl-page .nl-go:disabled{opacity:.7;cursor:progress}
+.nl-result{margin-top:6px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg-0,#070d1a);color:var(--text-2)}
+.nl-result[hidden]{display:none}
+.nl-result strong{display:block;color:var(--text-1);margin-bottom:2px}
+.nl-result[data-kind="ok"]{border-color:#3ecf8e80}
+.nl-result[data-kind="error"]{border-color:var(--nl-err,#ff8a9b)}
+.nl-result:focus{outline:none}
+.nl-page .nl-links{margin-top:22px;font-size:14px}
+.nl-page .nl-links a{color:var(--text-2);text-decoration:underline;text-underline-offset:3px}

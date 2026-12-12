@@ -5,6 +5,7 @@ import { requireAdmin, requireCsrf, csrfToken, type Admin } from './access';
 import { recomputeComments } from './public';
 import { syncContent } from './sync';
 import { newsletterEnabled } from './newsletter';
+import { handleNewsletterAdmin } from './newsletter-admin';
 import {
   type Env, HttpError, json, readJson, dateRange, nowIso, dayOf, isCommentId, isContentId, cleanText, charLength,
   newCommentId, visitorLabel, csv, csvResponse,
@@ -421,5 +422,7 @@ export async function handleAdminApi(req: Request, env: Env, path: string, url: 
     const dismiss = path.match(/^\/api\/comments\/([^/]+)\/dismiss-reports$/);
     if (dismiss && isCommentId(dismiss[1])) return dismissReports(env, admin, dismiss[1]);
   }
+  const nl = await handleNewsletterAdmin(req, env, admin, path, url);
+  if (nl) return nl;
   throw new HttpError(404, 'not_found');
 }

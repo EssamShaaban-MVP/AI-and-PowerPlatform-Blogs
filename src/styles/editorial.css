@@ -208,6 +208,9 @@
 .contact-way:hover{transform:none;background:var(--ed-ghost-hover);border-color:var(--ed-ink)}
 .contact-way.is-primary{background:var(--ed-btn-bg);color:var(--ed-btn-ink);border-color:var(--ed-btn-bg);box-shadow:none}
 .contact-way.is-primary:hover{background:var(--ed-btn-hover);border-color:var(--ed-btn-hover)}
+/* The contact band sits inside .footer, whose `.footer a:hover` link colour (0,2,1) would otherwise recolour the buttons' text on hover. */
+.contact-ways .contact-way:hover,.contact-ways .contact-way:focus-visible{color:var(--ed-ink)}
+.contact-ways .contact-way.is-primary:hover,.contact-ways .contact-way.is-primary:focus-visible{color:var(--ed-btn-ink)}
 .contact-way-icon,.contact-way.is-primary .contact-way-icon,.contact-way.is-primary .contact-way-icon.is-glyph{width:auto;height:auto;border-radius:0;background:none;color:inherit}
 .contact-way-text strong{font-size:15px;font-weight:600}
 @media(max-width:560px){.contact-ways{grid-template-columns:1fr}}

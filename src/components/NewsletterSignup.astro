@@ -1,0 +1,50 @@
+---
+// Newsletter sign-up (Sender.net through the engagement Worker, with double opt-in). Three placements:
+//   variant="section"  homepage band       variant="article"  end of every article       variant="footer"  compact, site footer
+// Renders nothing while the newsletter is disabled (src/data/newsletter.ts). No pop-ups: the form is always in-page.
+// Cloudflare Turnstile loads only when the visitor starts using the form.
+import { newsletter } from '../data/newsletter';
+import nlCssUrl from '../styles/newsletter.css?url';
+interface Props { variant: 'section' | 'article' | 'footer'; id?: string }
+const { variant, id = `newsletter-${variant}` } = Astro.props;
+const uid = id.replace(/[^a-z0-9-]/gi, '');
+const source = variant === 'section' ? 'home' : variant;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const firstOnPage = !Astro.locals.newsletterAssetsRendered;
+Astro.locals.newsletterAssetsRendered = true;
+---
+{newsletter.enabled && (
+  <>
+    {firstOnPage && <link rel="stylesheet" href={nlCssUrl} />}
+    <section class={`nl nl-${variant}${variant === 'footer' ? '' : ' container'}`} id={id} aria-labelledby={`${uid}-title`} data-nl data-nl-api={newsletter.apiBase} data-sitekey={newsletter.turnstileSiteKey} data-source={source}>
+      <div class="nl-inner">
+        <div class="nl-copy">
+          <span class="nl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+          <div>
+            {variant !== 'footer' && <span class="nl-eyebrow">Newsletter</span>}
+            <h2 id={`${uid}-title`} class="nl-title">{newsletter.heading}</h2>
+            <p class="nl-text">{newsletter.text}</p>
+          </div>
+        </div>
+        <div class="nl-action">
+          <form class="nl-form" data-nl-form novalidate aria-describedby={`${uid}-fine`}>
+            <div class="nl-row">
+              <label class="nl-label" for={`${uid}-email`}>Email address</label>
+              <input class="nl-input" id={`${uid}-email`} name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" required maxlength="254" placeholder="you@example.com" aria-describedby={`${uid}-err`} />
+              <button type="submit" class="button button-primary nl-btn"><span class="nl-btn-label">Subscribe</span><span class="nl-spin" aria-hidden="true"></span></button>
+            </div>
+            <div class="nl-hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+            <p class="nl-err" id={`${uid}-err`} data-nl-err aria-live="polite"></p>
+            <div class="nl-turnstile" data-nl-turnstile></div>
+            <p class="nl-fine" id={`${uid}-fine`}>{newsletter.fineprint} <a href={base + newsletter.privacyPath}>Privacy Notice</a></p>
+          </form>
+          <div class="nl-done" data-nl-done tabindex="-1" hidden>
+            <span class="nl-done-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <p><strong>Almost there. Please check your inbox.</strong> Unless this address is already subscribed, you'll receive an email with a link to confirm your subscription within a few minutes. Not there? Check your spam or promotions folder.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <script>import '../lib/newsletter-client';</script>
+  </>
+)}

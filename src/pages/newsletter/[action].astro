@@ -1,0 +1,47 @@
+---
+// Newsletter confirm / unsubscribe pages, opened from the links in newsletter emails:
+//   /newsletter/confirm/#t=<signed token>       double opt-in confirmation (email 1)
+//   /newsletter/unsubscribe/#t=<signed token>   unsubscribe (welcome email; article emails use Sender.net's own link)
+// The token is in the URL fragment, so it never reaches the web server, and the action needs a button press, so email
+// link scanners that open URLs cannot subscribe or unsubscribe anyone. Not indexed. Built whenever the engagement system
+// is on, independently of the sign-up form (src/data/newsletter.ts), so unsubscribing always works.
+import Base from '../../layouts/Base.astro';
+import { newsletter } from '../../data/newsletter';
+import nlCssUrl from '../../styles/newsletter.css?url';
+
+const PAGES = {
+  confirm: {
+    title: 'Confirm your subscription',
+    description: 'Confirm your subscription to new articles from Essam Shaaban.',
+    intro: 'Press the button to confirm that you want to receive an email when a new article on Power Platform, Agentic AI and solution architecture is published.',
+    button: 'Confirm subscription',
+  },
+  unsubscribe: {
+    title: 'Unsubscribe from the newsletter',
+    description: 'Unsubscribe from new-article emails from Essam Shaaban.',
+    intro: 'Press the button to stop receiving newsletter emails. You can subscribe again at any time.',
+    button: 'Unsubscribe',
+  },
+} as const;
+export function getStaticPaths() {
+  return newsletter.pagesEnabled ? (['confirm', 'unsubscribe'] as const).map(action => ({ params: { action } })) : [];
+}
+const action = Astro.params.action as keyof typeof PAGES;
+const page = PAGES[action];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title={`${page.title} | Essam Shaaban`} description={page.description} noindex contact={false} newsletterFooter={false}>
+  <link rel="stylesheet" href={nlCssUrl} />
+  <section class="container nl-page" data-nl-action={action} data-nl-api={newsletter.apiBase}>
+    <div class="nl-card">
+      <span class="nl-eyebrow">Newsletter</span>
+      <h1>{page.title}</h1>
+      <p data-nl-intro>{page.intro}</p>
+      <button type="button" class="button button-primary nl-go" data-nl-go disabled>{page.button}</button>
+      <p class="nl-result" data-nl-result tabindex="-1" role="status" aria-live="polite" hidden></p>
+      <noscript><p>This page needs JavaScript. Please enable JavaScript and open the link again.</p></noscript>
+      <p class="nl-links"><a href={base + '/blog/'}>Browse the articles</a> · <a href={base + newsletter.privacyPath}>Privacy Notice</a></p>
+    </div>
+  </section>
+  <script>import '../../lib/newsletter-client';</script>
+</Base>

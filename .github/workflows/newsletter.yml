@@ -1,0 +1,40 @@
+name: Newsletter
+
+# Announces NEW articles to newsletter subscribers after a successful production deployment.
+# The workflow only waits for the deployed build and calls the engagement Worker's signed webhook; every decision
+# (which articles are new, drafts and tools excluded, no historical or duplicate sends, free-plan quota checks,
+# automation on/off) is made by the Worker (engagement/src/newsletter-publish.ts). See engagement/README.md.
+# Without the NEWSLETTER_PUBLISH_SECRET repository secret the job does nothing.
+on:
+  workflow_run:
+    workflows: ["Deploy Astro to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+# One run at a time and never cancelled mid-run; the Worker also claims each article atomically.
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # check out the notify script
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          sparse-checkout: scripts/newsletter
+          persist-credentials: false
+
+      - name: Notify the engagement Worker
+        env:
+          NEWSLETTER_PUBLISH_SECRET: ${{ secrets.NEWSLETTER_PUBLISH_SECRET }}
+          DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/newsletter/notify.mjs

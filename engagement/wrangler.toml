@@ -53,7 +53,19 @@ ACCESS_AUD = "9286fadca5f7b4ee7648f80c8775826d28fe4adf50784474d22931c89e0b259a" 
 AUTHOR_NAME = "Essam Shaaban"
 TURNSTILE_HOSTNAMES = "essamshaaban.com"
 RETENTION_DAYS = "395"                                   # individual view events; daily totals are kept
-NEWSLETTER_ENABLED = "false"                             # Sender.net integration is prepared but disabled
+NEWSLETTER_ENABLED = "true"                              # master switch (kill switch). Public sign-ups and automatic
+                                                         # campaigns have their own switches in the admin portal (off by default)
+SENDER_GROUP_ID = ""                                     # optional fallback; the production group is selected in the admin portal
+NEWSLETTER_FROM_EMAIL = "newsletter@essamshaaban.com"    # sender on the authenticated domain in Sender.net
+NEWSLETTER_FROM_NAME = "Essam Shaaban"
+NEWSLETTER_UNSUBSCRIBE_TAG = "{{unsubscribe_link}}"      # default Sender.net merge tag; switchable in the admin portal
+NEWSLETTER_ADDRESS_TAG = "{{ account.address }}"         # Sender.net merge tag for the Company info postal address
+NEWSLETTER_SITE_URL = "https://essamshaaban.com"
+NEWSLETTER_FEED_URL = "https://essamshaaban.com/newsletter-feed.json"
+NEWSLETTER_SUBSCRIBER_LIMIT = "2500"                     # Sender.net Free Forever plan
+NEWSLETTER_EMAIL_LIMIT = "15000"                         # emails per month on the free plan
+NEWSLETTER_EMAIL_RESERVE = "300"                         # kept free for confirmation/welcome emails
+NEWSLETTER_DAILY_CONFIRMATIONS = "100"                   # global cap on confirmation emails per UTC day
 
 # Secrets (never in this file or in GitHub). Set with `npx wrangler secret put <NAME>`:
 #   VISITOR_SALT      random 32+ bytes; keys the pseudonymous browser hashes
@@ -61,5 +73,8 @@ NEWSLETTER_ENABLED = "false"                             # Sender.net integratio
 #   CSRF_SECRET       random 32+ bytes; signs admin CSRF tokens
 #   TURNSTILE_SECRET  Turnstile widget secret key
 #   ADMIN_EMAILS      comma-separated administrator email addresses (must match the Access policy)
-#   SENDER_API_TOKEN  (optional, only when the newsletter is enabled later)
+#   SENDER_API_TOKEN  Sender.net API access token (newsletter)
+#   NEWSLETTER_SECRET random 32+ bytes; encrypts confirmation/unsubscribe links (newsletter)
+#   NEWSLETTER_POSTAL_ADDRESS optional; postal address for email footers (only if not using Sender.net Company info)
+#   NEWSLETTER_PUBLISH_SECRET random 32+ bytes; same value as the GitHub Actions secret (newsletter publish webhook)
 # Local development reads them from engagement/.dev.vars (git-ignored); see .dev.vars.example.

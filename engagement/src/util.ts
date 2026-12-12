@@ -20,6 +20,22 @@ export interface Env {
   TURNSTILE_SECRET: string;
   ADMIN_EMAILS: string;
   SENDER_API_TOKEN?: string;
+  // newsletter (Sender.net); see newsletter.ts. Vars in wrangler.toml, secrets with `wrangler secret put`.
+  SENDER_GROUP_ID?: string;              // optional fallback; the group is normally selected in the admin portal (D1)
+  NEWSLETTER_SECRET?: string;            // secret: encrypts confirmation / unsubscribe links, keys address hashes
+  NEWSLETTER_PUBLISH_SECRET?: string;    // secret shared with GitHub Actions: signs the publish webhook
+  NEWSLETTER_FROM_EMAIL?: string;
+  NEWSLETTER_FROM_NAME?: string;
+  NEWSLETTER_POSTAL_ADDRESS?: string;    // optional SECRET (never a var): postal address for email footers
+  NEWSLETTER_ADDRESS_TAG?: string;       // Sender.net merge tag for the Company info address (default {{ account.address }})
+  NEWSLETTER_UNSUBSCRIBE_TAG?: string;   // Sender.net unsubscribe merge tag used in campaign HTML
+  NEWSLETTER_SITE_URL?: string;
+  NEWSLETTER_FEED_URL?: string;
+  NEWSLETTER_SUBSCRIBER_LIMIT?: string;
+  NEWSLETTER_EMAIL_LIMIT?: string;
+  NEWSLETTER_EMAIL_RESERVE?: string;
+  NEWSLETTER_DAILY_CONFIRMATIONS?: string; // global daily cap on confirmation emails
+  SENDER_API_BASE?: string;              // development only (local mock); ignored unless ENVIRONMENT = "development"
   // new-comment email notification (all three required, otherwise no email is sent)
   NOTIFY_EMAIL?: SendEmail;
   NOTIFY_TO?: string;

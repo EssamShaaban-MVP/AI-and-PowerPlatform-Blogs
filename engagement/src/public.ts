@@ -297,11 +297,10 @@ export async function handlePublic(req: Request, env: Env, ctx: ExecutionContext
     return reportComment(req, env, rep[1]);
   }
   if (p === '/v1/voila/feedback' && m === 'POST') return postFeedback(req, env);
-  if (p === '/v1/newsletter/subscribe' && m === 'POST') {
-    const { subscribe } = await import('./newsletter');
-    return subscribe(req, env);
-  }
-  const known = ['/v1/stats', '/v1/views', '/v1/reactions/state', '/v1/reactions/love', '/v1/comments', '/v1/voila/feedback', '/v1/newsletter/subscribe'];
+  if (p === '/v1/newsletter/subscribe' && m === 'POST') return (await import('./newsletter')).subscribe(req, env, ctx);
+  if (p === '/v1/newsletter/confirm' && m === 'POST') return (await import('./newsletter')).confirm(req, env, ctx);
+  if (p === '/v1/newsletter/unsubscribe' && m === 'POST') return (await import('./newsletter')).unsubscribe(req, env);
+  const known = ['/v1/stats', '/v1/views', '/v1/reactions/state', '/v1/reactions/love', '/v1/comments', '/v1/voila/feedback', '/v1/newsletter/subscribe', '/v1/newsletter/confirm', '/v1/newsletter/unsubscribe'];
   if (known.includes(p) || rep) throw new HttpError(405, 'method_not_allowed');
   throw new HttpError(404, 'not_found');
 }

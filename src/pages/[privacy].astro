@@ -6,11 +6,13 @@ import Base from '../layouts/Base.astro';
 import { engagement } from '../data/engagement';
 import { site } from '../data/site';
 import { assistant } from '../data/assistant';
+import { newsletter } from '../data/newsletter';
 import EngagementAssets from '../components/EngagementAssets.astro';
 export function getStaticPaths() {
   return engagement.enabled ? [{ params: { privacy: 'privacy' } }] : [];
 }
-const updated = 'December 7, 2026';
+// The newsletter section appears only while the newsletter is enabled (src/data/newsletter.ts).
+const updated = newsletter.enabled ? 'December 11, 2026' : 'December 7, 2026';
 const email = site.links.email;
 ---
 <Base title="Privacy Notice | Essam Shaaban" description="How essamshaaban.com counts views, stores Loves and handles comments, and the choices you have." contact={false}>
@@ -44,7 +46,7 @@ const email = site.links.email;
   </table></div>
 
   <h2>Spam protection (Cloudflare Turnstile)</h2>
-  <p>The comment form uses Cloudflare Turnstile to tell people from automated spam. It loads only when you reach or use the comment form. Cloudflare processes technical signals for this check under its own <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>.</p>
+  <p>The comment form{newsletter.enabled && ' and the newsletter sign-up form'} use{newsletter.enabled ? '' : 's'} Cloudflare Turnstile to tell people from automated spam. It loads only when you reach or use the comment form. Cloudflare processes technical signals for this check under its own <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>.</p>
 
   <h2 id="voila">Voilà, the website assistant</h2>
   {assistant.apiBase ? (
@@ -60,6 +62,20 @@ const email = site.links.email;
   <h3>Voice</h3>
   <p>Voice input (the microphone button, shown only in browsers that support it) uses your browser's built-in speech recognition. Your browser asks for microphone permission first, and some browsers, such as Chrome, send the audio to their own speech service to turn it into text. This website never receives or stores audio, only the resulting text of your question, handled like typed text. <strong>Read aloud</strong> uses the voices installed in your browser or device; the answer text is not sent to this website for it.</p>
 
+  {newsletter.enabled && (
+    <>
+      <h2 id="newsletter">Email newsletter</h2>
+      <p>If you subscribe, you receive an email when a new article is published. The newsletter is sent with <a href="https://www.sender.net/" rel="noopener">Sender.net</a>, which stores your email address, your subscription status and when you subscribed or unsubscribed, under its own <a href="https://www.sender.net/privacy-policy/" rel="noopener">privacy policy</a>.</p>
+      <ul>
+        <li><strong>Double opt-in.</strong> Submitting the form only sends you a confirmation email; you're subscribed only after you click its link and press <strong>Confirm subscription</strong> (the link is valid for 48 hours). If you don't confirm, your address isn't added and isn't stored by this website.</li>
+        <li><strong>What this website keeps.</strong> The engagement service never stores your email address. To record your consent and to limit repeated confirmation emails, it keeps a keyed one-way code derived from your address, with the time you confirmed, where you subscribed (home page, article or footer) and the version of the form text. Confirmation-email limits are deleted after 2 days.</li>
+        <li><strong>What you receive.</strong> A confirmation email, a welcome email and then one short email per new article (title, summary, image and a link), sent from {newsletter.fromEmail}. Never the full article, never advertising.</li>
+        <li><strong>Unsubscribe at any time</strong> with the link in every email. An address that has unsubscribed is never re-added automatically.</li>
+        <li><strong>Email statistics.</strong> Sender.net may record whether a newsletter email was opened and which links were clicked, and reports these to the site owner as campaign totals.</li>
+      </ul>
+    </>
+  )}
+
   <h2>How long data is kept</h2>
   <ul>
     <li>Individual view records: about 13 months (395 days). After that only daily totals per article or tool remain.</li>
@@ -68,13 +84,14 @@ const email = site.links.email;
     <li>Approved comments: kept while the article or tool is online, unless you ask for removal.</li>
     <li>Voilà answer ratings and comments: deleted 395 days after they were last updated, or earlier by the site owner.</li>
     <li>Rate-limit records: deleted after 2 days.</li>
+    {newsletter.enabled && <li>Newsletter: your subscription is kept in Sender.net until you unsubscribe or ask for deletion; the consent code is deleted with it on request.</li>}
   </ul>
 
   <h2>Who processes the data</h2>
-  <p>The website is hosted on GitHub Pages. The engagement service (counters, Love, comments, Voilà answer ratings) runs on Cloudflare Workers with a Cloudflare D1 database, and Cloudflare Turnstile protects the comment form. Access to the administration portal is limited to the site owner.</p>
+  <p>The website is hosted on GitHub Pages. The engagement service (counters, Love, comments, Voilà answer ratings) runs on Cloudflare Workers with a Cloudflare D1 database, and Cloudflare Turnstile protects the comment form{newsletter.enabled && ' and the newsletter form'}.{newsletter.enabled && ' Newsletter emails are sent by Sender.net.'} Access to the administration portal is limited to the site owner.</p>
 
   <h2>Your rights and requests</h2>
-  <p>You can remove either identifier at any time with the buttons above or by clearing this site's data in your browser. Because the server only holds one-way codes, removing an identifier means past Loves or statistics can't be linked to your browser again (existing Loves stay in the totals). To correct or remove a comment you wrote, email <a href={`mailto:${email}`}>{email}</a> with a link to the page and the comment's name and date.</p>
+  <p>You can remove either identifier at any time with the buttons above or by clearing this site's data in your browser. Because the server only holds one-way codes, removing an identifier means past Loves or statistics can't be linked to your browser again (existing Loves stay in the totals). To correct or remove a comment you wrote, email <a href={`mailto:${email}`}>{email}</a> with a link to the page and the comment's name and date.{newsletter.enabled && ' To have your newsletter subscription and consent record deleted, email the same address from the subscribed address.'}</p>
 </article>
 </Base>
 <EngagementAssets />
