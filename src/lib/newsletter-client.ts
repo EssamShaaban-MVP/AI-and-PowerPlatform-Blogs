@@ -42,7 +42,7 @@ const MSG = {
   invalid: 'Please enter a valid email address, for example name@example.com.',
   empty: 'Please enter your email address.',
   check: 'Completing a quick security check…',
-  checkFailed: 'The security check could not be completed. Please try again.',
+  checkFailed: 'The security check could not be completed. Please try again. If it keeps failing, try another browser or network (some work networks block it).',
   checkLoad: 'The security check could not load. Please check your connection, disable any blocker for challenges.cloudflare.com, and try again.',
   rate: 'Too many attempts from this connection. Please try again later.',
   unavailable: 'Subscriptions are temporarily unavailable. Please try again later.',
@@ -61,7 +61,7 @@ function initForm(root: HTMLElement) {
   const err = form.querySelector<HTMLElement>('[data-nl-err]')!;
   const box = form.querySelector<HTMLElement>('[data-nl-turnstile]')!;
   const done = root.querySelector<HTMLElement>('[data-nl-done]')!;
-  let widgetId: string | null = null, token = '', waiters: (() => void)[] = [], failed = false, sending = false;
+  let widgetId: string | null = null, token = '', waiters: (() => void)[] = [], failed = false, sending = false, errCode = '', retried = false;
   let submissionId = uuid();
 
   const say = (msg: string) => { err.textContent = msg; };
@@ -79,11 +79,18 @@ function initForm(root: HTMLElement) {
         callback: (t: string) => { token = t; failed = false; if (err.textContent === MSG.check) say(''); wake(); },
         'expired-callback': () => { token = ''; },
         'timeout-callback': () => { token = ''; failed = true; wake(); },
-        'error-callback': () => { token = ''; failed = true; wake(); return true; },
+        'error-callback': (code?: string | number) => {
+          token = ''; errCode = code ? String(code) : '';
+          // One automatic retry (a fresh challenge) before reporting a failure.
+          if (!retried && widgetId !== null) { retried = true; const id = widgetId; setTimeout(() => { try { window.turnstile.reset(id); } catch { failed = true; wake(); } }, 800); return true; }
+          failed = true; wake(); return true;
+        },
       });
     } catch { failed = true; wake(); }
   };
+  // Start the check when the form comes into view (as the comment form does), so it is usually done before Subscribe.
   form.addEventListener('focusin', ensureWidget, { once: true });
+  if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); ensureWidget(); } }, { rootMargin: '200px' }).observe(form);
   input.addEventListener('input', () => { if (input.getAttribute('aria-invalid')) { input.removeAttribute('aria-invalid'); say(''); } submissionId = uuid(); });
 
   const waitToken = (ms: number) => new Promise<void>(resolve => {
@@ -111,8 +118,8 @@ function initForm(root: HTMLElement) {
       await ensureWidget();
       if (!token && !failed) { say(MSG.check); await waitToken(20000); }
       if (!token) {
-        say(widgetId === null ? MSG.checkLoad : MSG.checkFailed);
-        failed = false;
+        say(widgetId === null ? MSG.checkLoad : MSG.checkFailed + (errCode ? ` (Error code ${errCode}.)` : ''));
+        failed = false; retried = false; errCode = '';
         if (widgetId !== null) try { window.turnstile.reset(widgetId); } catch { /* ignore */ }
         return;
       }
