@@ -44,7 +44,7 @@ const years = Math.floor(((now.getFullYear() - startYear) * 12 + (now.getMonth()
 const mvpAwards = Number(mvp.currentAward.slice(0, 4)) - mvp.firstAwarded + 1;
 const stats = [
   { value: `${years}+`, label: 'Years of experience' },
-  { value: fmt(mvpAwards), label: 'MVP awards' },
+  { value: fmt(mvpAwards), label: 'Microsoft MVP awards' },
   // same totals as the Credentials page: Certifications + Badges & awards (the MVP is its own figure above)
   { value: fmt(credentialStats.certifications + credentialStats.achievementBadges + credentialStats.communityAwards), label: 'Certifications & badges' },
   { value: fmt(articleCount), label: 'Technical articles' },
