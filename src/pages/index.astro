@@ -55,9 +55,9 @@ const stats = [
 ---
 <Base
   title="Essam Shaaban | Power Platform Solution Architect · Agentic AI Engineer · Microsoft MVP"
-  description="Essam Shaaban, Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in Business Applications, designs and builds secure, scalable enterprise solutions. Articles, developer tools and credentials."
+  description="Essam Shaaban, Power Platform Solution Architect & Agentic AI Engineer and Microsoft MVP in Business Applications, designs secure, scalable enterprise solutions. Technical articles, interactive tools and credentials."
   image="/og/home.jpg"
-  imageAlt="Essam Shaaban — Architecting Intelligent Enterprise Solutions"
+  imageAlt="Essam Shaaban — Power Platform Solution Architect & Agentic AI Engineer, Microsoft MVP in Business Applications"
   newsletterFooter={false}
   jsonLd={[{ '@type': 'ProfilePage', '@id': homeUrl + '#profile', url: homeUrl, name: 'Essam Shaaban — Power Platform Solution Architect, Agentic AI Engineer, Microsoft MVP', isPartOf: { '@id': websiteId }, mainEntity: person }]}
 >
@@ -66,18 +66,20 @@ const stats = [
     <div class="eh-copy">
       <a class="eh-mvp" href={site.links.mvp} target="_blank" rel="noopener">
         <img src={url(mvp.badgeSmall)} alt="" width="28" height="28" />
-        <span>Microsoft MVP | {mvp.category}</span>
+        <span>Microsoft MVP · {mvp.category}</span>
         <span class="ext-ico" aria-hidden="true"></span>
         <span class="sr-only">(opens the official MVP profile in a new tab)</span>
       </a>
       <p class="eh-name">{site.name}</p>
-      <h1 id="eh-title">Architecting <span class="eh-accent">Intelligent</span> Enterprise Solutions</h1>
-      <p class="eh-intro">I'm {site.name}, a Power Platform Solution Architect, Agentic AI Engineer, and Microsoft Most Valuable Professional in {mvp.category}. I design and build secure, scalable enterprise solutions and share practical technical knowledge through articles and community contributions.</p>
+      {/* The two specializations (professional expertise) are the H1, one phrase per line on wider screens. The official
+          employment title stays separate, in the affiliation line below (schema.org: hasOccupation vs jobTitle). */}
+      <h1 id="eh-title"><span class="eh-role">Power Platform Solution Architect</span> <span class="eh-role">&amp;&nbsp;Agentic AI Engineer</span></h1>
+      <p class="eh-intro">I design secure, scalable enterprise solutions using Microsoft Power Platform, Microsoft Foundry, Copilot Studio and Azure, and share practical engineering knowledge through technical articles, interactive tools and community contributions.</p>
+      {current && <p class="eh-byline"><span class="sr-only">Current role: </span><strong>Senior Software Engineer</strong><span aria-hidden="true">·</span><span>{current.company}</span></p>}
       <div class="eh-actions">
         <a class="ed-btn" href={url('/blog/')}>Explore Articles</a>
         <a class="ed-btn ed-btn--ghost" href={url('/tools/')}>Explore Tools</a>
       </div>
-      {current && <p class="eh-byline"><strong>Senior Software Engineer</strong><span aria-hidden="true">·</span><span>{current.company}</span></p>}
     </div>
     <figure class="eh-visual">
       <img
@@ -85,7 +87,7 @@ const stats = [
         src={url('/essam-shaaban-portrait-880.webp')}
         srcset={`${url('/essam-shaaban-portrait-480.webp')} 480w, ${url('/essam-shaaban-portrait-880.webp')} 880w, ${url('/essam-shaaban-portrait-1320.webp')} 1320w`}
         sizes="(max-width: 900px) min(280px, 68vw), 440px"
-        alt="Essam Shaaban, Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP"
+        alt="Portrait of Essam Shaaban"
         width="880" height="1100" fetchpriority="high" decoding="async"
       />
     </figure>

@@ -83,11 +83,13 @@
 .eh-mvp img{width:26px;height:26px;border-radius:50%}
 .eh-mvp .ext-ico{opacity:.7}
 .eh-name{margin:22px 0 0;font:600 clamp(20px,1.7vw,24px)/1.2 var(--font-display);letter-spacing:-.01em;color:var(--ed-ink)}
-.eh-copy h1{margin:10px 0 20px;font-size:clamp(40px,4vw,58px);line-height:1.12;font-weight:600;letter-spacing:-.02em;color:var(--ed-ink);text-wrap:balance}
-.eh-accent{color:inherit}
-.eh-intro{margin:0;max-width:600px;font-size:18px;line-height:1.6;color:var(--ed-ink-2)}
+/* H1: the two specializations, one phrase per line from 561px up (each phrase kept whole); balanced wrapping on phones. */
+.eh-copy h1{margin:12px 0 22px;font-size:clamp(34px,3vw,44px);line-height:1.14;font-weight:600;letter-spacing:-.02em;color:var(--ed-ink);text-wrap:balance}
+.eh-role{display:block}
+.eh-intro{margin:0;max-width:36em;font-size:18px;line-height:1.6;color:var(--ed-ink-2);text-wrap:pretty}
 .eh-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.eh-byline{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 0;font-size:14px;line-height:1.5;color:var(--ed-ink-2)}
+/* Official employment title: a quiet line between the description and the buttons, set apart by a hairline. */
+.eh-byline{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--ed-line);max-width:648px;font-size:14px;line-height:1.5;color:var(--ed-ink-2)}
 .eh-byline strong{color:var(--ed-ink);font-weight:600}
 /* Portrait: a rectangular editorial frame on a quiet blue-grey studio backdrop (CSS, one per theme), no glow, no graphics. */
 .eh-visual{margin:0;justify-self:end;width:min(440px,100%);padding-block:clamp(48px,5vw,72px)}
@@ -139,7 +141,8 @@
 }
 @media(max-width:560px){
   .eh-name{margin-top:18px;font-size:19px}
-  .eh-copy h1{font-size:clamp(34px,9.6vw,44px);margin:8px 0 16px}
+  .eh-copy h1{font-size:clamp(29px,8vw,38px);margin:8px 0 16px}
+  .eh-role{display:inline}
   .eh-intro{font-size:17px}
   .eh-mvp{gap:8px;font-size:11.5px;letter-spacing:.05em}
   .eh-mvp img{width:22px;height:22px}

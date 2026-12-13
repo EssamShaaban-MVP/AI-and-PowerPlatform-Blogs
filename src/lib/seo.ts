@@ -41,10 +41,10 @@ export const person = {
   url: homeUrl,
   image: abs('/essam-shaaban-cutout.webp'),
   jobTitle: 'Senior Software Engineer',   // official employment title
-  description: 'Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in Business Applications; Senior Software Engineer designing and building secure, scalable enterprise solutions with Microsoft Power Platform and Microsoft Foundry.',
+  description: 'Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in Business Applications; Senior Software Engineer designing secure, scalable enterprise solutions with Microsoft Power Platform, Microsoft Foundry, Copilot Studio and Azure.',
   hasOccupation: [{ '@type': 'Occupation', name: 'Power Platform Solution Architect' }, { '@type': 'Occupation', name: 'Agentic AI Engineer' }],
   award: `Microsoft Most Valuable Professional (MVP), ${mvp.category}`,
-  knowsAbout: ['Microsoft Power Platform', 'Power Apps', 'Power Automate', 'Dataverse', 'Copilot Studio', 'Microsoft Foundry', 'Agentic AI', 'Model Context Protocol', 'Azure Logic Apps', 'Azure Functions', 'Microsoft Entra ID'],
+  knowsAbout: ['Microsoft Power Platform', 'Power Apps', 'Power Automate', 'Dataverse', 'Copilot Studio', 'Microsoft Foundry', 'Agentic AI', 'Model Context Protocol', 'Microsoft Azure', 'Azure Logic Apps', 'Azure Functions', 'Microsoft Entra ID'],
   ...(current ? { worksFor: { '@type': 'Organization', name: current.company, url: current.url } } : {}),
   hasCredential: activeCredentials,
   // Public profiles. GitHub (and any other profile) is added only when its URL is set in src/data/site.ts.

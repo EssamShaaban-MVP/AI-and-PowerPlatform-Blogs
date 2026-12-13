@@ -18,7 +18,7 @@ const W = 1200, H = 630;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function wrap(text, maxChars, maxLines) {
-  const words = text.split(/\s+/);
+  const words = text.split(/[ \t\n]+/); // a no-break space (\u00a0) keeps two words on one line
   const lines = [];
   let line = '';
   for (const w of words) {
@@ -79,7 +79,7 @@ async function render({ file, eyebrow, title, subtitle, titleSize = 60, maxChars
   console.log('og/' + file);
 }
 
-await render({ file: 'home.jpg', eyebrow: 'Essam Shaaban', title: 'Architecting Intelligent Enterprise Solutions', subtitle: 'Power Platform · Agentic AI · Microsoft Foundry' });
+await render({ file: 'home.jpg', eyebrow: 'Microsoft MVP · Business Applications', title: 'Power Platform Solution Architect &\u00a0Agentic AI Engineer', subtitle: 'Microsoft Foundry · Copilot Studio · Azure', titleSize: 54, maxChars: 22 });
 await render({ file: 'certifications.jpg', eyebrow: 'Microsoft credentials', title: 'Microsoft Certifications', subtitle: 'Verified on Microsoft Learn' });
 await render({ file: 'blog.jpg', eyebrow: 'Technical blog', title: 'Power Platform & AI Blog', subtitle: 'Power Apps · Power Automate · Dataverse · Agentic AI' });
 
