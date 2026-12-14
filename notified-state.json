@@ -1,11 +1,12 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-13T21:47:10.275Z",
- "liveCommit": "5a43fd1ecf69415edc4b901897b07c156b8fdea1",
+ "notifiedAt": "2026-12-14T05:11:52.688Z",
+ "liveCommit": "2744a7d64e872acc04795b241310b4c11ba2fa32",
  "pages": {
   "https://essamshaaban.com/": "98a1d83b438aba13824a195af3d233d3",
-  "https://essamshaaban.com/about/": "73780a56e89be56d9bb3ba506a99d21c",
+  "https://essamshaaban.com/about/": "5332444b534526d87366b95fe4adebd8",
+  "https://essamshaaban.com/about/technology-ecosystem/": "2d4c03c8c3ef42a5ec5dd44fd25e1897",
   "https://essamshaaban.com/blog/": "157006293a3a410c40f4946f491fd1cf",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "7efc54a9b6f72f804f8027336644d535",
   "https://essamshaaban.com/blog/applying-row-number-to-gallery-items/": "89ddb64da1e7b788695710c91d62b74d",
