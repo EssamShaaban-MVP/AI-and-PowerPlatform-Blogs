@@ -24,18 +24,25 @@
     "voila:eval": "node voila/tools/eval.ts"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.0.0",
     "@fontsource-variable/urbanist": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@xyflow/react": "^13.1.0",
     "astro": "^7.4.13",
     "jspdf": "4.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "shiki": "^4.6.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "elkjs": "^0.12.2",
     "sharp": "^0.35.5",
     "typescript": "^5.0.0",
     "wrangler": "^4.171.0"

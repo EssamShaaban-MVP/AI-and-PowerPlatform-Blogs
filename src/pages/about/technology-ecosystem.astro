@@ -1,0 +1,51 @@
+---
+// Full Technology Ecosystem explorer: the twelve architecture diagrams. One island; only the selected diagram (and its
+// icons) is rendered. ?d=<diagram>&t=<technology> opens a specific view.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TechExplorer from '../../components/tech/TechExplorer';
+import { DIAGRAMS, iconPacks, ICON_TERMS } from '../../data/tech-ecosystem';
+import { ARCHITECTURES, buildTechViews, layoutAll } from '../../lib/tech-ecosystem';
+import { abs, breadcrumbs } from '../../lib/seo';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const techs = buildTechViews(posts, base);
+const diagrams = await layoutAll();
+const url = abs('/about/technology-ecosystem/');
+const packs = Object.values(iconPacks);
+---
+<Base
+  title="Technology Ecosystem & Solution Architecture | Essam Shaaban"
+  description="Interactive architecture diagrams of the Microsoft technologies I use: Power Platform, Microsoft Foundry, Copilot Studio, Azure AI, Fabric, integration, Microsoft 365, Azure, security, DevOps and Dynamics 365."
+  jsonLd={[
+    breadcrumbs([['Home', '/'], ['About', '/about/'], ['Technology Ecosystem', '/about/technology-ecosystem/']]),
+    { '@type': 'WebPage', '@id': url + '#page', url, name: 'Technology Ecosystem & Solution Architecture' },
+  ]}
+>
+<section class="section container tx-page">
+  <p class="tx-crumb"><a href={`${base}/about/`}>About</a> <span aria-hidden="true">/</span> Technology Ecosystem</p>
+  <h1>Technology Ecosystem &amp; Solution Architecture</h1>
+  <p class="tx-lead">Explore the technologies I use to design enterprise applications, build intelligent agents, automate business processes, and connect data across the Microsoft ecosystem. Select a technology to see how it connects, what it is for, and related articles and tools on this site.</p>
+  <TechExplorer client:load diagrams={diagrams} techs={techs} architectures={ARCHITECTURES} initial="enterprise" mode="full" headingLevel={2} />
+  <details class="tx-icons">
+    <summary>About the icons</summary>
+    <p>Product icons are the official Microsoft architecture icons, stored on this site unchanged. Features and apps that have no product logo of their own (for example Copilot Studio skills, memory and hooks, or the Foundry Toolbox tools) use Microsoft's Fluent UI System Icons on a tinted tile: they illustrate the feature and are not product logos. GitHub products use GitHub's Octicons.</p>
+    <ul>{packs.map(p => <li><a href={p.page} target="_blank" rel="noopener">{p.name}<span class="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+    <p>{ICON_TERMS['microsoft-architecture-icons']}</p>
+    <p>{ICON_TERMS['fluent-system-icons']} {ICON_TERMS['octicons']} <a href={`${base}/tech-icons/LICENSES.txt`}>Icon licence texts</a>.</p>
+    <p>Microsoft, Azure, Microsoft 365, Dynamics 365, Power Platform, Microsoft Fabric, Microsoft Entra, GitHub and the related product names and icons are trademarks of the Microsoft group of companies. This site is personal and not affiliated with or endorsed by Microsoft.</p>
+  </details>
+</section>
+</Base>
+<style>
+  .tx-page{padding-top:clamp(36px,5vw,64px)}
+  .tx-crumb{margin:0 0 10px;font-size:13.5px;color:var(--ed-ink-2)}
+  .tx-crumb a{color:var(--ed-accent);text-decoration:underline;text-underline-offset:2px}
+  .tx-page h1{margin:0 0 12px;font-size:clamp(30px,3.6vw,44px);line-height:1.15;letter-spacing:-.02em}
+  .tx-lead{max-width:62em;margin:0 0 28px;font-size:16px;line-height:1.65;color:var(--ed-ink-2)}
+  .tx-icons{margin-top:28px;font-size:14px;color:var(--ed-ink-2)}
+  .tx-icons summary{cursor:pointer;font-weight:600;color:var(--ed-ink)}
+  .tx-icons p,.tx-icons ul{max-width:62em;line-height:1.6}
+  .tx-icons a{color:var(--ed-accent);text-decoration:underline;text-underline-offset:3px}
+</style>

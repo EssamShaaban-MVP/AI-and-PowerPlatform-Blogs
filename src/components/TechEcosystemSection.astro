@@ -1,0 +1,32 @@
+---
+// About page: "Technology Ecosystem & Solution Architecture". Shows the end-to-end overview diagram as a lazily
+// hydrated island (React loads only when the section scrolls into view) and links to the full explorer.
+import { getCollection } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+import TechExplorer from './tech/TechExplorer';
+import { DIAGRAMS } from '../data/tech-ecosystem';
+import { ARCHITECTURES, buildTechViews, layoutDiagram } from '../lib/tech-ecosystem';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const views = buildTechViews(posts, base);
+const overview = await layoutDiagram(DIAGRAMS.find(d => d.id === 'enterprise')!);
+// Only what the overview needs: its technologies and the names of their related technologies.
+const used = new Set(overview.layouts.rows.nodes.filter(n => n.techId).map(n => n.techId!));
+const techs = Object.fromEntries(Object.values(views)
+  .filter(t => used.has(t.id) || [...used].some(u => views[u].relatedTechnologies.includes(t.id)))
+  .map(t => [t.id, t]));
+const exploreUrl = `${base}/about/technology-ecosystem/`;
+---
+<section class="section container tx-section" id="technology-ecosystem">
+  <SectionHeading eyebrow="03 / TECHNOLOGY ECOSYSTEM" title="Technology Ecosystem & Solution Architecture" subtitle="Explore the technologies I use to design enterprise applications, build intelligent agents, automate business processes, and connect data across the Microsoft ecosystem." />
+  <TechExplorer client:visible diagrams={[overview]} techs={techs} architectures={ARCHITECTURES} initial="enterprise" mode="overview" headingLevel={3} exploreUrl={exploreUrl} />
+  <div class="tx-cta">
+    <a class="ed-btn" href={exploreUrl}>Explore Technology Ecosystem</a>
+    <span>{DIAGRAMS.length} interactive architecture diagrams · official Microsoft product icons and feature-level detail</span>
+  </div>
+</section>
+<style>
+  .tx-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px}
+  .tx-cta span{font-size:14px;color:var(--ed-ink-2)}
+</style>

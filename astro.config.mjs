@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import react from '@astrojs/react';
 import { soonPaths } from './src/data/nav.ts';
 import { patternCatalog, specById } from './src/data/agentic-patterns.ts';
 import { patternPath } from './src/lib/pattern-pages.ts';
@@ -30,7 +31,7 @@ export default defineConfig({
   base: '/',
   // Pages marked `soon` in src/data/nav.ts are not open yet: keep them out of the sitemap. The newsletter confirm /
   // unsubscribe pages (noindex, opened only from email links) are never listed either.
-  integrations: [sitemap({
+  integrations: [react(), sitemap({
     filter: (page) => !soonPaths.some((p) => new URL(page).pathname.endsWith(p)) && !new URL(page).pathname.startsWith('/newsletter/'),
     serialize: (item) => {
       const day = lastmod.get(new URL(item.url).pathname);
