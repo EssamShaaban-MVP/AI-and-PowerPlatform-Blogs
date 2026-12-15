@@ -79,11 +79,32 @@ const sides = [['a', A0], ['b', B0], ['c', '']] as const;                       
     };
     const list = (items: string[], cls = '') => h('ul', cls ? { class: cls } : {}, ...items.map(x => h('li', {}, x)));
     const meter = (n: number) => h('span', { class: 'ag-meter', 'data-n': String(n), 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+    // Icon for a "highest / lowest of the selection" badge. It shows the meaning, not a direction: a bolt for the fastest,
+    // an hourglass for the slowest, and otherwise a gauge reading high ("Most …") or low ("Least …"). The words beside it
+    // carry the meaning too, so the icon is decorative (aria-hidden).
+    const MARK_ICON: Record<string, string> = {
+      fast: 'M9.2 1.5 3.8 9h4l-1 5.5L12.2 7h-4z',
+      slow: 'M4.5 2h7M4.5 14h7M5.2 2c0 3.3 5.6 3.5 5.6 6s-5.6 2.7-5.6 6M10.8 2c0 3.3-5.6 3.5-5.6 6s5.6 2.7 5.6 6',
+      high: 'M2.5 12.5a5.5 5.5 0 0 1 11 0M8 12.5l3.4-4.2',
+      low: 'M2.5 12.5a5.5 5.5 0 0 1 11 0M8 12.5 4.6 8.3',
+    };
+    const markIcon = (key: string, mark: Mark) => {
+      const d = MARK_ICON[key === 'latency' ? (mark === 'high' ? 'slow' : 'fast') : mark];
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('class', 'cmp-mark-ico'); svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d); path.setAttribute('fill', key === 'latency' && mark === 'low' ? 'currentColor' : 'none');
+      path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', key === 'latency' && mark === 'low' ? '1' : '1.6');
+      path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+      svg.append(path);
+      if (key !== 'latency') { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', '8'); c.setAttribute('cy', '12.5'); c.setAttribute('r', '1.3'); c.setAttribute('fill', 'currentColor'); svg.append(c); }
+      return svg;
+    };
     // A rated cell: meter, the level in words, a text marker when it is the highest or lowest of the selection, the reason.
     const rated = (key: string) => (x: Pair, mark: Mark) => {
       const r = RATED[key], words = RATED_WORDS[key], note = r.note(x);
       return h('div', { class: 'cmp-level' }, meter(r.n(x)), h('strong', {}, r.level(x)),
-        mark ? h('span', { class: `cmp-mark is-${mark}` }, h('span', { 'aria-hidden': 'true' }, mark === 'high' ? '▲ ' : '▼ '), mark === 'high' ? words[0] : words[1]) : null,
+        mark ? h('span', { class: `cmp-mark is-${mark}` }, markIcon(key, mark), mark === 'high' ? words[0] : words[1]) : null,
         note ? h('span', { class: 'cmp-muted' }, note) : null);
     };
 

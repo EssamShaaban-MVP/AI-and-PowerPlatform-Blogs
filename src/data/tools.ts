@@ -11,18 +11,22 @@
 //
 // Fields
 //   id / slug   – unique identifier and URL segment (/tools/<slug>/)
+//   href        – optional: the tool lives at another path on the site (e.g. /about/technology-ecosystem/). It has no
+//                 tool page of its own (no ToolLayout, share image or engagement counters); its card links there.
 //   name        – tool name; tagline – one-line promise (Home section and cards)
 //   intro       – optional: the description under the title on the tool page (what the tool is for)
 //   description – concise card text (one or two sentences)
 //   audience    – who it is for / what it helps with (one short line on the card)
 //   tags        – technology tags (3–6 short labels, e.g. platform or language names)
-//   highlights  – optional: 3–5 short "what you get" points, shown when the tool is featured
+//   highlights  – optional: 3–5 short "what you get" points, shown in the card details ("{name}" placeholders are
+//                 replaced with live counts, see TOOL_COUNTS in src/pages/tools/index.astro)
 //   icon        – name of an icon in src/components/Icon.astro (keeps tool icons consistent)
 //   category    – one of TOOL_CATEGORIES (drives the landing page filters)
 //   status      – 'available'   : listed with an "Open tool" action; its page is built and indexed
 //                 'coming-soon' : listed as a disabled card (only when deliberately enabled); no page
 //                 'planned'     : roadmap only, never displayed and no page
-//   featured    – highlighted first on the landing page
+//   featured    – listed first on the landing page
+//   fillsLabArea– optional, default true: when false, this tool does not retire its category's "In the Lab" area
 //   showcase    – optional: how an available tool is presented in "Available Tools" on /tools/
 //                   summary     – the description on the landing page
 //                   action      – the button label (e.g. "Open Pattern Explorer")
@@ -39,11 +43,11 @@ export const TOOL_CATEGORIES = ['Agentic AI', 'Architecture', 'Evaluation', 'Pow
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 export type ToolStatus = 'available' | 'coming-soon' | 'planned';
 export interface Tool {
-  id: string; slug: string; name: string; tagline: string; intro?: string; description: string;
+  id: string; slug: string; href?: string; fillsLabArea?: boolean; name: string; tagline: string; intro?: string; description: string;
   audience?: string; tags?: string[]; highlights?: string[];
   icon: string; category: ToolCategory; status: ToolStatus; featured?: boolean; order: number;
   seo: { title: string; description: string; ogImage: string; ogAlt: string; ogSubtitle?: string };
-  showcase?: { summary: string; action: string; capabilities: string[]; shot?: { light: string; dark: string; alt: string } };
+  showcase?: { summary: string; action: string; capabilities: string[]; also?: { label: string; href: string }; shot?: { light: string; dark: string; alt: string } };
 }
 
 export const tools: Tool[] = [
@@ -60,7 +64,9 @@ export const tools: Tool[] = [
     showcase: {
       summary: 'Explore and compare agentic AI architecture patterns through interactive workflow simulations, technical guidance, and implementation examples.',
       action: 'Open Pattern Explorer',
-      capabilities: ['{count} patterns as step-by-step workflow simulations', 'Side-by-side comparison of any two patterns', 'Implementation guidance for Python, C#, Microsoft Foundry and Copilot Studio', 'Downloadable PDF reports'],
+      capabilities: ['{count} patterns as step-by-step workflow simulations', 'Side-by-side comparison of any two patterns', 'A written reference page for every pattern: when to use it, trade-offs and oversight', 'Implementation guidance for Python, C#, Microsoft Foundry and Copilot Studio', 'Downloadable PDF reports'],
+      // A second way into the same tool, shown in the card details on /tools/.
+      also: { label: 'Browse the pattern reference pages', href: '/tools/agent-orchestration/' },
       // Captured from /tools/agentic-ai-patterns/ (sequential orchestration simulation). '{w}' = 800 | 1200 | 1600.
       shot: { light: '/editorial/tools-light-{w}.webp', dark: '/editorial/tools-{w}.webp', alt: 'Screenshot of the Agentic AI Pattern Explorer running the sequential orchestration simulation' },
     },
@@ -71,6 +77,18 @@ export const tools: Tool[] = [
       ogImage: '/og/tools/agentic-ai-patterns.jpg',
       ogAlt: 'Agentic AI Pattern Explorer — interactive tool by Essam Shaaban',
     },
+  },
+  {
+    id: 'technology-ecosystem', slug: 'technology-ecosystem', href: '/about/technology-ecosystem/',
+    name: 'Technology Ecosystem Explorer',
+    tagline: 'Interactive architecture diagrams of the Microsoft cloud and AI ecosystem, from Foundry and Copilot Studio to Power Platform, Fabric and security.',
+    description: 'Explore how Microsoft AI, Power Platform, Azure and Microsoft 365 fit together, down to features such as the Foundry Toolbox and Copilot Studio harnesses, skills and memory.',
+    audience: 'Architects and technical leads mapping how Microsoft AI, Power Platform and Azure services work together.',
+    tags: ['Microsoft Foundry', 'Copilot Studio', 'Power Platform', 'Azure', 'Microsoft Fabric', 'Microsoft 365'],
+    highlights: ['{diagrams} architecture diagrams with {techs} technologies and features', 'Details for every component, with its Microsoft Learn documentation', 'Related articles and tools from this site', 'Official Microsoft product icons, search, zoom and fullscreen'],
+    // An architecture reference, not the agent and MCP design tools the "Architecture" lab area is about.
+    icon: 'network', category: 'Architecture', fillsLabArea: false, status: 'available', order: 2,
+    seo: { title: 'Technology Ecosystem Explorer | Essam Shaaban', description: 'Interactive architecture diagrams of the Microsoft cloud and AI ecosystem.', ogImage: '/og/tools.jpg', ogAlt: 'Technology Ecosystem Explorer' },
   },
 
   // ---- Roadmap (status 'planned': not displayed, no page) ----
@@ -85,11 +103,15 @@ export const tools: Tool[] = [
 ];
 
 // ---- Views ----
-export const toolPath = (t: Pick<Tool, 'slug'>) => `/tools/${t.slug}/`;
+export const toolPath = (t: Pick<Tool, 'slug' | 'href'>) => t.href ?? `/tools/${t.slug}/`;
+/** A tool with its own page under /tools/ (ToolLayout, share image, engagement counters); see `href`. */
+export const hasOwnPage = (t: Pick<Tool, 'href'>) => !t.href;
 const byOrder = (a: Tool, b: Tool) => Number(!!b.featured) - Number(!!a.featured) || a.order - b.order;
 /** Tools shown on the landing page: available ones, plus any deliberately marked coming-soon. */
 export const listedTools = tools.filter(t => t.status !== 'planned').sort(byOrder);
 export const availableTools = listedTools.filter(t => t.status === 'available');
+/** Categories whose "In the Lab" area has been replaced by an available tool. */
+export const labFilledCategories = new Set(availableTools.filter(t => t.fillsLabArea !== false).map(t => t.category));
 export const getTool = (id: string) => {
   const t = tools.find(x => x.id === id);
   if (!t) throw new Error(`Unknown tool id "${id}" (see src/data/tools.ts)`);

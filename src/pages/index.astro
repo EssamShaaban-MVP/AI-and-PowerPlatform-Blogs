@@ -12,7 +12,7 @@ import { impact } from '../data/impact';
 import { mvp, credentialStats } from '../data/credentials';
 import { engagement, articleContentId, toolContentId } from '../data/engagement';
 import { baselineTotal, baselineSlugs } from '../data/view-baselines';
-import { availableTools } from '../data/tools';
+import { availableTools, hasOwnPage } from '../data/tools';
 import ToolsShowcase from '../components/ToolsShowcase.astro';
 import EngagementAssets from '../components/EngagementAssets.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
@@ -26,7 +26,7 @@ const unknown = baselineSlugs.filter(slug => !posts.some(p => p.id === slug));
 if (unknown.length) throw new Error(`view-baselines.ts: no published article for ${unknown.join(', ')}`);
 // Views total: earlier views (baselines) + live views of every article and available tool. Built with the baselines;
 // the engagement client swaps in the live sum (see initTotal in src/lib/engagement-client.ts).
-const viewIds = [...posts.map(p => articleContentId(p.id)), ...availableTools.map(t => toolContentId(t.id))].join(',');
+const viewIds = [...posts.map(p => articleContentId(p.id)), ...availableTools.filter(hasOwnPage).map(t => toolContentId(t.id))].join(',');
 const current = experience.find(j => !j.end);
 
 // Verified figures only: counts are calculated from the site's own content and credential data; the community figures
@@ -84,8 +84,8 @@ const stats = [
     <figure class="eh-visual">
       <img
         class="eh-portrait"
-        src={url('/essam-shaaban-portrait-880.webp')}
-        srcset={`${url('/essam-shaaban-portrait-480.webp')} 480w, ${url('/essam-shaaban-portrait-880.webp')} 880w, ${url('/essam-shaaban-portrait-1320.webp')} 1320w`}
+        src={url('/essam-shaaban-hero-880.webp')}
+        srcset={`${url('/essam-shaaban-hero-480.webp')} 480w, ${url('/essam-shaaban-hero-880.webp')} 880w`}
         sizes="(max-width: 900px) min(280px, 68vw), 440px"
         alt="Portrait of Essam Shaaban"
         width="880" height="1100" fetchpriority="high" decoding="async"

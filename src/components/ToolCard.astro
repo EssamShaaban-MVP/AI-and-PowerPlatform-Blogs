@@ -1,50 +1,54 @@
 ---
-// One tool card for the Developer Tools & AI Labs page (src/pages/tools/index.astro). Everything comes from the tool
-// registry (src/data/tools.ts), so new tools appear without touching this markup.
-//   variant 'featured' – wide card: details on the left, "What's inside" highlights on the right
-//   variant 'grid'     – compact card for the tool grid
-// Shows: icon, category, status (only when not yet available), name, description, audience, technology tags and the
-// action. An available tool is one link (the whole card); a coming-soon tool is a non-interactive card.
+// One compact tool card for the Developer Tools & AI Labs page (src/pages/tools/index.astro). Everything comes from the
+// tool registry (src/data/tools.ts), so new tools appear without touching this markup.
+// The card shows only what is needed to choose a tool: icon, category, name, one-line tagline and the "Open tool"
+// action. "Show details" reveals the description, what the tool
+// offers, who it is for, its technologies and, when the registry has one, a screenshot. The tools page shows them in a
+// dialog (so cards keep one size); the native <details> is the fallback without JavaScript.
+// `counts` fills "{name}" placeholders in the highlights with live numbers (e.g. "{count} patterns").
 import Icon from './Icon.astro';
-import { toolPath, type Tool } from '../data/tools';
 import EngagementCounts from './EngagementCounts.astro';
-import { engagement, toolContentId } from '../data/engagement';
-interface Props { tool: Tool; variant?: 'featured' | 'grid'; headingLevel?: 'h2' | 'h3' }
-const { tool: t, variant = 'grid', headingLevel = 'h3' } = Astro.props;
+import { toolPath, hasOwnPage, type Tool } from '../data/tools';
+import { toolContentId } from '../data/engagement';
+interface Props { tool: Tool; counts?: Record<string, number> }
+const { tool: t, counts = {} } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const available = t.status === 'available';
-const Card = available ? 'a' : 'div';
-const Heading = headingLevel;
-const featured = variant === 'featured';
-const statusLabel = { available: 'Available', 'coming-soon': 'Coming soon', planned: 'Planned' } as const;
+const fill = (text: string) => text.replace(/\{(\w+)\}/g, (m, k) => (k in counts ? String(counts[k]) : m));
+const points = (t.showcase?.capabilities ?? t.highlights ?? []).map(fill);
+const shot = t.showcase?.shot;
+const nameId = `tc-${t.id}`;
 ---
-<Card
-  class:list={['tl-card', `tl-card-${variant}`, !available && 'is-disabled', t.featured && 'is-featured']}
-  {...(available ? { href: base + toolPath(t) } : { 'aria-disabled': 'true' })}
->
-  <div class="tl-card-main">
-    <div class="tl-card-top">
-      <span class:list={['tl-icon', featured && 'tl-icon-lg']} aria-hidden="true"><Icon name={t.icon} /></span>
-      <span class="tl-card-labels">
-        {featured && <span class="tl-flag">Featured tool</span>}
-        <span class="tl-cat">{t.category}</span>
-      </span>
-      {!available && <span class:list={['tl-status', `is-${t.status}`]}>{statusLabel[t.status]}</span>}
+<article class="tc" aria-labelledby={nameId}>
+  <div class="tc-head">
+    <span class="tl-icon" aria-hidden="true"><Icon name={t.icon} /></span>
+    <div class="tc-titles">
+      <p class="tc-cat">{t.category}</p>
+      <h3 class="tc-name" id={nameId}>{t.name}</h3>
     </div>
-    <Heading class="tl-card-title">{t.name}</Heading>
-    <p class="tl-card-desc">{t.description}</p>
-    {t.audience && <p class="tl-audience"><span class="tl-audience-k">Built for</span> {t.audience}</p>}
-    {t.tags?.length ? <ul class="tl-tags" aria-label="Technologies">{t.tags.map(tag => <li>{tag}</li>)}</ul> : null}
-    {available
-      ? (engagement.enabled ? <div class="eng-card-foot"><span class="tl-open">Open tool<span class="tl-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg></span></span><EngagementCounts contentId={toolContentId(t.id)} /></div> : <span class="tl-open">Open tool<span class="tl-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg></span></span>)
-      : <span class="tl-action tl-soon">In development</span>}
   </div>
-  {featured && t.highlights?.length ? (
-    <div class="tl-highlights">
-      <span class="tl-highlights-k">What's inside</span>
-      <ul>
-        {t.highlights.map(h => <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span>{h}</span></li>)}
-      </ul>
+  <p class="tc-tagline">{t.tagline}</p>
+  <div class="tc-foot">
+    <a class="tc-open" href={base + toolPath(t)}>Open tool<span class="sr-only">: {t.name}</span><span class="tc-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg></span></a>
+    {hasOwnPage(t) && <EngagementCounts contentId={toolContentId(t.id)} />}
+  </div>
+  <details class="tc-details">
+    <summary><span class="tc-more">Show details</span><span class="tc-less">Hide details</span><span class="sr-only"> for {t.name}</span><svg class="tc-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+    <div class="tc-body">
+      {shot && (
+        <div class="tc-shot">
+          <img class="theme-light-only" src={`${base}${shot.light.replace('{w}', '800')}`} alt={shot.alt} width="800" height="600" loading="lazy" decoding="async" />
+          <img class="theme-dark-only" src={`${base}${shot.dark.replace('{w}', '800')}`} alt={shot.alt} width="800" height="600" loading="lazy" decoding="async" />
+        </div>
+      )}
+      <p class="tc-desc">{t.showcase?.summary ?? t.description}</p>
+      {points.length > 0 && (
+        <ul class="tc-points">
+          {points.map(x => <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{x}</li>)}
+        </ul>
+      )}
+      {t.showcase?.also && <a class="tc-also" href={base + t.showcase.also.href}>{t.showcase.also.label}<span aria-hidden="true"> →</span></a>}
+      {t.audience && <p class="tc-aud"><span class="tc-k">Built for</span> {t.audience}</p>}
+      {t.tags?.length ? <ul class="tl-tags tc-tags" aria-label="Technologies">{t.tags.map(tag => <li>{tag}</li>)}</ul> : null}
     </div>
-  ) : null}
-</Card>
+  </details>
+</article>

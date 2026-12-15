@@ -1,32 +1,31 @@
 ---
 // Developer Tools & AI Labs (/tools/). Two clearly separated parts, both driven by the registry (src/data/tools.ts):
-//   Available Tools – every tool with status 'available'. The first (featured) one is the prominent showcase card with
-//                     its authentic screenshot; any further available tools form a grid of standard cards below it.
-//                     Search and category filters appear only once that grid is large enough to need them.
+//   Available Tools – every tool with status 'available', as compact cards (ToolCard) so the whole range is visible at a
+//                     glance, all the same size. "Show details" opens a tool's details in a dialog.
+//                     Search and category filters appear only once the grid is large enough to need them.
 //   In the Lab      – LAB_AREAS: planned categories, labelled "In the Lab". Not products: no links, buttons or dates.
-//                     An area disappears automatically once a tool in its category is available.
-// Item counts shown in capabilities ("{count}") are computed here from the data (TOOL_COUNTS), never typed by hand.
+//                     An area disappears automatically once a tool in its category is available (see labFilledCategories).
+// Item counts in highlights ("{count}", "{diagrams}", …) are computed here from the data (TOOL_COUNTS), never typed by hand.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import Icon from '../../components/Icon.astro';
-import { availableTools, toolPath, TOOLS_PAGE, TOOL_CATEGORIES, LAB_AREAS } from '../../data/tools';
+import { availableTools, toolPath, TOOLS_PAGE, TOOL_CATEGORIES, LAB_AREAS, labFilledCategories } from '../../data/tools';
 import { patternCatalog } from '../../data/agentic-patterns';
+import { TECH, DIAGRAMS } from '../../data/tech-ecosystem';
 import { abs, breadcrumbs } from '../../lib/seo';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const trail: [string, string][] = [['Home', '/'], ['Tools', '/tools/']];
 
-/** Live item counts per tool, used for "{count}" in a tool's showcase capabilities. */
-const TOOL_COUNTS: Record<string, number> = { 'agentic-ai-patterns': patternCatalog.length };
-const fill = (text: string, id: string) => text.replace('{count}', String(TOOL_COUNTS[id] ?? ''));
+/** Live item counts per tool, filling the "{name}" placeholders in its highlights. */
+const TOOL_COUNTS: Record<string, Record<string, number>> = {
+  'agentic-ai-patterns': { count: patternCatalog.length },
+  'technology-ecosystem': { diagrams: DIAGRAMS.length, techs: TECH.length },
+};
 
-const [lead, ...more] = availableTools;                                          // featured first (see byOrder in tools.ts)
-const SEARCH_FROM = 6;                                                           // search and filters from this many grid tools
-const categories = TOOL_CATEGORIES.map(name => ({ name, count: more.filter(t => t.category === name).length })).filter(c => c.count > 0);
-const availableCats = new Set(availableTools.map(t => t.category));
-const lab = LAB_AREAS.filter(a => !availableCats.has(a.category));
-const shot = (src: string, w: number) => `${base}${src.replace('{w}', String(w))}`;
-const srcset = (src: string) => [800, 1200, 1600].map(w => `${shot(src, w)} ${w}w`).join(', ');
+const tools = availableTools;                                                    // featured first (see byOrder in tools.ts)
+const SEARCH_FROM = 6;                                                           // search and filters from this many tools
+const categories = TOOL_CATEGORIES.map(name => ({ name, count: tools.filter(t => t.category === name).length })).filter(c => c.count > 0);
+const lab = LAB_AREAS.filter(a => !labFilledCategories.has(a.category));
 ---
 <Base
   title={TOOLS_PAGE.seoTitle}
@@ -48,53 +47,40 @@ const srcset = (src: string) => [800, 1200, 1600].map(w => `${shot(src, w)} ${w}
   </ul>
 </section>
 
-{lead && (
+{tools.length > 0 && (
   <section class="container tx-section" aria-labelledby="tx-available">
-    <div class="tx-section-head">
-      <h2 id="tx-available">Available Tools</h2>
-    </div>
-    <article class="tx-feature" aria-labelledby={`tx-${lead.id}`}>
-      {lead.showcase?.shot && (
-        <div class="tx-shot">
-          <img class="theme-light-only" src={shot(lead.showcase.shot.light, 1200)} srcset={srcset(lead.showcase.shot.light)} sizes="(max-width: 980px) calc(100vw - 32px), 620px" alt={lead.showcase.shot.alt} width="1600" height="1200" fetchpriority="high" decoding="async" />
-          <img class="theme-dark-only" src={shot(lead.showcase.shot.dark, 1200)} srcset={srcset(lead.showcase.shot.dark)} sizes="(max-width: 980px) calc(100vw - 32px), 620px" alt={lead.showcase.shot.alt} width="1600" height="1200" loading="lazy" decoding="async" />
-        </div>
-      )}
-      <div class="tx-body">
-        <p class="tx-meta"><span class="tx-status"><span class="tx-dot" aria-hidden="true"></span>Available</span><span>{lead.category}</span></p>
-        <h3 id={`tx-${lead.id}`}>{lead.name}</h3>
-        <p class="tx-summary">{lead.showcase?.summary ?? lead.description}</p>
-        {lead.showcase?.capabilities && (
-          <ul class="tx-caps">
-            {lead.showcase.capabilities.map(c => <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{fill(c, lead.id)}</li>)}
-          </ul>
-        )}
-        <a class="button button-primary tx-open" href={base + toolPath(lead)}>{lead.showcase?.action ?? `Open ${lead.name}`} <span aria-hidden="true">→</span></a>
+    <div class="tx-section-head tc-section-head">
+      <div>
+        <h2 id="tx-available">Available Tools</h2>
+        <p>{tools.length} {tools.length === 1 ? 'tool' : 'tools'}. Open one directly, or use Show details to learn more first.</p>
       </div>
-    </article>
-
-    {more.length > 0 && (
-      <>
-        {more.length >= SEARCH_FROM && (
-          <div class="tl-controls" hidden>
-            <label class="blog-search tl-search"><span aria-hidden="true">⌕</span><input type="search" id="tl-search" placeholder="Search tools by name, technology or category" aria-label="Search tools" /></label>
-            <div class="category-filters tl-filters" role="group" aria-label="Filter tools by category">
-              <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{more.length}</small></button>
-              {categories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
-            </div>
-            <p class="tl-count" id="tl-count" role="status" aria-live="polite">{more.length} tools</p>
-          </div>
-        )}
-        <ul class="tl-grid tx-more" id="tl-grid">
-          {more.map(t => (
-            <li data-category={t.category} data-search={`${t.name} ${t.description} ${t.category} ${(t.tags ?? []).join(' ')} ${t.audience ?? ''}`.toLowerCase()}>
-              <ToolCard tool={t} />
-            </li>
-          ))}
-        </ul>
-        {more.length >= SEARCH_FROM && <p class="empty-results" id="tl-empty" hidden>No tools match your search. Try another term or category.</p>}
-      </>
+    </div>
+    {tools.length >= SEARCH_FROM && (
+      <div class="tl-controls" hidden>
+        <label class="blog-search tl-search"><span aria-hidden="true">⌕</span><input type="search" id="tl-search" placeholder="Search tools by name, technology or category" aria-label="Search tools" /></label>
+        <div class="category-filters tl-filters" role="group" aria-label="Filter tools by category">
+          <button class="filter-button active" type="button" data-category="All" aria-pressed="true">All <small>{tools.length}</small></button>
+          {categories.map(c => <button class="filter-button" type="button" data-category={c.name} aria-pressed="false">{c.name} <small>{c.count}</small></button>)}
+        </div>
+        <p class="tl-count" id="tl-count" role="status" aria-live="polite">{tools.length} tools</p>
+      </div>
     )}
+    <ul class="tc-grid" id="tl-grid">
+      {tools.map(t => (
+        <li data-category={t.category} data-search={`${t.name} ${t.tagline} ${t.description} ${t.category} ${(t.tags ?? []).join(' ')} ${t.audience ?? ''}`.toLowerCase()}>
+          <ToolCard tool={t} counts={TOOL_COUNTS[t.id]} />
+        </li>
+      ))}
+    </ul>
+    {tools.length >= SEARCH_FROM && <p class="empty-results" id="tl-empty" hidden>No tools match your search. Try another term or category.</p>}
+    <dialog class="tc-dialog" id="tc-dialog" aria-labelledby="tc-dialog-title">
+      <div class="tc-dialog-head">
+        <div class="tc-dialog-titles"></div>
+        <button class="tc-dialog-close" type="button" aria-label="Close details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+      </div>
+      <div class="tc-dialog-body"></div>
+      <div class="tc-dialog-foot"></div>
+    </dialog>
   </section>
 )}
 
@@ -119,8 +105,36 @@ const srcset = (src: string) => [800, 1200, 1600].map(w => `${shot(src, w)} ${w}
 </Base>
 
 <script>
-  // Search + category filter for additional available tools (progressive enhancement: without JavaScript every tool is
-  // listed and the controls stay hidden). Only rendered once there are enough tools to need it.
+  // "Show details" opens the tool's details in a dialog, so every card keeps the same small size. Without JavaScript
+  // (or without <dialog> support) each card's own <details> expands in place instead.
+  const dialog = document.querySelector<HTMLDialogElement>('#tc-dialog');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const titles = dialog.querySelector<HTMLElement>('.tc-dialog-titles')!;
+    const body = dialog.querySelector<HTMLElement>('.tc-dialog-body')!;
+    const foot = dialog.querySelector<HTMLElement>('.tc-dialog-foot')!;
+    let opener: HTMLElement | null = null;
+    document.querySelectorAll<HTMLElement>('#tl-grid .tc').forEach(card => {
+      const summary = card.querySelector<HTMLElement>('.tc-details summary');
+      summary?.addEventListener('click', e => {
+        e.preventDefault();
+        opener = summary;
+        const head = card.querySelector('.tc-head')!.cloneNode(true) as HTMLElement;
+        const name = head.querySelector('.tc-name')!; name.id = 'tc-dialog-title';
+        titles.replaceChildren(...head.childNodes);
+        body.replaceChildren(...[...card.querySelector('.tc-body')!.children].map(n => n.cloneNode(true)));
+        foot.replaceChildren(card.querySelector('.tc-open')!.cloneNode(true));
+        dialog.showModal();
+        body.scrollTop = 0;
+      });
+      summary?.setAttribute('aria-haspopup', 'dialog');
+    });
+    dialog.querySelector('.tc-dialog-close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });    // click on the backdrop
+    dialog.addEventListener('close', () => { opener?.focus(); });
+  }
+
+  // Search + category filter (progressive enhancement: without JavaScript every tool is listed and the controls stay
+  // hidden). Only rendered once there are enough tools to need it.
   const controls = document.querySelector<HTMLElement>('.tl-controls');
   if (controls) {
     controls.hidden = false;

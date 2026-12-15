@@ -165,7 +165,7 @@
     color: #11223a
 }
 :root[data-theme="light"] .ag-select-wrap:after {
-    border: solid #00688f
+    background-color: #00688f
 }
 :root[data-theme="light"] .ag-select {
     border: 1px solid rgba(0,98,163,0.533);
@@ -341,7 +341,7 @@
     outline: 2px solid #00688f
 }
 :root[data-theme="light"] .ag-ctl-ico.is-pause {
-    border: solid #00688f
+    border-color: #00688f
 }
 :root[data-theme="light"] .ag-ctl-ico.is-play {
     border-color: transparent transparent transparent #147048
@@ -773,7 +773,7 @@
     color: #11223a
 }
 :root[data-theme="light"] .ag-spec-toggle {
-    border: solid #206792
+    background-color: #206792
 }
 :root[data-theme="light"] .ag-support.is-native {
     color: #00688f;
@@ -876,7 +876,7 @@
     color: #132340
 }
 :root[data-theme="light"] .ag-acc>summary:after {
-    border: solid #4c637d
+    background-color: #4c637d
 }
 :root[data-theme="light"] .ag-acc>summary:hover {
     color: #212121
@@ -1069,7 +1069,7 @@
     color: #3f5670
 }
 :root[data-theme="light"] .cmp-group-chev {
-    border: solid #206792
+    background-color: #206792
 }
 :root[data-theme="light"] .ag-about .ag-pdesc {
     color: #1b2a3c
