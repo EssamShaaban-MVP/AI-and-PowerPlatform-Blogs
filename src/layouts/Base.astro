@@ -15,6 +15,7 @@ import ContactCta from '../components/ContactCta.astro';
 import FooterBar from '../components/FooterBar.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import Assistant from '../components/Assistant.astro';
+import PageBackdrop from '../components/PageBackdrop.astro';
 import { site } from '../data/site';
 import { engagement } from '../data/engagement';
 import { pages } from '../data/nav';
@@ -145,6 +146,7 @@ const verify = site.seo ?? {};
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+{current !== '/' && <PageBackdrop />}
 <div class="site-shell" id="top">
   <div class="header-bar"><header class="header container">
     <a class="brand" href={href('/')} aria-label="Essam Shaaban home"><BrandRobot /><span class="brand-text"><span class="brand-name">Essam Shaaban</span><span class="brand-role">{site.brandSubtitle}</span></span></a>

@@ -3,6 +3,7 @@
 // icons) is rendered. ?d=<diagram>&t=<technology> opens a specific view.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import TechExplorer from '../../components/tech/TechExplorer';
 import { DIAGRAMS, iconPacks, ICON_TERMS } from '../../data/tech-ecosystem';
 import { ARCHITECTURES, buildTechViews, layoutAll } from '../../lib/tech-ecosystem';
@@ -14,17 +15,18 @@ const techs = buildTechViews(posts, base);
 const diagrams = await layoutAll();
 const url = abs('/about/technology-ecosystem/');
 const packs = Object.values(iconPacks);
+const trail: [string, string][] = [['Home', '/'], ['About', '/about/'], ['Technology Ecosystem', '/about/technology-ecosystem/']];
 ---
 <Base
   title="Technology Ecosystem & Solution Architecture | Essam Shaaban"
   description="Interactive architecture diagrams of the Microsoft technologies I use: Power Platform, Microsoft Foundry, Copilot Studio, Azure AI, Fabric, integration, Microsoft 365, Azure, security, DevOps and Dynamics 365."
   jsonLd={[
-    breadcrumbs([['Home', '/'], ['About', '/about/'], ['Technology Ecosystem', '/about/technology-ecosystem/']]),
+    breadcrumbs(trail),
     { '@type': 'WebPage', '@id': url + '#page', url, name: 'Technology Ecosystem & Solution Architecture' },
   ]}
 >
 <section class="section container tx-page">
-  <p class="tx-crumb"><a href={`${base}/about/`}>About</a> <span aria-hidden="true">/</span> Technology Ecosystem</p>
+  <Breadcrumbs items={trail} />
   <h1>Technology Ecosystem &amp; Solution Architecture</h1>
   <p class="tx-lead">Explore the technologies I use to design enterprise applications, build intelligent agents, automate business processes, and connect data across the Microsoft ecosystem. Select a technology to see how it connects, what it is for, and related articles and tools on this site.</p>
   <TechExplorer client:load diagrams={diagrams} techs={techs} architectures={ARCHITECTURES} initial="enterprise" mode="full" headingLevel={2} />
@@ -40,8 +42,6 @@ const packs = Object.values(iconPacks);
 </Base>
 <style>
   .tx-page{padding-top:clamp(36px,5vw,64px)}
-  .tx-crumb{margin:0 0 10px;font-size:13.5px;color:var(--ed-ink-2)}
-  .tx-crumb a{color:var(--ed-accent);text-decoration:underline;text-underline-offset:2px}
   .tx-page h1{margin:0 0 12px;font-size:clamp(30px,3.6vw,44px);line-height:1.15;letter-spacing:-.02em}
   .tx-lead{max-width:62em;margin:0 0 28px;font-size:16px;line-height:1.65;color:var(--ed-ink-2)}
   .tx-icons{margin-top:28px;font-size:14px;color:var(--ed-ink-2)}

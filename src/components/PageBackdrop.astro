@@ -1,0 +1,47 @@
+---
+// The home hero's look on every other page: the same silk cloud (HeroCloud) behind the top of the page, running up
+// behind the glass header and fading into the page below the page title. Rendered by Base on every page except home
+// (home has its own hero). It sits behind all page content (z-index -1 in the root stacking context), so the page's
+// own layout is untouched; the page body is made transparent so the backdrop can show (the page colour moves to html).
+//
+// The rest of this file aligns the shared page parts with the home page design: page and section titles in the home
+// title style, no divider lines under page heroes, and alternate sections on the home page's plain alternate colour.
+import HeroCloud from './HeroCloud.astro';
+---
+<div class="pg-backdrop" aria-hidden="true"><HeroCloud /></div>
+
+<style>
+  .pg-backdrop{position:absolute;inset:0 0 auto;z-index:-1;height:clamp(560px,78vh,780px);pointer-events:none;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,#000 52%,transparent);mask-image:linear-gradient(to bottom,#000 52%,transparent)}
+
+  /* The page colour moves from body to html, so the backdrop (behind body's content) is not covered by it. */
+  /* (Doubled :has() so these beat the theme rules that colour body, e.g. :root[data-theme="light"] body.) */
+  :global(:root:has(.pg-backdrop):has(.pg-backdrop)){background:var(--ed-bg)}
+  :global(:root:has(.pg-backdrop):has(.pg-backdrop) body){background:transparent}
+
+  /* Page heroes: open onto the cloud, no own tint and no divider line under them. */
+  :global(.page-heading){border-bottom:0}
+  :global(.ab-hero){background:none;border-bottom:0}
+
+  /* Page titles: the home title style (display face, bold, tight tracking). Sizes stay as each page sets them. */
+  :global(:is(.page-heading,.tl-page-head,.ab-hero,.pp-head,.tx-page,.nf,.nl-page,.article-head) h1){font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;color:var(--ed-ink)}
+
+  /* Section titles: the same style as the home page's section titles, a step smaller. */
+  :global(:is(.section-heading,.tx-section-head,.cx-head) h2){font-family:var(--font-display);font-weight:700;letter-spacing:-.03em;color:var(--ed-ink)}
+  :global(:is(.tx-section-head,.cx-head) h2){font-size:clamp(28px,3vw,40px);line-height:1.1}
+
+  :global(.cx-head.cx-head){padding-bottom:0;border-bottom:0}
+
+  /* The header shows only the name, as on the home page (each page's title says what the page is). */
+  :global(.header-bar .brand-role){display:none}
+
+  /* Project card kicker: a plain label in the accent colour, not tiny spaced-out letters. */
+  :global(.project-top.project-top){font:650 13px/1.3 var(--font-sans);letter-spacing:0;color:var(--ed-accent)}
+
+  /* Tag chips: pills, like the topic filters and the home page chips. */
+  :global(.tag-row.tag-row span){border-radius:999px;padding:6px 12px}
+
+  /* Alternate sections: the home page's plain alternate background, without border lines or the gradient rule. */
+  :global(.section-alt.section-alt){background:var(--ed-bg-2);border-block:0}
+  :global(.section-alt.section-alt:before){content:none}
+</style>

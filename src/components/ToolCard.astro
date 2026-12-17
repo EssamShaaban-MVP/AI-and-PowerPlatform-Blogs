@@ -28,7 +28,7 @@ const nameId = `tc-${t.id}`;
   </div>
   <p class="tc-tagline">{t.tagline}</p>
   <div class="tc-foot">
-    <a class="tc-open" href={base + toolPath(t)}>Open tool<span class="sr-only">: {t.name}</span><span class="tc-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg></span></a>
+    <a class="tc-open lg-btn lg-btn--tint" href={base + toolPath(t)}>Open tool<span class="sr-only">: {t.name}</span><span class="tc-open-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg></span></a>
     {hasOwnPage(t) && <EngagementCounts contentId={toolContentId(t.id)} />}
   </div>
   <details class="tc-details">
