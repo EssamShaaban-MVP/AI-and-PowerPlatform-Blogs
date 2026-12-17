@@ -12,7 +12,7 @@ export const COL_HEAD = 56;   // column layout: room for a two-line layer title
 export type TechView = {
   id: string; name: string; category: string; ecosystem: string; ecosystemName: string;
   iconPath: string | null; iconSource: string | null; iconUsageTerms: string | null; iconConcept: boolean;
-  parentName: string | null;
+  parentName: string | null; status: string | null;
   description: string; capabilities: string[]; useCases: string[]; documentationUrl: string;
   relatedTechnologies: string[];
   relatedArticles: { title: string; url: string }[];
@@ -52,7 +52,7 @@ export function buildTechViews(posts: Post[], base: string): Record<string, Tech
       iconSource: icon ? `${iconPacks[icon.pack].name} — ${iconPacks[icon.pack].page}` : null,
       iconUsageTerms: icon ? ICON_TERMS[iconPacks[icon.pack].terms] : null,
       iconConcept: !!(icon && iconPacks[icon.pack].concept),
-      parentName: t.parent ? capName(techById.get(t.parent)?.name) : null,
+      parentName: t.parent ? capName(techById.get(t.parent)?.name) : null, status: t.status ?? null,
       description: t.description, capabilities: t.capabilities, useCases: t.useCases, documentationUrl: t.documentationUrl,
       relatedTechnologies: related, relatedArticles: articles, relatedTools: tools,
       experienceStatus: articles.length && tools.length ? 'articles-and-tools' : articles.length ? 'articles' : tools.length ? 'tools' : 'none',
@@ -92,8 +92,8 @@ async function orderWithinLayers(d: DiagramDef, direction: 'RIGHT' | 'DOWN', lay
   return d.layers.map((l, i) => {
     const ids = [...layerOf.keys()].filter(id => layerOf.get(id) === i).sort((a, b) => pos.get(a)! - pos.get(b)!);
     if (!l.lead) return ids;
-    const first = Array.isArray(l.nodes[0]) ? l.nodes[0][0] : l.nodes[0];
-    return [first, ...ids.filter(id => id !== first)];
+    const pinned = l.nodes.slice(0, l.lead === true ? 1 : l.lead).map(n => (Array.isArray(n) ? n[0] : n));
+    return [...pinned, ...ids.filter(id => !pinned.includes(id))];
   });
 }
 

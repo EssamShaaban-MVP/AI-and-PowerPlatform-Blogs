@@ -5,7 +5,6 @@ import ProcessTimeline from '../../components/ProcessTimeline.astro';
 import ExpertiseSection from '../../components/ExpertiseSection.astro';
 import { mvp, credentialStats } from '../../data/credentials';
 import ExperienceList from '../../components/ExperienceList.astro';
-import TechEcosystemSection from '../../components/TechEcosystemSection.astro';
 import { abs, breadcrumbs, personRef } from '../../lib/seo';
 import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -69,7 +68,5 @@ const facts = [
 <section class="section container" id="expertise"><SectionHeading title="Built for the real world." subtitle="Architecture depth across agentic AI, Power Platform and Azure integration."/><ExpertiseSection /></section>
 
 <ProcessTimeline />
-
-<TechEcosystemSection />
 
 </Base>

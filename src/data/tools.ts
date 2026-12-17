@@ -11,7 +11,7 @@
 //
 // Fields
 //   id / slug   – unique identifier and URL segment (/tools/<slug>/)
-//   href        – optional: the tool lives at another path on the site (e.g. /about/technology-ecosystem/). It has no
+//   href        – optional: the tool lives at another path on the site (e.g. a section of another page). It has no
 //                 tool page of its own (no ToolLayout, share image or engagement counters); its card links there.
 //   name        – tool name; tagline – one-line promise (Home section and cards)
 //   intro       – optional: the description under the title on the tool page (what the tool is for)
@@ -79,16 +79,23 @@ export const tools: Tool[] = [
     },
   },
   {
-    id: 'technology-ecosystem', slug: 'technology-ecosystem', href: '/about/technology-ecosystem/',
+    id: 'technology-ecosystem', slug: 'technology-ecosystem',
     name: 'Technology Ecosystem Explorer',
     tagline: 'Interactive architecture diagrams of the Microsoft cloud and AI ecosystem, from Foundry and Copilot Studio to Power Platform, Fabric and security.',
+    intro: 'Explore the technologies I use to design enterprise applications, build intelligent agents, automate business processes, and connect data across the Microsoft ecosystem. Select a technology to see how it connects, what it is for, and related articles and tools on this site.',
     description: 'Explore how Microsoft AI, Power Platform, Azure and Microsoft 365 fit together, down to features such as the Foundry Toolbox and Copilot Studio harnesses, skills and memory.',
     audience: 'Architects and technical leads mapping how Microsoft AI, Power Platform and Azure services work together.',
     tags: ['Microsoft Foundry', 'Copilot Studio', 'Power Platform', 'Azure', 'Microsoft Fabric', 'Microsoft 365'],
     highlights: ['{diagrams} architecture diagrams with {techs} technologies and features', 'Details for every component, with its Microsoft Learn documentation', 'Related articles and tools from this site', 'Official Microsoft product icons, search, zoom and fullscreen'],
     // An architecture reference, not the agent and MCP design tools the "Architecture" lab area is about.
     icon: 'network', category: 'Architecture', fillsLabArea: false, status: 'available', order: 2,
-    seo: { title: 'Technology Ecosystem Explorer | Essam Shaaban', description: 'Interactive architecture diagrams of the Microsoft cloud and AI ecosystem.', ogImage: '/og/tools.jpg', ogAlt: 'Technology Ecosystem Explorer' },
+    seo: {
+      title: 'Technology Ecosystem Explorer | Tools | Essam Shaaban',
+      description: 'Interactive architecture diagrams of the Microsoft cloud and AI ecosystem: how Foundry, Copilot Studio, Power Platform, Azure, Fabric and Microsoft 365 fit together.',
+      ogSubtitle: 'Architecture diagrams · Official Microsoft icons · Learn docs',
+      ogImage: '/og/tools/technology-ecosystem.jpg',
+      ogAlt: 'Technology Ecosystem Explorer — interactive tool by Essam Shaaban',
+    },
   },
 
   // ---- Roadmap (status 'planned': not displayed, no page) ----

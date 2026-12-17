@@ -19,7 +19,7 @@ export default function TechDetails({ tech, techs, onClose, onSelect, architectu
         {tech.iconPath && <span className={'td-tile' + (tech.iconConcept ? ' td-tile--concept' : '')}><img src={tech.iconPath} alt="" width="44" height="44" decoding="async" /></span>}
         <div className="td-titles">
           <h3 id="td-title" ref={heading} tabIndex={-1}>{tech.name}</h3>
-          <p className="td-cat">{tech.parentName ? `${tech.parentName} · ` : ''}{tech.category}</p>
+          <p className="td-cat">{tech.parentName ? `${tech.parentName} · ` : ''}{tech.category}{tech.status && <> <span className={'tn-status tn-status--' + tech.status.split(' ')[0].toLowerCase()}>{tech.status}</span></>}</p>
         </div>
         <button type="button" className="td-close" onClick={onClose} aria-label="Close details"><span aria-hidden="true">×</span></button>
       </div>

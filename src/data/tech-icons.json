@@ -865,13 +865,6 @@
    "sha256": "938cf67fa95e131d4730033eb1f2682d7510bb397d76b4df6ab45a4437693e48",
    "bytes": 1787
   },
-  "foundry-portal": {
-   "path": "/tech-icons/foundry-portal.svg",
-   "pack": "fluent",
-   "packageFile": "globe_desktop_24_regular.svg",
-   "sha256": "1b6883e6648abcf18be2d2323165c474ddf5ea15bd8d5c37918a7187237a5d58",
-   "bytes": 689
-  },
   "foundry-sdks": {
    "path": "/tech-icons/foundry-sdks.svg",
    "pack": "fluent",
@@ -892,13 +885,6 @@
    "packageFile": "branch_fork_32_regular.svg",
    "sha256": "8e6dfd635cd3439d3366079db3549229d4f5bc0bee9731e700a5e339837ea9a3",
    "bytes": 299
-  },
-  "foundry-fine-tuning": {
-   "path": "/tech-icons/foundry-fine-tuning.svg",
-   "pack": "fluent",
-   "packageFile": "options_32_color.svg",
-   "sha256": "2dc5cb6b97e2df540f728e7c377e9a6790d4443e7e2939d3224c097be408c5b8",
-   "bytes": 2863
   },
   "foundry-observability": {
    "path": "/tech-icons/foundry-observability.svg",
@@ -924,9 +910,9 @@
   "tool-web-search": {
    "path": "/tech-icons/tool-web-search.svg",
    "pack": "fluent",
-   "packageFile": "search_sparkle_48_color.svg",
-   "sha256": "4bfd87e6fe35a61b6fb1086e99b80f5e2ea848eb5fb9aa3715ae353fdec0c0c1",
-   "bytes": 2044
+   "packageFile": "globe_24_color.svg",
+   "sha256": "cd82faf00572b673d98c61e4aef88901b09a56b46f3b7c5da512df409972edc6",
+   "bytes": 1376
   },
   "tool-code-interpreter": {
    "path": "/tech-icons/tool-code-interpreter.svg",
@@ -958,10 +944,10 @@
   },
   "tool-browser": {
    "path": "/tech-icons/tool-browser.svg",
-   "pack": "fluent",
-   "packageFile": "globe_24_color.svg",
-   "sha256": "cd82faf00572b673d98c61e4aef88901b09a56b46f3b7c5da512df409972edc6",
-   "bytes": 1376
+   "pack": "azure",
+   "packageFile": "Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg",
+   "sha256": "d08afad9e64b5f69d5689bc831aefe7619150ba0a80583651bb5d75e4c033630",
+   "bytes": 914
   },
   "foundry-skills": {
    "path": "/tech-icons/foundry-skills.svg",
@@ -1287,10 +1273,10 @@
   },
   "la-b2b": {
    "path": "/tech-icons/la-b2b.svg",
-   "pack": "fluent",
-   "packageFile": "building_multiple_24_regular.svg",
-   "sha256": "dbe76028d3dbb3da5b90569be7e41f7cba34d05c425f86b38ffb0a7a8f2ea55a",
-   "bytes": 812
+   "pack": "azure",
+   "packageFile": "Azure_Public_Service_Icons/Icons/integration/10218-icon-service-Integration-Accounts.svg",
+   "sha256": "912338000e4074da5d58497e3c2a655bcf4b5544cc1ba86e2300ac8967073017",
+   "bytes": 1509
   },
   "durable-functions": {
    "path": "/tech-icons/durable-functions.svg",
@@ -1376,6 +1362,13 @@
    "sha256": "6d198e13d313e59254a22ccc759fcf47bb32a9f73ae68a075004e0d6ca9aa579",
    "bytes": 458
   },
+  "aca-sandboxes": {
+   "path": "/tech-icons/aca-sandboxes.svg",
+   "pack": "azure",
+   "packageFile": "Azure_Public_Service_Icons/Icons/new icons/038647133-icon-service-ACA-Sandboxes.svg",
+   "sha256": "8607e43370333efd2726e8f0a21d1e04b63e872efb12b648749cb97874616a66",
+   "bytes": 5164
+  },
   "aca-gpu": {
    "path": "/tech-icons/aca-gpu.svg",
    "pack": "fluent",
@@ -1420,10 +1413,10 @@
   },
   "app-slots": {
    "path": "/tech-icons/app-slots.svg",
-   "pack": "fluent",
-   "packageFile": "arrow_swap_24_regular.svg",
-   "sha256": "3c9c995f39938960e53045f4261cb52980ef91bbc10b2742f380bbad85cf5dfd",
-   "bytes": 538
+   "pack": "azure",
+   "packageFile": "Azure_Public_Service_Icons/Icons/general/10849-icon-service-Web-Slots.svg",
+   "sha256": "2c145450b7a380ed7bd22ede2e4a40e1550c606e5561d38e133daeca355e75d3",
+   "bytes": 1436
   },
   "advisor": {
    "path": "/tech-icons/advisor.svg",
@@ -1645,9 +1638,289 @@
   "cs-computer-use": {
    "path": "/tech-icons/cs-computer-use.svg",
    "pack": "fluent",
-   "packageFile": "cursor_click_24_regular.svg",
-   "sha256": "1f5389852cd5c75c66d54b6a75d027d744e9b12a5a3c52f0fb0e7a4c41205969",
-   "bytes": 614
+   "packageFile": "desktop_cursor_24_regular.svg",
+   "sha256": "dc47a23f801096a69acdf2f5084da0add9ae4b6a9cf6c0fb020b1ba9b813fcaf",
+   "bytes": 500
+  },
+  "foundry-routines": {
+   "path": "/tech-icons/foundry-routines.svg",
+   "pack": "fluent",
+   "packageFile": "calendar_clock_24_color.svg",
+   "sha256": "039dd789f86972ac53be7563931519e902fcc160765053f85ebd079d448d7e9b",
+   "bytes": 2364
+  },
+  "foundry-conversations": {
+   "path": "/tech-icons/foundry-conversations.svg",
+   "pack": "fluent",
+   "packageFile": "chat_multiple_24_color.svg",
+   "sha256": "528912a2e4debb243b28f99febdd5f3dbd36b002a10c721a465276b0bbb24b55",
+   "bytes": 1098
+  },
+  "foundry-tools": {
+   "path": "/tech-icons/foundry-tools.svg",
+   "pack": "fluent",
+   "packageFile": "wrench_24_color.svg",
+   "sha256": "e222ae25f2a6c399cc02b1ee892f70a90107fd251c64c086002b4d8c0fc586d3",
+   "bytes": 607
+  },
+  "tool-function-calling": {
+   "path": "/tech-icons/tool-function-calling.svg",
+   "pack": "fluent",
+   "packageFile": "code_24_color.svg",
+   "sha256": "b3b2f8ab097efd98de249f1a3878fb71d4b76b5fc8005823c62733d8ac80c7e1",
+   "bytes": 682
+  },
+  "tool-azure-functions": {
+   "path": "/tech-icons/tool-azure-functions.svg",
+   "pack": "azure",
+   "packageFile": "Azure_Public_Service_Icons/Icons/iot/10029-icon-service-Function-Apps.svg",
+   "sha256": "1a6c9c108d5f63f7b78bc6fbc464059acd2eaa8c1d111e9bcd28a8b2cdf470b9",
+   "bytes": 1747
+  },
+  "tool-computer-use": {
+   "path": "/tech-icons/tool-computer-use.svg",
+   "pack": "fluent",
+   "packageFile": "desktop_cursor_24_regular.svg",
+   "sha256": "dc47a23f801096a69acdf2f5084da0add9ae4b6a9cf6c0fb020b1ba9b813fcaf",
+   "bytes": 500
+  },
+  "tool-bing-grounding": {
+   "path": "/tech-icons/tool-bing-grounding.svg",
+   "pack": "fluent",
+   "packageFile": "search_sparkle_48_color.svg",
+   "sha256": "4bfd87e6fe35a61b6fb1086e99b80f5e2ea848eb5fb9aa3715ae353fdec0c0c1",
+   "bytes": 2044
+  },
+  "tool-image-generation": {
+   "path": "/tech-icons/tool-image-generation.svg",
+   "pack": "fluent",
+   "packageFile": "image_24_color.svg",
+   "sha256": "885a0692e6d7c222e0a27eaf52521382330d6a55a7f4a614639b9140bcd30a44",
+   "bytes": 1215
+  },
+  "tool-sharepoint": {
+   "path": "/tech-icons/tool-sharepoint.svg",
+   "pack": "fluent",
+   "packageFile": "document_folder_24_color.svg",
+   "sha256": "c2c8af9f867de76d83057b63acf6d7e18c1361456c75f87e14bdfa324b983c0c",
+   "bytes": 1883
+  },
+  "tool-fabric-data-agent": {
+   "path": "/tech-icons/tool-fabric-data-agent.svg",
+   "pack": "fabric",
+   "packageFile": "v6.1.0/package/dist/svg/data_agent_64_item.svg",
+   "sha256": "3659be62903c53c665bc0b152084466289fefa0c89ff0c282eb98f6a2e0dcf4e",
+   "bytes": 2759
+  },
+  "tool-work-iq": {
+   "path": "/tech-icons/tool-work-iq.svg",
+   "pack": "fluent",
+   "packageFile": "lightbulb_filament_48_color.svg",
+   "sha256": "f5b3b931d8b42ea400fd98fb1cee3ec872477d195d5f3b1a5905d45b86fd1136",
+   "bytes": 5210
+  },
+  "tool-fabric-iq": {
+   "path": "/tech-icons/tool-fabric-iq.svg",
+   "pack": "fluent",
+   "packageFile": "data_trending_48_color.svg",
+   "sha256": "d619d549102b41b9a182990719c586c2b88db9134b026a18c59f50325a3ae1d4",
+   "bytes": 1028
+  },
+  "tool-search": {
+   "path": "/tech-icons/tool-search.svg",
+   "pack": "fluent",
+   "packageFile": "text_bullet_list_square_sparkle_24_color.svg",
+   "sha256": "679d712f979573816ae81525c95d1a4844e409d520bc120f372c5bc75e45fa30",
+   "bytes": 4349
+  },
+  "tool-reminder": {
+   "path": "/tech-icons/tool-reminder.svg",
+   "pack": "fluent",
+   "packageFile": "clock_alarm_24_color.svg",
+   "sha256": "4cf6f4f2da49821bbcdcb89cedd4bc7754223e680e9e463d107e73ae1c26349e",
+   "bytes": 3218
+  },
+  "harness-file-read": {
+   "path": "/tech-icons/harness-file-read.svg",
+   "pack": "fluent",
+   "packageFile": "document_search_24_regular.svg",
+   "sha256": "890d156f2b0d6e6a764e3a0421f83cd39a9bb87c80b72a14a3158471462eac67",
+   "bytes": 463
+  },
+  "harness-file-write": {
+   "path": "/tech-icons/harness-file-write.svg",
+   "pack": "fluent",
+   "packageFile": "document_edit_24_color.svg",
+   "sha256": "372b768099e6d01435b7108d8db20a424fa93db8f6a0148c2bc32a8d7e5b74e2",
+   "bytes": 2600
+  },
+  "harness-shell": {
+   "path": "/tech-icons/harness-shell.svg",
+   "pack": "fluent",
+   "packageFile": "window_console_20_regular.svg",
+   "sha256": "6d198e13d313e59254a22ccc759fcf47bb32a9f73ae68a075004e0d6ca9aa579",
+   "bytes": 458
+  },
+  "harness-web": {
+   "path": "/tech-icons/harness-web.svg",
+   "pack": "fluent",
+   "packageFile": "arrow_square_down_24_color.svg",
+   "sha256": "7c125ad4a90211ddc2af824e0cd492c264815babf99072997d8e3aa2abe72056",
+   "bytes": 1002
+  },
+  "harness-subagents": {
+   "path": "/tech-icons/harness-subagents.svg",
+   "pack": "fluent",
+   "packageFile": "people_list_24_color.svg",
+   "sha256": "949c196627ae9e78fd324058469fada231812113aee1740fb80240794950be0d",
+   "bytes": 2642
+  },
+  "cs-web-channel": {
+   "path": "/tech-icons/cs-web-channel.svg",
+   "pack": "fluent",
+   "packageFile": "phone_laptop_24_color.svg",
+   "sha256": "0626bd7ff93e47e2c3158921285cf49e176a600093f666e8156f3bc0d053e9a9",
+   "bytes": 2671
+  },
+  "cs-triggers": {
+   "path": "/tech-icons/cs-triggers.svg",
+   "pack": "fluent",
+   "packageFile": "alert_24_color.svg",
+   "sha256": "5b7fe49f184648726534a89f16546a1f4e6aec40613746cb11e685147e52d72b",
+   "bytes": 798
+  },
+  "cs-instructions": {
+   "path": "/tech-icons/cs-instructions.svg",
+   "pack": "fluent",
+   "packageFile": "clipboard_text_edit_24_color.svg",
+   "sha256": "2ebfd0fdf810b4c75771368c744f8d9fc8af037f958e1861fcd6bbd85c9d7e44",
+   "bytes": 4642
+  },
+  "cs-model": {
+   "path": "/tech-icons/cs-model.svg",
+   "pack": "fluent",
+   "packageFile": "lightbulb_24_color.svg",
+   "sha256": "fb2d9468b15b9eb9433902350a105c2933d2b342dafe6143962c47c297ecf15c",
+   "bytes": 1701
+  },
+  "cs-task-agents": {
+   "path": "/tech-icons/cs-task-agents.svg",
+   "pack": "fluent",
+   "packageFile": "people_list_24_color.svg",
+   "sha256": "949c196627ae9e78fd324058469fada231812113aee1740fb80240794950be0d",
+   "bytes": 2642
+  },
+  "cs-hook-start": {
+   "path": "/tech-icons/cs-hook-start.svg",
+   "pack": "fluent",
+   "packageFile": "play_circle_24_regular.svg",
+   "sha256": "389ec5a50d4b436951871755f8a1609c31cf21c856c625ff00789ad9c2ef2c0e",
+   "bytes": 277
+  },
+  "cs-hook-prompt": {
+   "path": "/tech-icons/cs-hook-prompt.svg",
+   "pack": "fluent",
+   "packageFile": "chat_24_color.svg",
+   "sha256": "11464e1540d1110aba515a6adb3a71444b5b10a4f030990bfb39bb24ec187d8d",
+   "bytes": 825
+  },
+  "cs-hook-pre-tool": {
+   "path": "/tech-icons/cs-hook-pre-tool.svg",
+   "pack": "fluent",
+   "packageFile": "shield_24_color.svg",
+   "sha256": "5b0c394c827b6cc90918e5df8d7c31a4d37e783f3278954d9ddb0b99b41f8a99",
+   "bytes": 678
+  },
+  "cs-hook-post-tool": {
+   "path": "/tech-icons/cs-hook-post-tool.svg",
+   "pack": "fluent",
+   "packageFile": "receipt_24_color.svg",
+   "sha256": "dc68c35c021e5c869c56839a5dc247bd2e1af43198aea6e9833e31c727f9c0d4",
+   "bytes": 2822
+  },
+  "cs-hook-tool-failure": {
+   "path": "/tech-icons/cs-hook-tool-failure.svg",
+   "pack": "fluent",
+   "packageFile": "warning_24_color.svg",
+   "sha256": "d1588472c44c1139030eca8392eaad09c0f27d3dc7c20291f925ea93c0e4033e",
+   "bytes": 838
+  },
+  "cs-hook-error": {
+   "path": "/tech-icons/cs-hook-error.svg",
+   "pack": "fluent",
+   "packageFile": "error_circle_24_color.svg",
+   "sha256": "abad344b77513fc4532f9f58c6f0b61c02d5c3aea0de9b212dcf00372e9322be",
+   "bytes": 790
+  },
+  "cs-uploaded-files": {
+   "path": "/tech-icons/cs-uploaded-files.svg",
+   "pack": "fluent",
+   "packageFile": "document_add_24_color.svg",
+   "sha256": "67f5468645ca5c3de1ce95bc4c3593343ade10a055ec27a220240405297004fb",
+   "bytes": 2309
+  },
+  "cs-websites": {
+   "path": "/tech-icons/cs-websites.svg",
+   "pack": "fluent",
+   "packageFile": "globe_24_color.svg",
+   "sha256": "cd82faf00572b673d98c61e4aef88901b09a56b46f3b7c5da512df409972edc6",
+   "bytes": 1376
+  },
+  "cs-connected-agents": {
+   "path": "/tech-icons/cs-connected-agents.svg",
+   "pack": "fluent",
+   "packageFile": "people_community_24_color.svg",
+   "sha256": "333737f9f45c168bca42c0b19600f6737083131c03b578c4558a21cf9641ee80",
+   "bytes": 2471
+  },
+  "cs-agent-connected": {
+   "path": "/tech-icons/cs-agent-connected.svg",
+   "pack": "pp",
+   "packageFile": "CopilotStudio_scalable.svg",
+   "sha256": "c614fa6b9b7d33048c6c4efcdd508e5b7818d296cbd1cd7d8848bb2dd1be4fd0",
+   "bytes": 9738
+  },
+  "cs-a2a-agent": {
+   "path": "/tech-icons/cs-a2a-agent.svg",
+   "pack": "fluent",
+   "packageFile": "people_chat_48_color.svg",
+   "sha256": "4c6a74fde74ffc6000b6bf44b86efc8d61fcd41dc1420c2f2594b1ace0a93289",
+   "bytes": 2715
+  },
+  "cs-tool-credentials": {
+   "path": "/tech-icons/cs-tool-credentials.svg",
+   "pack": "fluent",
+   "packageFile": "lock_closed_24_color.svg",
+   "sha256": "6999afc360ff03d2954cf4dbe2fd7ff525d3443faad572f8997e305fe99ed10a",
+   "bytes": 1207
+  },
+  "cs-activity-trace": {
+   "path": "/tech-icons/cs-activity-trace.svg",
+   "pack": "fluent",
+   "packageFile": "history_24_color.svg",
+   "sha256": "dadebeca949c8da3a3b78832006342016807c01654c03602c638b8d2aaf34335",
+   "bytes": 856
+  },
+  "cs-evaluation": {
+   "path": "/tech-icons/cs-evaluation.svg",
+   "pack": "fluent",
+   "packageFile": "clipboard_checkmark_24_regular.svg",
+   "sha256": "a8a57a712a2bb62cbbc310b9b9d65de111d3c6e2332464aa7bfebb5367cb32a7",
+   "bytes": 623
+  },
+  "cs-publish": {
+   "path": "/tech-icons/cs-publish.svg",
+   "pack": "fluent",
+   "packageFile": "send_24_color.svg",
+   "sha256": "d352525d7e91aec57c2240be5d39fa25cb113378079edeeef01484e55ac041cd",
+   "bytes": 1374
+  },
+  "cs-analytics": {
+   "path": "/tech-icons/cs-analytics.svg",
+   "pack": "fluent",
+   "packageFile": "chart_multiple_24_color.svg",
+   "sha256": "32d4c186d0968bbb88976e2ef66e740cf19e523337a256babe9f027fadb8821d",
+   "bytes": 2905
   },
   "github": {
    "path": "/tech-icons/github.svg",

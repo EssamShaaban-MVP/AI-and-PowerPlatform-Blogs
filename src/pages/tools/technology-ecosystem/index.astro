@@ -1,0 +1,33 @@
+---
+// Technology Ecosystem Explorer as a standalone tool: the twelve architecture diagrams in one island (only the selected
+// diagram and its icons are rendered). ?d=<diagram>&t=<technology> opens a specific view. Breadcrumbs, title, intro,
+// SEO and the discussion come from ToolLayout and the tool's entry in src/data/tools.ts.
+import { getCollection } from 'astro:content';
+import ToolLayout from '../../../layouts/ToolLayout.astro';
+import TechExplorer from '../../../components/tech/TechExplorer';
+import { iconPacks, ICON_TERMS } from '../../../data/tech-ecosystem';
+import { ARCHITECTURES, buildTechViews, layoutAll } from '../../../lib/tech-ecosystem';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const techs = buildTechViews(posts, base);
+const diagrams = await layoutAll();
+const packs = Object.values(iconPacks);
+---
+<ToolLayout id="technology-ecosystem">
+  <TechExplorer client:load diagrams={diagrams} techs={techs} architectures={ARCHITECTURES} initial="enterprise" mode="full" headingLevel={2} />
+  <details class="tx-icons">
+    <summary>About the icons</summary>
+    <p>Product icons are the official Microsoft architecture icons, stored on this site unchanged. Features and apps that have no product logo of their own (for example Copilot Studio skills, memory and hooks, or the Foundry Toolbox tools) use Microsoft's Fluent UI System Icons on a tinted tile: they illustrate the feature and are not product logos. GitHub products use GitHub's Octicons.</p>
+    <ul>{packs.map(p => <li><a href={p.page} target="_blank" rel="noopener">{p.name}<span class="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+    <p>{ICON_TERMS['microsoft-architecture-icons']}</p>
+    <p>{ICON_TERMS['fluent-system-icons']} {ICON_TERMS['octicons']} <a href={`${base}/tech-icons/LICENSES.txt`}>Icon licence texts</a>.</p>
+    <p>Microsoft, Azure, Microsoft 365, Dynamics 365, Power Platform, Microsoft Fabric, Microsoft Entra, GitHub and the related product names and icons are trademarks of the Microsoft group of companies. This site is personal and not affiliated with or endorsed by Microsoft.</p>
+  </details>
+</ToolLayout>
+<style>
+  .tx-icons{margin-top:28px;font-size:14px;color:var(--ed-ink-2)}
+  .tx-icons summary{cursor:pointer;font-weight:600;color:var(--ed-ink)}
+  .tx-icons p,.tx-icons ul{max-width:62em;line-height:1.6}
+  .tx-icons a{color:var(--ed-accent);text-decoration:underline;text-underline-offset:3px}
+</style>

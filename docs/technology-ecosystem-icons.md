@@ -1,7 +1,7 @@
 # Technology Ecosystem: icon inventory
 
 This file is the record for the icons used by the Technology Ecosystem explorer
-(`/about/technology-ecosystem/` and the overview on `/about/`). Generated from
+tool (`/tools/technology-ecosystem/`). Generated from
 `src/data/tech-ecosystem.ts` and `src/data/tech-icons.json`.
 
 ## Rules
@@ -34,7 +34,7 @@ Microsoft, Azure, Microsoft 365, Power Platform, Dynamics 365, Microsoft Entra, 
 product names and icons are trademarks of the Microsoft group of companies. This site is not affiliated with or
 endorsed by Microsoft or GitHub. The icons identify the products in architecture diagrams only.
 
-## Icons in use (233)
+## Icons in use (272)
 
 | Technology | Pack | File in the pack | SHA-256 |
 | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Azure Firewall | azure | `Azure_Public_Service_Icons/Icons/networking/10084-icon-service-Firewalls.svg` | `154c416cc15b95b7…` |
 | Azure Front Door | azure | `Azure_Public_Service_Icons/Icons/web/10073-icon-service-Front-Door-and-CDN-Profiles.svg` | `b2e9c9a8b091a069…` |
 | Azure Functions | azure | `Azure_Public_Service_Icons/Icons/iot/10029-icon-service-Function-Apps.svg` | `1a6c9c108d5f63f7…` |
+| Azure Functions | azure | `Azure_Public_Service_Icons/Icons/iot/10029-icon-service-Function-Apps.svg` | `1a6c9c108d5f63f7…` |
 | Azure Key Vault | azure | `Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg` | `712b426f54f0fc50…` |
 | Azure Kubernetes Service | azure | `Azure_Public_Service_Icons/Icons/compute/10023-icon-service-Kubernetes-Services.svg` | `81954a4815030574…` |
 | Azure Load Testing | azure | `Azure_Public_Service_Icons/Icons/other/02944-icon-service-Azure-Load-Testing.svg` | `0695ec94282b67b1…` |
@@ -77,9 +78,12 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Azure Static Web Apps | azure | `Azure_Public_Service_Icons/Icons/web/01007-icon-service-Static-Apps.svg` | `c3075406ba25213b…` |
 | Azure Storage | azure | `Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg` | `7190d3bb14ce30ce…` |
 | Azure Virtual Network | azure | `Azure_Public_Service_Icons/Icons/networking/10061-icon-service-Virtual-Networks.svg` | `64a5e75ecef2f9f6…` |
+| B2B enterprise integration | azure | `Azure_Public_Service_Icons/Icons/integration/10218-icon-service-Integration-Accounts.svg` | `912338000e4074da…` |
+| Browser automation | azure | `Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg` | `d08afad9e64b5f69…` |
 | Conditional Access | azure | `Azure_Public_Service_Icons/Icons/security/10233-icon-service-Conditional-Access.svg` | `a2b134ba1ea7e774…` |
 | Connectors | azure | `Azure_Public_Service_Icons/Icons/web/10048-icon-service-API-Connections.svg` | `1b9fd9c3d3c8ac55…` |
 | Cost Management | azure | `Azure_Public_Service_Icons/Icons/general/10019-icon-service-Cost-Management.svg` | `2eea56741367379e…` |
+| Deployment slots | azure | `Azure_Public_Service_Icons/Icons/general/10849-icon-service-Web-Slots.svg` | `2c145450b7a380ed…` |
 | ExpressRoute | azure | `Azure_Public_Service_Icons/Icons/networking/10079-icon-service-ExpressRoute-Circuits.svg` | `0087cb8e3027b750…` |
 | External ID | azure | `Azure_Public_Service_Icons/Icons/identity/03425-icon-service-external-id.svg` | `d7060db7676627ee…` |
 | Foundry Agent Service | azure | `Azure_Public_Service_Icons/Icons/ai + machine learning/038470523-icon-service-Foundry-Agent-Service.svg` | `aedb65eeb06c1d4f…` |
@@ -95,8 +99,10 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Microsoft Sentinel | azure | `Azure_Public_Service_Icons/Icons/security/10248-icon-service-Azure-Sentinel.svg` | `754537541da48fd4…` |
 | Private Endpoint | azure | `Azure_Public_Service_Icons/Icons/other/02579-icon-service-Private-Endpoints.svg` | `96de0bb7f0aeb122…` |
 | Privileged Identity Management | azure | `Azure_Public_Service_Icons/Icons/identity/02251-icon-service-Entra-Privleged-Identity-Management.svg` | `dc24256babf9e22a…` |
+| Sandboxes | azure | `Azure_Public_Service_Icons/Icons/new icons/038647133-icon-service-ACA-Sandboxes.svg` | `8607e43370333efd…` |
 | Web Application Firewall | azure | `Azure_Public_Service_Icons/Icons/networking/10362-icon-service-Web-Application-Firewall-Policies(WAF).svg` | `b790e4e7b7617c81…` |
 | AI Builder | pp | `Power Platform/AIBuilder_scalable.svg` | `09354060aae6bfd9…` |
+| Copilot Studio agent | pp | `CopilotStudio_scalable.svg` | `c614fa6b9b7d3304…` |
 | Microsoft Agent 365 | pp | `Agent365_scalable.svg` | `7d7988f5d29d3d3b…` |
 | Microsoft Copilot Studio | pp | `CopilotStudio_scalable.svg` | `c614fa6b9b7d3304…` |
 | Microsoft Dataverse | pp | `Power Platform/Dataverse_scalable.svg` | `df71c0111148d116…` |
@@ -126,6 +132,7 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Eventhouse | fabric | `v6.1.0/package/dist/svg/event_house_64_item.svg` | `9d3805a744770579…` |
 | Eventstream | fabric | `v6.1.0/package/dist/svg/eventstream_64_item.svg` | `3c762303d1702bc8…` |
 | Fabric data agent | fabric | `v6.1.0/package/dist/svg/data_agent_64_item.svg` | `3659be62903c53c6…` |
+| Fabric data agent | fabric | `v6.1.0/package/dist/svg/data_agent_64_item.svg` | `3659be62903c53c6…` |
 | Fabric Data Warehouse | fabric | `v6.1.0/package/dist/svg/data_warehouse_64_item.svg` | `fb8eee23ff1b8717…` |
 | Lakehouse | fabric | `v6.1.0/package/dist/svg/lakehouse_64_item.svg` | `fbf6da87a91ac447…` |
 | Microsoft 365 Copilot | fabric | `v6.1.0/package/dist/svg/copilot_48_color.svg` | `e5a0ff6dc93e0f2c…` |
@@ -139,15 +146,20 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Semantic model | fabric | `v6.1.0/package/dist/svg/semantic_model_64_item.svg` | `87861c159d7b08bb…` |
 | SQL database in Fabric | fabric | `v6.1.0/package/dist/svg/sql_database_64_item.svg` | `b0a04783c4941e5c…` |
 | Activator | fluent | `alert_on_24_regular.svg` | `e814f5c0dd591753…` |
+| After tool failure | fluent | `warning_24_color.svg` | `d1588472c44c1139…` |
 | Agent Builder | fluent | `bot_sparkle_24_color.svg` | `53b93f2f145b92c4…` |
+| Agent evaluation | fluent | `clipboard_checkmark_24_regular.svg` | `a8a57a712a2bb62c…` |
 | Agent flows | fluent | `flow_32_regular.svg` | `dcc391bf60f012dd…` |
 | Agent sandbox | fluent | `beaker_32_regular.svg` | `5955af18496f2261…` |
 | Agent Store (Plugins) | fluent | `store_microsoft_24_regular.svg` | `3a487c93de017d27…` |
+| Agent tools | fluent | `wrench_24_color.svg` | `e222ae25f2a6c399…` |
 | Agent-to-agent (A2A) | fluent | `people_chat_48_color.svg` | `4c6a74fde74ffc60…` |
+| Agent2Agent (A2A) agent | fluent | `people_chat_48_color.svg` | `4c6a74fde74ffc60…` |
 | Agentic retrieval | fluent | `search_sparkle_24_regular.svg` | `c776014279df5e87…` |
 | Agents in SharePoint | fluent | `bot_24_regular.svg` | `ca7cf9db50a39896…` |
 | AI red teaming | fluent | `shield_error_32_regular.svg` | `9a167774420e7196…` |
 | AI threat protection | fluent | `shield_keyhole_24_regular.svg` | `faee2877ad09a4b0…` |
+| Analytics | fluent | `chart_multiple_24_color.svg` | `32d4c186d0968bbb…` |
 | Apps in Copilot Studio | fluent | `apps_list_detail_32_color.svg` | `2145fe187966dd33…` |
 | Autonomous agent workflows | fluent | `bot_24_color.svg` | `a1cf677f72808107…` |
 | Azure Boards | fluent | `board_24_regular.svg` | `0c7dbf02e17ddb6d…` |
@@ -155,18 +167,19 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Azure Pipelines | fluent | `rocket_24_regular.svg` | `37b75332ba042a6c…` |
 | Azure Repos | fluent | `branch_fork_24_regular.svg` | `4703c67bbc189345…` |
 | Azure Test Plans | fluent | `beaker_24_regular.svg` | `859a1144f838cbeb…` |
-| B2B enterprise integration | fluent | `building_multiple_24_regular.svg` | `dbe76028d3dbb3da…` |
 | Bicep | fluent | `document_code_16_regular.svg` | `741916ce4a0677ee…` |
-| Browser automation | fluent | `globe_24_color.svg` | `cd82faf00572b673…` |
 | Canvas apps | fluent | `paint_brush_32_color.svg` | `0cd2e5f2d308a501…` |
 | Cloud flows | fluent | `cloud_flow_24_regular.svg` | `319d0315f05c4491…` |
 | Cloud security posture | fluent | `shield_checkmark_24_regular.svg` | `275a70d23959422e…` |
 | Code apps | fluent | `code_block_24_regular.svg` | `92cace314c2b288a…` |
 | Code interpreter | fluent | `code_block_32_color.svg` | `e1cf97299d998b7b…` |
-| Computer use | fluent | `cursor_click_24_regular.svg` | `1f5389852cd5c75c…` |
+| Computer use | fluent | `desktop_cursor_24_regular.svg` | `dc47a23f801096a6…` |
+| Computer use | fluent | `desktop_cursor_24_regular.svg` | `dc47a23f801096a6…` |
+| Connected agents | fluent | `people_community_24_color.svg` | `333737f9f45c168b…` |
 | Connectors | fluent | `link_multiple_24_color.svg` | `dcdef7c8d3c91af1…` |
 | Content Understanding | fluent | `document_search_24_regular.svg` | `890d156f2b0d6e6a…` |
 | Conversational agent workflows | fluent | `chat_multiple_24_color.svg` | `528912a2e4debb24…` |
+| Conversations & responses | fluent | `chat_multiple_24_color.svg` | `528912a2e4debb24…` |
 | Copilot connectors | fluent | `link_24_regular.svg` | `a85da99fb6983ae4…` |
 | Copilot controls | fluent | `shield_task_24_regular.svg` | `e1879b45daf35401…` |
 | Copilot Cowork | fluent | `clipboard_task_24_color.svg` | `4255eafc655c98c9…` |
@@ -180,7 +193,6 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Data security for AI | fluent | `lock_shield_24_regular.svg` | `99ec24b2727c5ca6…` |
 | Dataverse MCP server | fluent | `plug_connected_settings_24_regular.svg` | `30e5873148f8b235…` |
 | Declarative agents | fluent | `bot_sparkle_24_regular.svg` | `9b6b92dfcda62fe8…` |
-| Deployment slots | fluent | `arrow_swap_24_regular.svg` | `3c9c995f39938960…` |
 | Desktop flows | fluent | `desktop_flow_24_regular.svg` | `b52be0d129028e6f…` |
 | Direct Lake | fluent | `flash_24_regular.svg` | `fbab718604280ffc…` |
 | Document translation | fluent | `translate_24_regular.svg` | `71f176c54ffbd8e4…` |
@@ -188,17 +200,24 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Durable Functions | fluent | `timer_24_regular.svg` | `233663537d397e01…` |
 | Dynamic sessions | fluent | `window_console_20_regular.svg` | `6d198e13d313e592…` |
 | Environment groups | fluent | `group_24_regular.svg` | `4a7ad2db514f9805…` |
+| Error | fluent | `error_circle_24_color.svg` | `abad344b77513fc4…` |
 | Evaluations | fluent | `clipboard_checkmark_24_regular.svg` | `a8a57a712a2bb62c…` |
+| Event triggers | fluent | `alert_24_color.svg` | `5b7fe49f18464872…` |
+| Fabric IQ | fluent | `data_trending_48_color.svg` | `d619d549102b41b9…` |
 | Fabric IQ | fluent | `data_trending_48_color.svg` | `d619d549102b41b9…` |
 | File search | fluent | `document_text_48_color.svg` | `2f24ece3d9297b3a…` |
-| Fine-tuning | fluent | `options_32_color.svg` | `2dc5cb6b97e2df54…` |
-| Foundry portal | fluent | `globe_desktop_24_regular.svg` | `1b6883e6648abcf1…` |
+| File system read | fluent | `document_search_24_regular.svg` | `890d156f2b0d6e6a…` |
+| File system write | fluent | `document_edit_24_color.svg` | `372b768099e6d014…` |
+| Function calling | fluent | `code_24_color.svg` | `b3b2f8ab097efd98…` |
 | Generative pages | fluent | `document_one_page_sparkle_24_regular.svg` | `e5fa986dcc5fd01e…` |
 | Git integration | fluent | `branch_compare_24_regular.svg` | `cc723ceea79f6e8c…` |
 | GitHub Actions for Power Platform | fluent | `play_circle_24_regular.svg` | `389ec5a50d4b4369…` |
 | Groundedness detection | fluent | `checkmark_starburst_24_regular.svg` | `524d7b98495ad2be…` |
+| Grounding with Bing Search | fluent | `search_sparkle_48_color.svg` | `4bfd87e6fe35a61b…` |
 | Hooks | fluent | `flash_32_regular.svg` | `16dd71748a540afa…` |
 | Hosted agents | fluent | `box_48_regular.svg` | `c57d111bac9ff9c3…` |
+| Image generation | fluent | `image_24_color.svg` | `885a0692e6d7c222…` |
+| Instructions | fluent | `clipboard_text_edit_24_color.svg` | `2ebfd0fdf810b4c7…` |
 | Knowledge | fluent | `book_database_32_color.svg` | `065654f9dd93b004…` |
 | Link to Microsoft Fabric | fluent | `link_multiple_24_regular.svg` | `90158cd07963f219…` |
 | Logic Apps as MCP servers | fluent | `plug_disconnected_24_regular.svg` | `ef4e4977edf90287…` |
@@ -217,6 +236,7 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Microsoft Entra Agent ID | fluent | `person_key_32_color.svg` | `4375a3e0b38b4f8f…` |
 | Microsoft Graph | fluent | `people_interwoven_48_color.svg` | `35bfd8e36323cc29…` |
 | Microsoft Teams | fluent | `people_team_48_color.svg` | `8437891711d8eaa0…` |
+| Model | fluent | `lightbulb_24_color.svg` | `fb2d9468b15b9eb9…` |
 | Model Context Protocol (MCP) | fluent | `plug_connected_48_regular.svg` | `090fc51aa909c67b…` |
 | Model-driven apps | fluent | `table_32_color.svg` | `951b7fd400e8c77d…` |
 | MQTT broker | fluent | `router_24_regular.svg` | `297a85da3ea2a56f…` |
@@ -228,17 +248,23 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | PII detection | fluent | `person_lock_24_regular.svg` | `05aacbc889f75879…` |
 | Pipelines in Power Platform | fluent | `rocket_48_regular.svg` | `3237254ab0c13e70…` |
 | Plug-ins & custom APIs | fluent | `puzzle_piece_24_regular.svg` | `b7d8db84ab4ed1e9…` |
+| Post tool use | fluent | `receipt_24_color.svg` | `dc68c35c021e5c86…` |
 | Power Platform admin center | fluent | `settings_24_color.svg` | `9da5015880e97947…` |
 | Power Platform Build Tools | fluent | `wrench_24_regular.svg` | `7effb330ef490f37…` |
 | Power Platform CLI | fluent | `code_24_color.svg` | `b3b2f8ab097efd98…` |
+| Pre tool use | fluent | `shield_24_color.svg` | `5b0c394c827b6cc9…` |
 | Prebuilt & custom models | fluent | `document_table_24_regular.svg` | `9649b4689bf8894c…` |
 | Process mining | fluent | `data_funnel_24_regular.svg` | `ad22c1845add838f…` |
 | Procurement Agent | fluent | `box_checkmark_24_regular.svg` | `cb945fe0405e87af…` |
 | Prompt agents | fluent | `bot_24_color.svg` | `a1cf677f72808107…` |
 | Prompt Shields | fluent | `shield_prohibited_24_regular.svg` | `220ca121224198fa…` |
 | Prompts | fluent | `prompt_24_regular.svg` | `5d852e1b3d47c88b…` |
+| Public websites | fluent | `globe_24_color.svg` | `cd82faf00572b673…` |
+| Publish | fluent | `send_24_color.svg` | `d352525d7e91aec5…` |
 | Real-Time hub | fluent | `live_24_regular.svg` | `f7456b86e321db18…` |
+| Reminder | fluent | `clock_alarm_24_color.svg` | `4cf6f4f2da49821b…` |
 | Researcher & Analyst | fluent | `book_search_24_regular.svg` | `5db23e6bd625a8ea…` |
+| Routines | fluent | `calendar_clock_24_color.svg` | `039dd789f86972ac…` |
 | Sales Qualification Agent | fluent | `person_star_24_regular.svg` | `20cfc785896832e7…` |
 | SDKs & Azure Developer CLI | fluent | `window_dev_tools_24_regular.svg` | `6538e1786a6dbea2…` |
 | Security Copilot | fluent | `shield_lock_24_regular.svg` | `66d9c6fbc9727448…` |
@@ -248,19 +274,32 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | Server logic | fluent | `server_24_regular.svg` | `e4ce005325ed826c…` |
 | Serverless GPUs | fluent | `developer_board_24_regular.svg` | `fcfe81971b4bc4aa…` |
 | SharePoint | fluent | `document_folder_24_color.svg` | `c2c8af9f867de76d…` |
+| SharePoint | fluent | `document_folder_24_color.svg` | `c2c8af9f867de76d…` |
+| Shell | fluent | `window_console_20_regular.svg` | `6d198e13d313e592…` |
 | Shortcuts | fluent | `link_24_regular.svg` | `a85da99fb6983ae4…` |
 | Skills | fluent | `book_open_lightbulb_32_color.svg` | `ca7396a70975a334…` |
-| Skills in Foundry | fluent | `book_open_48_color.svg` | `9a561640f4f64254…` |
+| Skills | fluent | `book_open_48_color.svg` | `9a561640f4f64254…` |
 | Solution checker | fluent | `checkmark_circle_24_color.svg` | `c09068d0a97c4e8a…` |
 | Solutions | fluent | `box_multiple_24_regular.svg` | `f781ac6fc9eb8fa0…` |
 | Standard harness | fluent | `text_bullet_list_square_48_color.svg` | `b410fc59811d575c…` |
+| Start (pre-loop) | fluent | `play_circle_24_regular.svg` | `389ec5a50d4b4369…` |
+| Subagents | fluent | `people_list_24_color.svg` | `949c196627ae9e78…` |
+| Task agents | fluent | `people_list_24_color.svg` | `949c196627ae9e78…` |
+| Test & activity map | fluent | `history_24_color.svg` | `dadebeca949c8da3…` |
+| Tool credentials | fluent | `lock_closed_24_color.svg` | `6999afc360ff03d2…` |
+| Tool search | fluent | `text_bullet_list_square_sparkle_24_color.svg` | `679d712f97957381…` |
 | Toolbox | fluent | `toolbox_32_color.svg` | `938cf67fa95e131d…` |
 | Tools | fluent | `wrench_screwdriver_32_color.svg` | `61f4a4b383a30e2a…` |
+| Uploaded files | fluent | `document_add_24_color.svg` | `67f5468645ca5c3d…` |
+| User prompt submitted | fluent | `chat_24_color.svg` | `11464e1540d1110a…` |
 | Vector & hybrid search | fluent | `arrow_split_24_regular.svg` | `d036f70451dd9ba5…` |
 | Vector search in Cosmos DB | fluent | `data_scatter_24_regular.svg` | `f0e42512f4f6f63c…` |
 | Voice Live API | fluent | `mic_sparkle_24_regular.svg` | `c7d9e472c24e909f…` |
 | Voice-based prompt agents | fluent | `mic_48_color.svg` | `0f416b85cdf01ef2…` |
-| Web search | fluent | `search_sparkle_48_color.svg` | `4bfd87e6fe35a61b…` |
+| Web & app channels | fluent | `phone_laptop_24_color.svg` | `0626bd7ff93e47e2…` |
+| Web fetch | fluent | `arrow_square_down_24_color.svg` | `7c125ad4a90211dd…` |
+| Web search | fluent | `globe_24_color.svg` | `cd82faf00572b673…` |
+| Work IQ | fluent | `lightbulb_filament_48_color.svg` | `f5b3b931d8b42ea4…` |
 | Work IQ | fluent | `lightbulb_filament_48_color.svg` | `f5b3b931d8b42ea4…` |
 | Workflows | fluent | `arrow_clockwise_dashes_settings_48_color.svg` | `923aea0d705f42be…` |
 | Workflows | fluent | `branch_fork_32_regular.svg` | `8e6dfd635cd3439d…` |
@@ -272,7 +311,7 @@ endorsed by Microsoft or GitHub. The icons identify the products in architecture
 | GitHub Advanced Security | octicons | `shield-check-24.svg` | `c3d8431670df4645…` |
 | GitHub Copilot | octicons | `copilot-24.svg` | `eeafb3c2f333e04c…` |
 
-Concept icons: 126 (Fluent), GitHub icons: 7 (Octicons).
+Concept icons: 158 (Fluent), GitHub icons: 7 (Octicons).
 
 Note: the Power BI icon comes from the Fabric pack; the Power Platform pack's Power BI icon is not used, so Power BI appears once.
 

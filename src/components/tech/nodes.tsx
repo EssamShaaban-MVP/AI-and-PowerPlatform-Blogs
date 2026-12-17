@@ -24,7 +24,7 @@ export const TechNode = memo(function TechNode({ id, data }: NodeProps<TechNodeT
     <>
       <Handles />
       <button type="button" className={cls} data-tn={id} tabIndex={data.tabbable ? 0 : -1}
-        aria-label={`${tech.parentName ? tech.parentName + ' ' : ''}${tech.name}. ${tech.category}. Open details`}
+        aria-label={`${tech.parentName ? tech.parentName + ' ' : ''}${tech.name}${tech.status ? ` (${tech.status})` : ''}. ${tech.category}. Open details`}
         aria-pressed={selected}
         onClick={() => data.onOpen(tech.id, id)}
         onMouseEnter={() => data.onHover(id)} onMouseLeave={() => data.onHover(null)}
@@ -34,6 +34,7 @@ export const TechNode = memo(function TechNode({ id, data }: NodeProps<TechNodeT
         <span className="tn-text">
           {tech.parentName && <span className="tn-cap">{tech.parentName}</span>}{' '}
           <span className="tn-name">{tech.name}</span>
+          {tech.status && <span className={'tn-status tn-status--' + tech.status.split(' ')[0].toLowerCase()} aria-hidden="true">{tech.status}</span>}
         </span>
       </button>
     </>
