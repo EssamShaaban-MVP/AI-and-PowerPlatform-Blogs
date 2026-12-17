@@ -118,6 +118,12 @@
 .article-prose .article-callout p:last-child{margin-bottom:0}
 :root[data-theme="light"] .article-prose .article-callout{background:#fff7e3;border-color:#efc56b;border-left-color:#d99a12}
 :root[data-theme="light"] .article-prose .article-callout-title{color:#8a5a00}
+.article-prose .article-callout ol{margin:10px 0 0;padding-left:22px}
+.article-prose .article-callout li{margin-bottom:6px}
+.article-prose .article-callout-tip{border-color:rgba(76,184,255,.4);border-left-color:#4cb8ff;background:rgba(76,184,255,.08)}
+.article-prose .article-callout-tip .article-callout-title{color:#7ad3ff}
+:root[data-theme="light"] .article-prose .article-callout-tip{background:#eef7ff;border-color:#a9d4f5;border-left-color:#1f86d1}
+:root[data-theme="light"] .article-prose .article-callout-tip .article-callout-title{color:#0b5c99}
 
 /* Clickable roadmap in the article header: invisible links laid over the image (positions in % of the image). */
 .article-roadmap img{max-height:none;object-fit:contain;height:auto}

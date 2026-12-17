@@ -360,6 +360,18 @@ What I put in place:
 3. **The service's own limits.** Azure disconnects a real-time session after 5 minutes idle or 30 minutes connected, so a forgotten tab won't run all night. Your app should handle that disconnect gracefully.
 4. **A budget alert** on the resource group, so I get an email well before the month gets expensive.
 
+<aside class="article-callout article-callout-tip" role="note" aria-label="Tip">
+<p class="article-callout-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>Tip: answer based on each user's access level</p>
+<p>This demo doesn't restrict answers by the signed-in user. Every question reaches the agent and Databricks with the same credentials, so everyone sees the same data. To make the agent answer only with what each user is allowed to see, add these steps:</p>
+<ol>
+<li><strong>Use one tenant.</strong> Keep Power Apps, Foundry and Databricks in the same Microsoft Entra tenant. Passing the user's identity doesn't work across tenants.</li>
+<li><strong>Define access in the data.</strong> Create an Entra security group for each access level, and add Unity Catalog row filters in Databricks that use those groups.</li>
+<li><strong>Pass the user's identity to Genie.</strong> In Foundry, set the Azure Databricks Genie tool to <strong>OAuth identity passthrough</strong>, and give users the <strong>Foundry Agent Consumer</strong> role on the project.</li>
+<li><strong>Call the agent as the user.</strong> Replace the API key in the Ask agent flow with the user's own sign-in, for example a custom connector that uses Microsoft Entra ID.</li>
+<li><strong>Test each role.</strong> Sign in as a user from each group and ask the same question. Each one should only see their own data.</li>
+</ol>
+</aside>
+
 ## What I learned along the way
 
 **Expect 10 to 15 seconds to start.** Most of that is Azure starting the avatar session. Getting the token from the flow takes about five seconds, so I fetch it when the chat panel opens, not when the user presses the button. I also tried pre-connecting the avatar when the user hovers over **Talk face to face**. It saves a couple of seconds, but you pay for the minutes it's connected, so I hold a pre-connected session for two minutes at most.
