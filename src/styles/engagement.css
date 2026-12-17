@@ -40,7 +40,7 @@
 .eng-replies{margin:10px 0 0 22px;padding-left:16px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .eng-c-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .eng-c-name{font-weight:800;color:var(--text-1);overflow-wrap:anywhere}
-.eng-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c-071426,#071426);background:linear-gradient(105deg,var(--c-6ed5fb,#6ed5fb),var(--c-438dff,#438dff))}
+.eng-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:0;color:var(--c-071426,#071426);background:linear-gradient(105deg,var(--c-6ed5fb,#6ed5fb),var(--c-438dff,#438dff))}
 .eng-c-date{font-size:13px;color:var(--text-3)}
 .eng-c-body{margin:8px 0 6px;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
 .eng-c-actions{display:flex;gap:14px}

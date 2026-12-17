@@ -20,7 +20,6 @@ const connect = ([['LinkedIn', site.links.linkedin], ['Microsoft MVP profile', s
   noindex
 >
 <section class="page-heading container">
-  <span class="eyebrow">COMMUNITY / MICROSOFT MVP</span>
   <h1>Sharing what I learn,<br/><span class="gradient-text">with the community.</span></h1>
   <p>Hands-on technical writing, architecture patterns, and lessons learned — shared openly with the Microsoft ecosystem.</p>
 </section>
@@ -30,22 +29,19 @@ const connect = ([['LinkedIn', site.links.linkedin], ['Microsoft MVP profile', s
 </section>
 
 <section class="section section-alt" id="contribute"><div class="container">
-  <SectionHeading eyebrow="HOW I CONTRIBUTE" title="Knowledge, shared openly." subtitle="Ways I give back to the Microsoft community."/>
+  <SectionHeading title="Knowledge, shared openly." subtitle="Ways I give back to the Microsoft community."/>
   <div class="info-grid">
     <a class="info-card" href={url('/blog/')}>
-      <span class="tiny-label">TECHNICAL WRITING</span>
       <h3>Notes from the field</h3>
       <p>{posts.length} published articles on agentic AI, Power Platform and architecture — patterns, implementation guides and honest tradeoffs.</p>
       <span class="text-link">Read the blog <span aria-hidden="true">→</span></span>
     </a>
     <a class="info-card" href={abs('/rss.xml')}>
-      <span class="tiny-label">FOLLOW ALONG</span>
       <h3>Subscribe via RSS</h3>
       <p>Get new articles in your feed reader as they are published.</p>
       <span class="text-link">RSS feed <span class="ext-ico" aria-hidden="true"></span></span>
     </a>
     <a class="info-card" href={url('/credentials/')}>
-      <span class="tiny-label">LEARNING IN PUBLIC</span>
       <h3>Certifications</h3>
       <p>Continuous learning backed by Microsoft and GitHub certifications, each one verifiable.</p>
       <span class="text-link">View credentials <span aria-hidden="true">→</span></span>

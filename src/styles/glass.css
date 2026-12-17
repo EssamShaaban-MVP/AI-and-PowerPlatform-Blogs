@@ -1,0 +1,157 @@
+/* Liquid glass, recreated in CSS for the buttons and cards of the home page and the shared contact band / footer.
+   A glass surface is:
+   - a see-through tint over a blurred, colour-boosted view of what is behind it (backdrop-filter),
+   - light caught on its edges: a bright rim along the top, a softer one along the bottom and a faint inner glow,
+   - a soft specular highlight that follows the pointer (--lg-x / --lg-y, set by the script in Base.astro),
+   - and, for buttons, a little spring when hovered or pressed.
+   Classes: lg-btn = clear glass button; lg-btn lg-btn--tint = blue glass (the main action); lg-card = frosted panel.
+   The doubled class selectors (.lg-btn.lg-btn) outrank the older site-wide button rules (.button-primary, .ed-btn). */
+
+@property --lg-x{syntax:'<length-percentage>';inherits:false;initial-value:30%}
+@property --lg-y{syntax:'<length-percentage>';inherits:false;initial-value:0%}
+
+/* Dark theme (default) */
+:root{
+  --lg-clear:rgba(255,255,255,.06);
+  --lg-rim-top:rgba(255,255,255,.30);
+  --lg-rim-bottom:rgba(255,255,255,.08);
+  --lg-edge:rgba(255,255,255,.10);
+  --lg-glow:rgba(150,205,255,.16);
+  --lg-spec:rgba(255,255,255,.18);
+  --lg-spec-card:rgba(255,255,255,.07);
+  --lg-drop:0 18px 40px -20px rgba(0,0,0,.8);
+}
+:root[data-theme="light"]{
+  --lg-clear:rgba(255,255,255,.42);
+  --lg-rim-top:rgba(255,255,255,.95);
+  --lg-rim-bottom:rgba(255,255,255,.6);
+  --lg-edge:rgba(14,31,54,.11);
+  --lg-glow:rgba(255,255,255,.75);
+  --lg-spec:rgba(255,255,255,.75);
+  --lg-spec-card:rgba(255,255,255,.6);
+  --lg-drop:0 18px 40px -22px rgba(14,31,54,.38);
+}
+
+/* Buttons */
+.lg-btn{
+  --lg-fill:var(--lg-clear);
+  --lg-spot:var(--lg-spec);
+  --lg-bg:radial-gradient(76px 48px at var(--lg-x) var(--lg-y),var(--lg-spot),transparent 72%),
+          linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 50%),
+          var(--lg-fill);
+  --lg-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),
+              inset 0 -12px 18px -12px var(--lg-glow),var(--lg-drop);
+}
+.lg-btn.lg-btn--tint{
+  --lg-fill:color-mix(in srgb,var(--ed-btn-bg) 90%,transparent);
+  --lg-spot:rgba(255,255,255,.32);
+  --lg-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.12),
+              inset 0 -12px 18px -12px rgba(255,255,255,.4),0 16px 34px -16px var(--ed-btn-bg);
+  color:var(--ed-btn-ink);
+}
+.lg-btn.lg-btn{
+  position:relative;isolation:isolate;overflow:hidden;border:0;
+  background:var(--lg-bg);box-shadow:var(--lg-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1),translate .25s cubic-bezier(.16,1,.3,1),box-shadow .3s,--lg-x .25s,--lg-y .25s;
+}
+.lg-btn.lg-btn:hover{background:var(--lg-bg);transform:translateY(-2px) scale(1.03)}
+.lg-btn.lg-btn:active{transform:scale(.96);transition-duration:.12s}
+.lg-btn.lg-btn--tint:is(:hover,:focus-visible){color:var(--ed-btn-ink)}
+.lg-btn.lg-btn:after{content:none}   /* no old light-sweep layer */
+
+/* Cards: the tint and drop shadow are on the card; the rims sit on a layer above its content (images included). */
+.lg-card{
+  --lg-bg:radial-gradient(340px circle at var(--lg-x) var(--lg-y),var(--lg-spec-card),transparent 62%),
+          linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),
+          color-mix(in srgb,var(--ed-card) var(--lg-alpha,70%),transparent);
+  position:relative;
+  background:var(--lg-bg);border:0;box-shadow:var(--lg-drop);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  transition:--lg-x .3s,--lg-y .3s;
+}
+.lg-card:after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),inset 0 -24px 36px -30px var(--lg-glow);
+  transition:box-shadow .3s}
+a.lg-card:hover:after{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 55%,transparent),inset 0 -24px 36px -30px var(--lg-glow)}
+
+/* The rest of the site: the same glass on the shared button and card classes the other pages use, so every page
+   matches the home page without extra classes in their markup.
+   Buttons: .button-primary and .ed-btn = blue glass (main action); .button-secondary, other .button and
+   .ed-btn--ghost = clear glass. All are pills. The double :is() lifts the specificity above global.css / editorial.css. */
+:is(.button,.ed-btn):not(.lg-btn){
+  --lg-fill:var(--lg-clear);
+  --lg-spot:var(--lg-spec);
+  --lg-bg:radial-gradient(76px 48px at var(--lg-x) var(--lg-y),var(--lg-spot),transparent 72%),
+          linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 50%),
+          var(--lg-fill);
+  --lg-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),
+              inset 0 -12px 18px -12px var(--lg-glow),var(--lg-drop);
+  color:var(--ed-ink);
+}
+:is(.button-primary,.ed-btn:not(.ed-btn--ghost)):not(.lg-btn){
+  --lg-fill:color-mix(in srgb,var(--ed-btn-bg) 90%,transparent);
+  --lg-spot:rgba(255,255,255,.32);
+  --lg-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.12),
+              inset 0 -12px 18px -12px rgba(255,255,255,.4),0 16px 34px -16px var(--ed-btn-bg);
+  color:var(--ed-btn-ink);
+}
+:is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn){
+  position:relative;isolation:isolate;overflow:hidden;border:0;filter:none;
+  gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:650 15px/1 var(--font-sans);letter-spacing:0;text-decoration:none;
+  background:var(--lg-bg);box-shadow:var(--lg-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,--lg-x .25s,--lg-y .25s;
+}
+:is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):hover{background:var(--lg-bg);filter:none;transform:translateY(-2px) scale(1.03)}
+:is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):active{transform:scale(.96);transition-duration:.12s}
+:is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):is(:hover,:focus-visible){color:var(--ed-ink)}
+:is(.button-primary,.ed-btn:not(.ed-btn--ghost)):is(.button,.ed-btn):not(.lg-btn):is(:hover,:focus-visible){color:var(--ed-btn-ink)}
+:is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):disabled{transform:none;opacity:.7}
+:is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):focus-visible{outline:3px solid var(--ed-accent);outline-offset:3px}
+
+/* Cards: article, tool, pattern, project, community and credential cards, plus the hero stat panels. */
+:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card){
+  --lg-bg:radial-gradient(340px circle at var(--lg-x) var(--lg-y),var(--lg-spec-card),transparent 62%),
+          linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),
+          color-mix(in srgb,var(--ed-card) var(--lg-alpha,74%),transparent);
+}
+:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card){
+  position:relative;border:0;border-radius:20px;background:var(--lg-bg);box-shadow:var(--lg-drop);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .3s,--lg-x .3s,--lg-y .3s;
+}
+:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):after{
+  content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),inset 0 -24px 36px -30px var(--lg-glow);
+  transition:box-shadow .3s}
+:is(.bcard,.info-card,.cx-card,.cx-hl,.pp-card,.project-card,.tc,.fa-card,.expertise-card):is(:hover,:focus-within):after{
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 55%,transparent),inset 0 -24px 36px -30px var(--lg-glow)}
+.ab-hero-about .ab-facts.ab-facts{--lg-alpha:88%;-webkit-backdrop-filter:blur(22px) saturate(100%);backdrop-filter:blur(22px) saturate(100%)}   /* over the photo: mostly solid, so its colours do not tint the panel */
+.cx-stats.cx-stats{border-radius:24px}
+
+/* Header: a frosted glass bar. On the home page the hero runs up behind it, so the cloud shows through at the top. */
+:root .header-bar{border-bottom:0;background:rgba(8,14,27,.45);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08),0 1px 0 rgba(0,0,0,.3)}
+:root[data-theme="light"] .header-bar{border-bottom:0;background:rgba(255,255,255,.58);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(14,31,54,.08)}
+:root[data-theme="light"] .header-bar.is-scrolled{box-shadow:inset 0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(14,31,54,.08),0 6px 24px -18px #0e1f3640}
+
+@media(prefers-reduced-motion:reduce){
+  .lg-btn.lg-btn,.lg-card,.lg-card:after{transition:none}
+  .lg-btn.lg-btn:hover,.lg-btn.lg-btn:active{transform:none}
+  :is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn){transition:none}
+  :is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):is(:hover,:active){transform:none}
+}
+/* Windows high contrast: drop the effects, keep a plain outline. */
+@media(forced-colors:active){
+  .lg-btn.lg-btn,.lg-card{background:Canvas;border:1px solid CanvasText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root .header-bar{border-bottom:1px solid CanvasText}
+  .lg-btn.lg-btn--tint{background:ButtonText;color:ButtonFace}
+  .lg-card:after{content:none}
+  :is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn){background:ButtonFace;color:ButtonText;border:1px solid ButtonText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card){background:Canvas;border:1px solid CanvasText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):after{content:none}
+}

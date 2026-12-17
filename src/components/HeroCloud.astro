@@ -1,0 +1,77 @@
+---
+// Home hero backdrop: a slow, soft "silk cloud" drawn with one small WebGL shader behind the hero content. It uses one
+// palette per theme (light: the pale blue-grey hero; dark: the midnight navy hero) and switches when the theme toggle
+// changes data-theme. Rendered at half resolution, about 30 frames a second, only while the hero is on screen and the
+// tab is visible; a single still frame with reduced motion. Without WebGL the canvas stays hidden and the hero keeps
+// its plain background.
+---
+<canvas class="eh-cloud" aria-hidden="true" data-hero-cloud></canvas>
+
+<style>
+  .eh-cloud{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+  .eh-cloud.is-on{opacity:1}
+  @media(prefers-reduced-motion:reduce){.eh-cloud{transition:none}}
+</style>
+
+<script>
+  const cv = document.querySelector<HTMLCanvasElement>('[data-hero-cloud]');
+  const gl = cv?.getContext('webgl', { antialias: false, premultipliedAlpha: false, powerPreference: 'low-power' });
+  if (cv && gl) {
+    const FRAG = `precision mediump float;uniform vec2 R;uniform float T,L;uniform vec3 C1,C2,C3,BG;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+      void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*1.5;float t=T*.05;
+        float f=fbm(p+vec2(fbm(p+t),fbm(p-t+3.))*1.7);float g=fbm(p*1.25+f*2.2+t);float sp=pow(smoothstep(.42,.78,g),3.);
+        vec3 dark=(mix(BG,C2,f*.8)+C1*sp*.55+C3*pow(sp,4.)*.45)*(1.-.35*length(p*.55));
+        vec3 light=mix(mix(BG,C2,f*.95),C1,sp*.5);light=mix(light,C3,pow(sp,4.)*.22);light=mix(light,BG,.18*length(p*.45));
+        gl_FragColor=vec4(mix(dark,light,L),1);}`;
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const pr = gl.createProgram()!;
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const U = (k: string) => gl.getUniformLocation(pr, k);
+      const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+      // [BG, C2 (cloud body), C1 (highlights), C3 (brightest edges)] per theme, from the site's own hero palette
+      const PAL = {
+        light: ['#f5f7fa', '#bdd6f2', '#7cbcf5', '#0067b8'],
+        dark: ['#080e1b', '#12305a', '#4cb8ff', '#86d5ff'],
+      };
+      const root = document.documentElement;
+      const applyTheme = () => {
+        const light = root.getAttribute('data-theme') !== 'dark';
+        const [bg, c2, c1, c3] = PAL[light ? 'light' : 'dark'];
+        gl.uniform3fv(U('BG'), rgb(bg)); gl.uniform3fv(U('C2'), rgb(c2)); gl.uniform3fv(U('C1'), rgb(c1)); gl.uniform3fv(U('C3'), rgb(c3));
+        gl.uniform1f(U('L'), light ? 1 : 0);
+      };
+      const resize = () => {
+        const w = Math.max(2, Math.round(cv.clientWidth * .5)), h = Math.max(2, Math.round(cv.clientHeight * .5));
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U('R'), w, h); }
+      };
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const t0 = performance.now();
+      const draw = (t: number) => { gl.uniform1f(U('T'), reduce ? 12 : 12 + (t - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+      applyTheme(); resize(); draw(performance.now()); cv.classList.add('is-on');
+      new ResizeObserver(() => { resize(); draw(performance.now()); }).observe(cv);
+      new MutationObserver(() => { applyTheme(); draw(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+      if (!reduce) {
+        let visible = true, last = 0;
+        new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
+        const loop = (t: number) => {
+          requestAnimationFrame(loop);
+          if (!visible || document.hidden || t - last < 33) return;   // ~30 fps, only while on screen
+          last = t; draw(t);
+        };
+        requestAnimationFrame(loop);
+      }
+    }
+  }
+</script>

@@ -32,7 +32,7 @@ const date = d.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric'
     <time class="bcard-date" datetime={d.date.toISOString().slice(0, 10)}>{date}</time>
   </div>
   <div class="bcard-body">
-    <div class="post-meta"><span class="bcard-cat">{d.category}</span><span>{d.readingMinutes ?? 5} MIN READ</span></div>
+    <div class="post-meta"><span class="bcard-cat">{d.category}</span><span>{d.readingMinutes ?? 5} min read</span></div>
     <Heading>{d.title}</Heading>
     <p>{d.description}</p>
     {tags && d.tags.length > 0 && <div class="tag-row">{d.tags.slice(0, 3).map((t: string) => <span>{t}</span>)}</div>}

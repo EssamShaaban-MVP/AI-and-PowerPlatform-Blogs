@@ -1,0 +1,38 @@
+---
+// Site footer bar (Base layout): one slim row under a full-width hairline, with the copyright and Privacy Notice on the
+// left, the views note in the middle and "Back to top" on the right. Stacks and centres on small screens. The
+// year is refreshed by Base's [data-year] script. Also gives the whole <footer> a plain page background in both
+// themes (no gradient or coloured top line), so the contact band's single glow is the only accent.
+interface Props { privacyHref?: string }
+const { privacyHref } = Astro.props;
+---
+<div class="fb">
+  <div class="container fb-in">
+    <p class="fb-legal">© <span data-year>{new Date().getFullYear()}</span> Essam Shaaban{privacyHref && <><span aria-hidden="true"> · </span><a href={privacyHref}>Privacy Notice</a></>}</p>
+    <p class="fb-note">This is my personal website. Views and opinions expressed here are my own.</p>
+    <a class="fb-top" href="#top">Back to top<span class="fb-top-ico lg-btn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5" /></svg></span></a>
+  </div>
+</div>
+
+<style>
+  /* The footer element itself (styled by older site-wide rules): plain page background, no border or coloured line. */
+  :global(:root body .footer.footer){background:var(--ed-bg);border-top:0;color:var(--ed-ink)}
+  :global(:root body .footer.footer:before){display:none}
+
+  .fb{border-top:1px solid var(--ed-line)}
+  .fb-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding:26px 0 40px;font-size:13.5px;line-height:1.5;color:var(--ed-ink-2)}
+  .fb p{margin:0}
+  .fb a{color:var(--ed-ink);text-decoration:none}
+  .fb .fb-legal a:hover,.fb a.fb-top:hover{color:var(--ed-accent)}
+  .fb-top{display:inline-flex;align-items:center;gap:10px;transition:color .2s}
+  .fb-top-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;color:var(--ed-ink);}
+  .fb-top-ico svg{width:15px;height:15px;transition:translate .35s cubic-bezier(.16,1,.3,1)}
+  /* glass chip (lg-btn in glass.css) that turns blue glass on hover */
+  .fb-top:hover .fb-top-ico{--lg-fill:color-mix(in srgb,var(--ed-btn-bg) 90%,transparent);--lg-spot:rgba(255,255,255,.32);color:var(--ed-btn-ink)}
+  .fb-top:hover .fb-top-ico svg{translate:0 -2px}
+  .fb a:focus-visible{outline:2px solid var(--ed-accent);outline-offset:3px;border-radius:4px}
+  @media(max-width:900px){
+    .fb-in{flex-direction:column;justify-content:center;gap:10px;text-align:center}
+  }
+  @media(prefers-reduced-motion:reduce){.fb-top,.fb-top-ico,.fb-top-ico svg{transition:none}}
+</style>

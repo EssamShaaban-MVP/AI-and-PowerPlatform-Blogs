@@ -1,46 +1,82 @@
 ---
-// Shared "Let's connect" call-to-action, rendered once by the Base layout (id="contact").
-// Left: the invitation. Right: LinkedIn and Email cards (only links that are set in src/data/site.ts).
+// Shared contact band, rendered once by the Base layout (id="contact"): a centred invitation with a soft glow rising
+// from the bottom edge, and one button per contact link that is set in src/data/site.ts (email first, as the main
+// action, then LinkedIn with its logo, then GitHub). The buttons are magnetic (they lean toward the cursor). Colours are the
+// site's light/dark tokens.
 import { site } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const icons: Record<string, string> = {
-  linkedin: '<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>',
-  mail: '<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>',
-  award: '<circle cx="12" cy="9" r="6"/><path d="M8.500 14.500 7 22l5-3 5 3-1.500-7.500"/>',
-  code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
-};
-type Way = { title: string; sub: string; href: string; icon: string; solid?: boolean; badge?: string };
+type Way = { label: string; href: string; primary?: boolean; logo?: 'linkedin' };
 const ways: Way[] = [
-  site.links.linkedin && { title: 'Connect on LinkedIn', sub: 'Professional network', href: site.links.linkedin, icon: 'linkedin', solid: true },
-  site.links.email && { title: 'Email Me', sub: site.links.email, href: 'mailto:' + site.links.email, icon: 'mail' },
-  site.links.github && { title: 'GitHub', sub: 'Code and projects', href: site.links.github, icon: 'code' },
+  site.links.email && { label: 'Get in touch', href: 'mailto:' + site.links.email, primary: true },
+  site.links.linkedin && { label: 'Connect on LinkedIn', href: site.links.linkedin, logo: 'linkedin' },
+  site.links.github && { label: 'GitHub', href: site.links.github },
 ].filter(Boolean) as Way[];
+if (ways.length && !ways.some(w => w.primary)) ways[0].primary = true;
+const arrow = '<path d="M5 12h14M13 6l6 6-6 6" />';
+// LinkedIn "in" mark (Simple Icons, CC0).
+const linkedin = '<path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />';
 ---
-<section class="contact-section" id="contact">
-  <div class="container contact-inner">
-    <div class="contact-copy">
-      <span class="eyebrow">Let's Connect</span>
-      <h2>Let's build something <span class="gradient-text">meaningful.</span></h2>
-      <p>Interested in Power Platform architecture, agentic AI, technical collaboration, or speaking opportunities? I'd be happy to connect.</p>
-      {!ways.length && <div class="contact-actions"><a class="button button-primary" href={base + '/blog/'}>Read my articles <span aria-hidden="true">→</span></a></div>}
+<section class="cx-band" id="contact" aria-labelledby="contact-title">
+  <div class="container cx-band-in">
+    <h2 id="contact-title">Have a project in mind?</h2>
+    <p>Architecture reviews, agentic AI solutions, Power Platform governance or a talk for your community.</p>
+    <div class="cx-band-ctl">
+      {ways.length ? ways.map(w => {
+        const ext = w.href.startsWith('http');
+        return (
+          <a class:list={['cx-band-btn lg-btn', w.primary ? 'cx-band-btn--primary lg-btn--tint' : 'cx-band-btn--ghost']} href={w.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>
+            {w.logo === 'linkedin' && <svg class="cx-band-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={linkedin} />}{w.label}{w.primary && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />}{ext && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        );
+      }) : <a class="cx-band-btn cx-band-btn--primary" href={base + '/blog/'}>Read my articles</a>}
     </div>
-    {ways.length > 0 && (
-      <ul class="contact-ways">
-        {ways.map(w => {
-          const ext = w.href.startsWith('http');
-          const filled = w.icon === 'linkedin' || w.icon === 'mail';
-          return (
-            <li>
-              <a class={`contact-way${w.solid ? ' is-primary' : ''}`} href={w.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>
-                <span class={`contact-way-icon${filled ? ' is-glyph' : ''}${w.badge ? ' is-badge' : ''}`} aria-hidden="true">
-                  {w.badge ? <img src={w.badge} alt="" width="36" height="36" loading="lazy" /> : <svg viewBox="0 0 24 24" width="22" height="22" fill={filled ? 'currentColor' : 'none'} stroke={filled ? 'none' : 'currentColor'} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[w.icon]} />}
-                </span>
-                <span class="contact-way-text"><strong>{w.title}</strong>{ext ? <span class="sr-only"> (opens in a new tab)</span> : <span class="sr-only">: {w.sub}</span>}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    )}
   </div>
 </section>
+
+<style>
+  .cx-band{position:relative;isolation:isolate;overflow:hidden;padding:clamp(80px,7.6vw,110px) 0;text-align:center;--cx-glow:color-mix(in srgb,var(--ed-accent) 30%,transparent)}
+  :global(:root:not([data-theme="light"])) .cx-band{--cx-glow:color-mix(in srgb,var(--ed-accent) 30%,transparent)}
+  .cx-band:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 80% at 50% 100%,var(--cx-glow),transparent 70%)}
+  /* On pages where the compact newsletter follows the band, fade the glow out before it. */
+  :global(.cx-band:has(+ div .nl-footer)):before{-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+  .cx-band-in{display:grid;justify-items:center}
+  .cx-band h2{margin:0;font:700 clamp(40px,5.4vw,80px)/1.02 var(--font-display);letter-spacing:-.035em;color:var(--ed-ink);text-wrap:balance}
+  .cx-band p{max-width:560px;margin:18px auto 30px;font-size:17px;line-height:1.6;color:var(--ed-ink-2);text-wrap:pretty}
+  .cx-band-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  /* Button shape and size; the liquid-glass look (blue glass for the main one, clear glass for the others) and the
+     transitions, including the magnetic lean below, come from glass.css (lg-btn). */
+  .cx-band-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:650 15px var(--font-sans);text-decoration:none;white-space:nowrap}
+  .cx-band-btn--ghost{color:var(--ed-ink)}
+  /* Keep each button's own text colour on hover/focus (a site-wide footer link rule would otherwise recolour it). */
+  .cx-band .cx-band-btn--primary:is(:hover,:focus-visible){color:var(--ed-btn-ink)}
+  .cx-band .cx-band-btn--ghost:is(:hover,:focus-visible){color:var(--ed-ink)}
+  .cx-band-btn:focus-visible{outline:3px solid var(--ed-accent);outline-offset:3px}
+  .cx-band-btn svg{width:18px;height:18px;transition:translate .3s}
+  .cx-band-btn--primary:hover svg{translate:4px 0}
+  /* LinkedIn logo in its brand blue (a lighter tint on the dark theme so it stays visible). */
+  .cx-band-btn .cx-band-logo{width:19px;height:19px;color:#0a66c2;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+  :global(:root:not([data-theme="light"])) .cx-band-btn .cx-band-logo{color:#4c9ee8}
+  .cx-band-btn--ghost:hover .cx-band-logo{transform:scale(1.1)}
+  @media(max-width:560px){
+    .cx-band p{font-size:16px}
+    .cx-band-btn{flex:1 1 auto}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .cx-band-btn svg{transition:none}
+    .cx-band-btn--ghost:hover .cx-band-logo{transform:none}
+  }
+</style>
+
+<script>
+  // Magnetic buttons: each button leans toward the cursor while it is over it and springs back on leave.
+  // Mouse and pen only (not touch), and off with reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.cx-band-btn').forEach(btn => {
+      btn.addEventListener('pointermove', e => {
+        const r = btn.getBoundingClientRect();
+        btn.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .3}px`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.translate = ''; });
+    });
+  }
+</script>

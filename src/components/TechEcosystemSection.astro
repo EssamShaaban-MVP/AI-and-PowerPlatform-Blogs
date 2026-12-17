@@ -19,7 +19,7 @@ const techs = Object.fromEntries(Object.values(views)
 const exploreUrl = `${base}/about/technology-ecosystem/`;
 ---
 <section class="section container tx-section" id="technology-ecosystem">
-  <SectionHeading eyebrow="03 / TECHNOLOGY ECOSYSTEM" title="Technology Ecosystem & Solution Architecture" subtitle="Explore the technologies I use to design enterprise applications, build intelligent agents, automate business processes, and connect data across the Microsoft ecosystem." />
+  <SectionHeading title="Technology Ecosystem & Solution Architecture" subtitle="Explore the technologies I use to design enterprise applications, build intelligent agents, automate business processes, and connect data across the Microsoft ecosystem." />
   <TechExplorer client:visible diagrams={[overview]} techs={techs} architectures={ARCHITECTURES} initial="enterprise" mode="overview" headingLevel={3} exploreUrl={exploreUrl} />
   <div class="tx-cta">
     <a class="ed-btn" href={exploreUrl}>Explore Technology Ecosystem</a>

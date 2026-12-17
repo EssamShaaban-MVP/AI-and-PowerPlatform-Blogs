@@ -13,6 +13,7 @@ export const newsletter = {
   turnstileSiteKey: engagement.turnstileSiteKey,
   privacyPath: '/privacy/#newsletter',
   heading: 'Stay ahead with AI & Power Platform',
+  sectionHeading: 'Get the next one first',   // the homepage band
   text: 'Subscribe to receive new articles, technical insights, and practical guides on Power Platform, Agentic AI, and modern solution architecture directly in your inbox.',
   fineprint: 'No spam. Unsubscribe anytime.',
   fromEmail: 'newsletter@essamshaaban.com',

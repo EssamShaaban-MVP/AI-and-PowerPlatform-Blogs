@@ -1,0 +1,136 @@
+---
+// Home "Latest articles" section: the newest articles as a stack of cards. The top card slides away and the next one
+// comes forward, on a timer while the section is on screen (paused on hover or focus, off with reduced motion). Uses the EditorialFeature grid (without its card frame) and the site's colour tokens.
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection } from 'astro:content';
+import { coverSrc, postUrl, withBase } from '../data/blog';
+
+interface Props { id: string; count?: number }
+const { id, count = 6 } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, count);
+const thumbOf = (post: (typeof posts)[number]) => {
+  const cover = post.data.cover ?? `/og/blog/${post.id}.jpg`;
+  const thumb = `/thumbs${cover.replace(/\.[a-z0-9]+$/i, '.webp')}`;
+  return fs.existsSync(path.join(process.cwd(), 'public', thumb)) ? withBase(thumb) : coverSrc(post);
+};
+const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const headingId = `${id}-title`;
+const stackId = `${id}-stack`;
+---
+<section class="ef ef--mist ef--reverse ad" id={id} aria-labelledby={headingId}>
+  <div class="container ef-inner">
+    <div class="ad-media">
+      <div class="ad-stack" id={stackId} data-deck>
+        {posts.map((p, k) => (
+          <a class="ad-card lg-card" href={postUrl(p.id)} style={`--k:${k}`} inert={k > 0 ? true : undefined}>
+            <span class="ad-im"><img src={thumbOf(p)} alt="" width="1200" height="630" loading="lazy" decoding="async" /></span>
+            <span class="ad-bd">
+              <span class="ad-cat">{p.data.category}</span>
+              <span class="ad-h">{p.data.title}</span>
+              <span class="ad-meta">{fmtDate(p.data.date)} · {p.data.readingMinutes ?? 5} min read</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="ef-copy">
+      <h2 id={headingId}>Latest Articles</h2>
+      <p class="ad-sub">One guide at a time</p>
+      <p>Practical tutorials, implementation guides and architecture insights covering Microsoft Power Platform, agentic AI, Microsoft Foundry and enterprise solution development.</p>
+      <div class="ad-ctl">
+        <a class="ad-btn ad-btn--primary lg-btn lg-btn--tint" href={withBase('/blog/')}>Explore Articles<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ad{overflow-x:clip;padding:clamp(64px,7vw,104px) 0 clamp(64px,7vw,100px)}
+  /* No card frame: the copy and the stack sit straight on the section background, like the other home sections. */
+  .ad .ef-inner{gap:clamp(36px,5vw,70px);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  .ad .ef-copy{padding:0}
+  .ad .ad-media{position:relative;padding:58px 0 26px}
+  .ad .ad-media{order:2}  /* the stack sits right of the copy, and below it on small screens */
+  .ad-stack{position:relative;height:460px}
+  .ad-card{position:absolute;inset:0 0 auto 0;height:440px;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;--lg-alpha:88%;color:var(--ed-ink);text-decoration:none;
+    transform:translateY(calc(var(--k) * -22px)) scale(calc(1 - var(--k) * .05));z-index:calc(10 - var(--k));opacity:max(0, calc(1 - var(--k) * .22));
+    transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .5s,--lg-x .3s,--lg-y .3s}   /* glass look: lg-card (glass.css) */
+  .ad-card:focus-visible{outline:3px solid var(--ed-accent);outline-offset:3px}
+  .ad-card.is-gone{transform:translateX(-120%) rotate(-12deg);opacity:0}
+  .ad-im{display:block;height:250px;flex:none;overflow:hidden;background:var(--ed-card)}
+  .ad-im img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+  .ad-card:hover .ad-im img{transform:scale(1.05)}
+  .ad-bd{display:grid;gap:10px;align-content:start;padding:20px 22px 24px}
+  .ad-cat{font:500 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--ed-accent)}
+  .ad-h{font:650 19px/1.3 var(--font-display);letter-spacing:-.015em;color:var(--ed-ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .ad-meta{font-size:13px;color:var(--ed-ink-2)}
+
+  /* Section title and subtitle, matching the other home sections. */
+  .ad .ef-copy h2{margin:0;font:700 clamp(34px,4vw,56px)/1.08 var(--font-display);letter-spacing:-.03em}
+  .ad .ef-copy .ad-sub{margin:14px 0 14px;font:400 clamp(20px,1.7vw,24px)/1.45 var(--font-display);letter-spacing:-.015em;color:var(--ed-ink)}
+
+  .ad-ctl{display:flex;flex-wrap:wrap;gap:10px}
+  /* Button shape and size; its liquid-glass look comes from glass.css (lg-btn lg-btn--tint). */
+  .ad-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:650 15px var(--font-sans);text-decoration:none;white-space:nowrap;cursor:pointer}
+  .ad-btn:focus-visible{outline:3px solid var(--ed-accent);outline-offset:3px}
+  .ad-btn svg{width:18px;height:18px;transition:translate .3s}
+  .ad-btn--primary:hover svg{translate:4px 0}
+
+  @media(max-width:900px){
+    .ad .ad-media{padding:52px 0 8px}
+    .ad-stack{height:420px}
+    .ad-card{height:400px}
+    .ad-im{height:210px}
+  }
+  @media(max-width:560px){
+    .ad-btn{flex:1 1 auto}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .ad-card,.ad-im img,.ad-btn svg{transition:none}
+    .ad-card.is-gone{transform:none;opacity:0}
+  }
+</style>
+
+<script>
+  // Advance the stack: the top card slides away, every card moves up one place and the old top card goes to the back.
+  // Only the top card is reachable (the others are inert). Auto-advances while on screen; hover or focus pauses it.
+  // No auto-advance with reduced motion.
+  document.querySelectorAll<HTMLElement>('[data-deck]').forEach(stack => {
+    const section = stack.closest('section')!;
+    const cards = [...stack.querySelectorAll<HTMLElement>('.ad-card')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const k = (c: HTMLElement) => Number(c.style.getPropertyValue('--k'));
+    let busy = false, visible = false, paused = false;
+
+    const advance = () => {
+      if (busy) return;
+      busy = true;
+      const top = cards.find(c => k(c) === 0)!;
+      const hadFocus = top.contains(document.activeElement);
+      top.classList.add('is-gone');
+      setTimeout(() => {
+        cards.forEach(c => {
+          const n = (k(c) - 1 + cards.length) % cards.length;
+          c.style.setProperty('--k', String(n));
+          c.inert = n !== 0;
+        });
+        top.classList.remove('is-gone');
+        busy = false;
+        if (hadFocus) cards.find(c => k(c) === 0)?.focus();
+      }, reduce ? 0 : 450);
+    };
+
+    section.addEventListener('pointerenter', () => { paused = true; });
+    section.addEventListener('pointerleave', () => { paused = false; });
+    section.addEventListener('focusin', () => { paused = true; });
+    section.addEventListener('focusout', () => { paused = false; });
+
+    if (!reduce) {
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .35 }).observe(stack);
+      setInterval(() => { if (visible && !paused && !document.hidden) advance(); }, 5200);
+    }
+  });
+</script>

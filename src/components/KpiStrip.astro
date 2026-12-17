@@ -1,0 +1,81 @@
+---
+// Home KPI figures: six figures in a row on the page background (no card), split by hairlines, with numbers that
+// count up from zero the first time the row scrolls into view. Colours come from the --ed-* tokens, so
+// it follows the light and dark themes. The live figure keeps its engagement-client attributes: if the client paints
+// a new total while the count-up is running, the count-up stops and the client's number stays.
+interface Stat { value: string; label: string; live?: boolean }
+interface Props { stats: Stat[]; liveAttrs?: Record<string, string | number | boolean> }
+const { stats, liveAttrs = {} } = Astro.props;
+// "20+" -> ["20", "+"]: the suffix is styled apart from the figure (and is not counted).
+const split = (v: string) => { const m = v.match(/^([\d,]+)(.*)$/); return m ? [m[1], m[2]] : [v, '']; };
+---
+<section class="ks" aria-label="Professional impact">
+  <div class="container">
+    <ul class="ks-strip">
+      {stats.map(s => (
+        <li class:list={['ks-item', { 'is-live': s.live }]}>
+          {s.live
+            ? <strong class="ks-n" data-ks-count {...liveAttrs}>{s.value}</strong>
+            : <strong class="ks-n"><span data-ks-count>{split(s.value)[0]}</span>{split(s.value)[1] && <span class="ks-s">{split(s.value)[1]}</span>}</strong>}
+          <span class="ks-l">{s.label}{s.live && <i class="ks-live" title="Updated live" aria-hidden="true"></i>}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* No card: the figures sit straight on the page like the other home sections, one column each, split by hairlines. */
+  .ks{padding-block:clamp(56px,6vw,88px);background:var(--ed-bg);border-bottom:1px solid var(--ed-line)}
+  .ks-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0;list-style:none}
+  .ks-item{display:grid;gap:6px;align-content:start;min-width:0;padding:4px 6px 4px 24px;border-left:1px solid var(--ed-line)}
+  .ks-item:first-child{border-left:0;padding-left:0}
+  .ks-n{display:block;font:750 clamp(40px,3.9vw,56px)/1 var(--font-display);letter-spacing:-.04em;color:var(--ed-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ks-s{margin-left:2px;font-size:.62em;font-weight:700;vertical-align:.34em;color:var(--ed-accent)}
+  .ks-l{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14.5px;font-weight:500;line-height:1.35;color:var(--ed-ink-2)}
+  .ks-live{flex:none;width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:ks-live 2s infinite}
+  @keyframes ks-live{70%{box-shadow:0 0 0 8px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+
+  @media(max-width:1100px){
+    .ks-strip{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:36px}
+    .ks-item:nth-child(3n+1){border-left:0;padding-left:0}
+    .ks-n{font-size:52px}
+  }
+  @media(max-width:560px){
+    .ks-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}
+    .ks-item,.ks-item:nth-child(3n+1){padding-left:18px;border-left:1px solid var(--ed-line)}
+    .ks-item:nth-child(odd){border-left:0;padding-left:0}
+    .ks-n{font-size:40px}
+    .ks-l{font-size:13.5px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .ks-live{animation:none}
+  }
+</style>
+
+<script>
+  // Count each figure up from zero the first time the card is in view (easing out, 1.6 s), with thousands
+  // separators (the "+" sits in its own span and is not counted). Stops if something else changes the text meanwhile (the live views total).
+  const strip = document.querySelector<HTMLElement>('.ks-strip');
+  if (strip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const run = () => strip.querySelectorAll<HTMLElement>('[data-ks-count]').forEach(el => {
+      const m = (el.textContent || '').trim().match(/^([\d,]+)(.*)$/);
+      if (!m) return;
+      const end = Number(m[1].replace(/,/g, '')), suffix = m[2], t0 = performance.now(), dur = 1600;
+      let last = '';
+      const set = (n: number) => { last = n.toLocaleString('en-US') + suffix; el.textContent = last; };
+      set(0);
+      const step = (t: number) => {
+        if (el.textContent !== last) return;   // another script painted a newer number: keep it
+        const p = Math.min(1, (t - t0) / dur);
+        set(Math.round(end * (1 - Math.pow(1 - p, 4))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      // if frames were starved (busy or background tab), still land on the exact figure
+      setTimeout(() => { if (el.textContent === last) set(end); }, dur + 250);
+    });
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: .4 });
+    io.observe(strip);
+  }
+</script>

@@ -1,19 +1,24 @@
 ---
-// Home: an editorial gateway to the site. Hero, a compact row of verified figures, four editorial sections (one image,
-// title, short description and one link each) and the shared contact band (rendered by Base). The full article
+// Home: an editorial gateway to the site. Hero, a compact row of verified figures, four sections (latest articles, tools,
+// credentials, about; each links to its own page) and the shared contact band (rendered by Base). The full article
 // library, tools, credentials and biography live only on their own pages (/blog/, /tools/, /credentials/, /about/),
-// so this page loads no article browser, no Pattern Explorer code and no WebGL, and makes no AI requests. Its only
+// so this page loads no article browser and no Pattern Explorer code (its only WebGL is the small hero backdrop in
+// HeroCloud.astro), and makes no AI requests. Its only
 // engagement request is one batched, read-only stats call that keeps the views total live.
 import Base from '../layouts/Base.astro';
-import EditorialFeature from '../components/EditorialFeature.astro';
 import { person, homeUrl, websiteId } from '../lib/seo';
-import { site, experience } from '../data/site';
+import { experience } from '../data/site';
 import { impact } from '../data/impact';
 import { mvp, credentialStats } from '../data/credentials';
 import { engagement, articleContentId, toolContentId } from '../data/engagement';
 import { baselineTotal, baselineSlugs } from '../data/view-baselines';
 import { availableTools, hasOwnPage } from '../data/tools';
-import ToolsShowcase from '../components/ToolsShowcase.astro';
+import ToolsFan from '../components/ToolsFan.astro';
+import CredentialsMarquee from '../components/CredentialsMarquee.astro';
+import AboutFeature from '../components/AboutFeature.astro';
+import ArticleDeck from '../components/ArticleDeck.astro';
+import KpiStrip from '../components/KpiStrip.astro';
+import HeroCloud from '../components/HeroCloud.astro';
 import EngagementAssets from '../components/EngagementAssets.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import { getCollection } from 'astro:content';
@@ -62,91 +67,149 @@ const stats = [
   jsonLd={[{ '@type': 'ProfilePage', '@id': homeUrl + '#profile', url: homeUrl, name: 'Essam Shaaban — Power Platform Solution Architect, Agentic AI Engineer, Microsoft MVP', isPartOf: { '@id': websiteId }, mainEntity: person }]}
 >
 <section class="eh" aria-labelledby="eh-title">
+  <HeroCloud />
   <div class="container eh-inner">
     <div class="eh-copy">
-      <a class="eh-mvp" href={site.links.mvp} target="_blank" rel="noopener">
-        <img src={url(mvp.badgeSmall)} alt="" width="28" height="28" />
-        <span>Microsoft MVP · {mvp.category}</span>
-        <span class="ext-ico" aria-hidden="true"></span>
-        <span class="sr-only">(opens the official MVP profile in a new tab)</span>
-      </a>
-      <p class="eh-name">{site.name}</p>
       {/* The two specializations (professional expertise) are the H1, one phrase per line on wider screens. The official
           employment title stays separate, in the affiliation line below (schema.org: hasOccupation vs jobTitle). */}
-      <h1 id="eh-title"><span class="eh-role">Power Platform Solution Architect</span> <span class="eh-role">&amp;&nbsp;Agentic AI Engineer</span></h1>
+      <h1 id="eh-title"><span class="eh-role">Power Platform Solution Architect</span> <span class="eh-role">&amp;&nbsp;<span class="eh-accent">Agentic AI Engineer</span></span></h1>
       <p class="eh-intro">I design secure, scalable enterprise solutions using Microsoft Power Platform, Microsoft Foundry, Copilot Studio and Azure, and share practical engineering knowledge through technical articles, interactive tools and community contributions.</p>
-      {current && <p class="eh-byline"><span class="sr-only">Current role: </span><strong>Senior Software Engineer</strong><span aria-hidden="true">·</span><span>{current.company}</span></p>}
+      {current && <p class="eh-byline lg-card"><span class="sr-only">Current role: </span><strong>Senior Software Engineer</strong><span class="eh-byline-sep" aria-hidden="true"></span><span class="eh-org"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4" /></svg>{current.company}</span></p>}
       <div class="eh-actions">
-        <a class="ed-btn" href={url('/blog/')}>Explore Articles</a>
-        <a class="ed-btn ed-btn--ghost" href={url('/tools/')}>Explore Tools</a>
+        <a class="ed-btn lg-btn lg-btn--tint" href={url('/blog/')}>Explore Articles<svg class="ed-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+        <a class="ed-btn ed-btn--ghost lg-btn" href={url('/tools/')}><svg class="eh-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>Explore Tools</a>
+        <a class="eh-link" href={url('/credentials/')}>View Credentials</a>
       </div>
     </div>
     <figure class="eh-visual">
-      <img
+      <span class="eh-frame lg-card"><img
         class="eh-portrait"
         src={url('/essam-shaaban-hero-880.webp')}
         srcset={`${url('/essam-shaaban-hero-480.webp')} 480w, ${url('/essam-shaaban-hero-880.webp')} 880w`}
         sizes="(max-width: 900px) min(280px, 68vw), 440px"
         alt="Portrait of Essam Shaaban"
         width="880" height="1100" fetchpriority="high" decoding="async"
-      />
+      /></span>
     </figure>
   </div>
 </section>
 
-<section class="es" aria-label="Professional impact">
-  <div class="container">
-    <ul class="es-list">
-      {stats.map(s => <li>{s.live
-        ? <strong data-eng-total data-eng-api={engagement.apiBase} data-eng-ids={viewIds} data-eng-base={baselineTotal}>{s.value}</strong>
-        : <strong>{s.value}</strong>}<span>{s.label}</span></li>)}
-    </ul>
-  </div>
-</section>
+<KpiStrip stats={stats} liveAttrs={{ 'data-eng-total': true, 'data-eng-api': engagement.apiBase, 'data-eng-ids': viewIds, 'data-eng-base': baselineTotal }} />
 
-<EditorialFeature
-  id="home-articles"
-  tone="mist"
-  eyebrow="Knowledge & Insights"
-  title="Technical Articles"
-  description="Explore practical tutorials, implementation guides, and architecture insights covering Microsoft Power Platform, agentic AI, Microsoft Foundry, and enterprise solution development."
-  cta={{ label: 'Explore Articles', href: '/blog/', arrow: true }}
-  image={{ name: 'articles', alt: 'Laptop on a wooden desk open at the essamshaaban.com articles page, showing topic filters and recent article cards, beside software engineering books and a coffee mug' }}
-/>
+<ArticleDeck id="home-articles" />
 
-<EditorialFeature
-  id="home-tools"
-  tone="navy"
-  reverse
-  eyebrow="Explore & Build"
-  title="Developer Tools & AI Labs"
-  description="Explore interactive developer tools, experiment with agentic AI architectures, and discover practical utilities designed to support solution design, evaluation, and enterprise engineering."
-  cta={{ label: 'Explore Tools', href: '/tools/', arrow: true }}
->
-  <ToolsShowcase slot="media" />
-</EditorialFeature>
+<ToolsFan id="home-tools" />
 
-<EditorialFeature
-  id="home-credentials"
-  tone="mist"
-  eyebrow="Professional Recognition"
-  title="Credentials & Recognition"
-  description="Discover my Microsoft MVP recognition, professional certifications, technical achievement badges, and industry awards across Power Platform, agentic AI, and enterprise technology."
-  cta={{ label: 'View Credentials', href: '/credentials/', arrow: true }}
-  image={{ name: 'credentials', alt: 'Three awards on a white surface against a light grey wall: the Microsoft Most Valuable Professional crystal trophy with year rings for 2024, 2025–2026 and 2026–2027; a gold West Nile Delta medal with the bp logo in an open green presentation case; and a bp Raven Project First Gas crystal award from West Nile Delta on a black base dated 2021' }}
-/>
+<CredentialsMarquee id="home-credentials" />
 
-<EditorialFeature
-  id="home-about"
-  tone="mist"
-  reverse
-  eyebrow="Experience & Purpose"
-  title="Beyond the Technology"
-  description="Learn about my professional journey, approach to enterprise solution architecture, and contributions to the technology community through speaking, knowledge sharing, and community leadership."
-  cta={{ label: 'About Me', href: '/about/', arrow: true }}
-  image={{ name: 'speaking', alt: 'Essam Shaaban presenting at a conference in Cairo: holding a microphone and a presentation clicker, wearing a Speaker badge, beside a lectern, with the event banner in the background' }}
-/>
+<AboutFeature id="home-about" />
 
 <NewsletterSignup variant="section" id="newsletter" />
 {engagement.enabled && <EngagementAssets />}
 </Base>
+
+
+<script>
+  // Keep the hero tucked exactly under the glass header: track the header's height (it differs between desktop and
+  // phone), but not while the mobile menu is open, so opening the menu doesn't move the hero.
+  {
+    const bar = document.querySelector<HTMLElement>('.header-bar');
+    const hero = document.querySelector<HTMLElement>('.eh');
+    const menu = document.querySelector<HTMLElement>('.menu-toggle');
+    if (bar && hero) new ResizeObserver(() => {
+      if (menu?.getAttribute('aria-expanded') === 'true') return;
+      hero.style.setProperty('--hdr-h', `${bar.offsetHeight}px`);
+    }).observe(bar);
+  }
+
+  // Liquid glass bending for the two hero buttons (see glass.css for the rest of the look). The background seen through
+  // each button is pushed inward along its rim, as thick glass would refract it, using an SVG displacement filter in
+  // backdrop-filter. Only Chromium browsers (Chrome, Edge) render SVG filters there, so others keep the plain frosted
+  // glass; it is also skipped for anyone who asks for reduced transparency.
+  const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands ?? [];
+  const btns = [...document.querySelectorAll<HTMLElement>('.eh-actions .lg-btn')];
+  if (brands.some(b => /Chromium/.test(b.brand)) && !matchMedia('(prefers-reduced-transparency: reduce)').matches && btns.length) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const BAND = 16;    // px from the rim over which the glass bends
+    const SHIFT = 12;   // the largest shift, in px, right at the rim
+    const defs = document.createElementNS(NS, 'svg');
+    defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true');
+    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    document.body.append(defs);
+
+    // Displacement map for a pill of w x h: red = sideways shift, green = vertical shift, 128 = none. Each point near
+    // the rim samples the background a little further in (strongest at the rim, fading to nothing BAND px inside).
+    const mapFor = (w: number, h: number) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d')!; const img = g.createImageData(w, h); const r = h / 2;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const px = x + .5, py = y + .5;
+        let nx = 0, ny = 0, d: number;
+        if (px < r || px > w - r) {
+          const cx = px < r ? r : w - r, vx = px - cx, vy = py - r, len = Math.hypot(vx, vy) || 1;
+          d = r - len; nx = vx / len; ny = vy / len;
+        } else if (py < r) { d = py; ny = -1; } else { d = h - py; ny = 1; }
+        const s = d < BAND ? (1 - Math.max(d, 0) / BAND) ** 2 : 0;
+        const i = (y * w + x) * 4;
+        img.data[i] = 128 - nx * s * 127; img.data[i + 1] = 128 - ny * s * 127; img.data[i + 2] = 128; img.data[i + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      return c.toDataURL();
+    };
+
+    const bend = (btn: HTMLElement, k: number) => {
+      const w = Math.round(btn.offsetWidth), h = Math.round(btn.offsetHeight);
+      if (!w || !h) return;
+      const id = `eh-bend-${k}`;
+      defs.querySelector(`#${id}`)?.remove();
+      const f = document.createElementNS(NS, 'filter');
+      f.id = id;
+      for (const [a, v] of Object.entries({ x: '0', y: '0', width: String(w), height: String(h), filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) f.setAttribute(a, v);
+      const im = document.createElementNS(NS, 'feImage');
+      for (const [a, v] of Object.entries({ href: mapFor(w, h), x: '0', y: '0', width: String(w), height: String(h), preserveAspectRatio: 'none', result: 'map' })) im.setAttribute(a, v);
+      const dm = document.createElementNS(NS, 'feDisplacementMap');
+      for (const [a, v] of Object.entries({ in: 'SourceGraphic', in2: 'map', scale: String(SHIFT * 2), xChannelSelector: 'R', yChannelSelector: 'G' })) dm.setAttribute(a, v);
+      f.append(im, dm); defs.append(f);
+      btn.style.backdropFilter = `url(#${id}) blur(3px) saturate(180%)`;
+      btn.classList.add('is-bent');
+    };
+    const ro = new ResizeObserver(es => es.forEach(e => bend(e.target as HTMLElement, btns.indexOf(e.target as HTMLElement))));
+    btns.forEach(b => ro.observe(b));
+  }
+</script>
+
+<style>
+  /* Hero type and buttons, sized to sit with the redesigned home sections (the base hero styles are in editorial.css).
+     The title is the first thing in the copy: as large as fits with each phrase on one line (about 44px on desktop). */
+  /* The hero runs up behind the glass header, so the cloud shows through it at the top. --hdr-h is the header's height,
+     kept current by the script below (76px until it runs). */
+  .eh{margin-top:calc(-1 * var(--hdr-h,76px));padding-top:var(--hdr-h,76px)}
+  /* The header's subtitle repeats the hero title on this page, so only the name shows here. */
+  :global(.header-bar .brand-role){display:none}
+  /* Soft bottom edge: the hero (cloud included) fades into the page instead of ending on a hard line. */
+  .eh:after{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:140px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--ed-bg))}
+  /* Portrait in a thin glass frame with a soft accent glow under it, like the awards photo further down. */
+  .eh .eh-frame{display:block;padding:10px;border-radius:28px;--lg-alpha:55%;box-shadow:var(--lg-drop),0 40px 80px -50px color-mix(in srgb,var(--ed-accent) 60%,transparent)}
+  .eh .eh-frame .eh-portrait{border-radius:19px;box-shadow:none}
+  .eh .eh-copy h1{margin:0 0 22px;font:700 clamp(34px,3.5vw,44px)/1.12 var(--font-display);letter-spacing:-.03em}
+  .eh .eh-intro{font-size:18px;line-height:1.65}
+  .eh .eh-byline{margin-top:26px}
+  .eh .eh-actions{gap:12px;margin-top:30px}
+  /* Pill buttons, the same shape and size as the rest of the home page. Their liquid-glass look comes from glass.css
+     (lg-btn); the shadow is re-applied here because an editorial.css hero rule would otherwise replace it. */
+  .eh .eh-actions .ed-btn{gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:650 15px/1 var(--font-sans)}
+  .eh .eh-actions .ed-btn.lg-btn{box-shadow:var(--lg-shadow)}
+  .eh .eh-actions .ed-btn--ghost{color:var(--ed-ink)}
+  /* Where the bending filter runs (Chromium), the blue button lets a little more of the cloud through. */
+  .eh .eh-actions .lg-btn--tint.is-bent{--lg-fill:color-mix(in srgb,var(--ed-btn-bg) 82%,transparent)}
+  .eh .eh-actions .ed-btn-arrow{width:18px;height:18px;margin-left:0}
+  .eh .eh-link{margin-left:10px}
+  @media(max-width:900px){
+    .eh .eh-frame{padding:6px;border-radius:22px}
+    .eh .eh-frame .eh-portrait{border-radius:17px}
+    .eh .eh-copy h1{font-size:clamp(30px,8vw,38px);margin-bottom:16px}
+    .eh .eh-intro{font-size:17px}
+    .eh .eh-actions{margin-top:26px}
+    .eh .eh-link{margin:2px 0 0}
+  }
+</style>
