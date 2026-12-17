@@ -1,14 +1,14 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-17T04:22:08.671Z",
- "liveCommit": "311a249b9dd4e2f2b155464ce22627e96b8a0369",
+ "notifiedAt": "2026-12-17T04:28:34.052Z",
+ "liveCommit": "7a25a1f0e818cc40745b5ad7adc061a617759cb0",
  "pages": {
   "https://essamshaaban.com/": "b476cbb4535a320ad306c13b53822065",
   "https://essamshaaban.com/about/": "609b6255502e77224da9a4549f96a776",
   "https://essamshaaban.com/about/technology-ecosystem/": "2d4c03c8c3ef42a5ec5dd44fd25e1897",
   "https://essamshaaban.com/blog/": "65fab17b8db1006b1394054cc18ec2e5",
-  "https://essamshaaban.com/blog/add-video-avatar-foundry-agent-power-apps-code-app/": "7edfb0f9e8af7253162c9115f6c9cda5",
+  "https://essamshaaban.com/blog/add-video-avatar-foundry-agent-power-apps-code-app/": "299c244f22be1f01b1fe91f94b11d02f",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "b0f8e8126d1048acf502835bdb095f11",
   "https://essamshaaban.com/blog/applying-row-number-to-gallery-items/": "96ecfee9f8225a81b95d424ce591c33d",
   "https://essamshaaban.com/blog/are-you-power-apps-maker-looking-to/": "37f2518d9e0df3cb3a13b5b90cb993d4",
