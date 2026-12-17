@@ -188,9 +188,19 @@ const stats = [
   :global(.header-bar .brand-role){display:none}
   /* Soft bottom edge: the hero (cloud included) fades into the page instead of ending on a hard line. */
   .eh:after{content:"";position:absolute;inset:auto 0 0;z-index:-1;height:140px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--ed-bg))}
-  /* Portrait in a thin glass frame with a soft accent glow under it, like the awards photo further down. */
-  .eh .eh-frame{display:block;padding:10px;border-radius:28px;--lg-alpha:55%;box-shadow:var(--lg-drop),0 40px 80px -50px color-mix(in srgb,var(--ed-accent) 60%,transparent)}
-  .eh .eh-frame .eh-portrait{border-radius:19px;box-shadow:none}
+  /* Portrait in a light glass frame: a thin, mostly clear rim with a faint lift, so it doesn't sit on the hero as a
+     heavy box. The photo is a cut-out; the backdrop behind it is part see-through, so the hero cloud shows behind it. */
+  .eh .eh-frame{display:block;padding:6px;border-radius:26px;--lg-alpha:22%;
+    -webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);
+    box-shadow:0 24px 48px -36px color-mix(in srgb,var(--ed-accent) 45%,transparent)}
+  /* First layer: a faint glow behind the head in the title's accent blue; second: the part see-through backdrop
+     (pale blue in light mode, taken from the hero cloud, so the photo reads as part of the page, not a white card). */
+  .eh .eh-frame .eh-portrait{border-radius:20px;box-shadow:none;
+    background:radial-gradient(40% 32% at 52% 26%,color-mix(in srgb,var(--ed-accent) 22%,transparent),transparent 100%),
+               radial-gradient(85% 85% at 52% 30%,rgba(58,76,102,.55) 0%,rgba(35,50,74,.42) 50%,rgba(18,27,43,.30) 100%)}
+  :global(:root[data-theme="light"]) .eh .eh-frame .eh-portrait{
+    background:radial-gradient(40% 32% at 52% 26%,color-mix(in srgb,var(--ed-accent) 16%,transparent),transparent 100%),
+               radial-gradient(85% 85% at 52% 30%,rgba(240,246,253,.66) 0%,rgba(214,228,245,.50) 50%,rgba(184,205,232,.40) 100%)}
   .eh .eh-copy h1{margin:0 0 22px;font:700 clamp(34px,3.5vw,44px)/1.12 var(--font-display);letter-spacing:-.03em}
   .eh .eh-intro{font-size:18px;line-height:1.65}
   .eh .eh-byline{margin-top:26px}
@@ -205,7 +215,7 @@ const stats = [
   .eh .eh-actions .ed-btn-arrow{width:18px;height:18px;margin-left:0}
   .eh .eh-link{margin-left:10px}
   @media(max-width:900px){
-    .eh .eh-frame{padding:6px;border-radius:22px}
+    .eh .eh-frame{padding:5px;border-radius:22px}
     .eh .eh-frame .eh-portrait{border-radius:17px}
     .eh .eh-copy h1{font-size:clamp(30px,8vw,38px);margin-bottom:16px}
     .eh .eh-intro{font-size:17px}
