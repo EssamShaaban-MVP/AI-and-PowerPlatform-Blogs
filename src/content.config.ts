@@ -12,6 +12,8 @@ const blog = defineCollection({
     category: z.enum(ARTICLE_CATEGORIES), cover: z.string().optional(),
     // Optional clickable areas over the cover image (percent of the image), e.g. a roadmap whose cards link out.
     coverLinks: z.array(z.object({ label: z.string(), href: z.string().url(), left: z.number(), top: z.number(), width: z.number(), height: z.number() })).optional(), tags: z.array(z.string()).default([]),
+    // Optional MP4 shown in place of the cover image at the top of the article (root-relative, e.g. /blog-images/<slug>/demo.mp4); the cover becomes its poster.
+    coverVideo: z.string().optional(),
     readingMinutes: z.number().optional(), draft: z.boolean().default(false),
     // Show this article in the "Featured Article" section of /blog/ (see featuredPost in src/data/blog.ts).
     featured: z.boolean().default(false),

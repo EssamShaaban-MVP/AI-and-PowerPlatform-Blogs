@@ -86,11 +86,38 @@
 /* Article page: cover image + "Keep reading" */
 .article-cover{margin:0 0 36px}
 .article-cover img{display:block;width:100%;max-height:460px;object-fit:cover;object-position:top center;border-radius:var(--r-card);border:1px solid var(--line);box-shadow:var(--shadow-card)}
+.article-cover video{display:block;width:100%;height:auto;aspect-ratio:1882/936;border-radius:var(--r-card);border:1px solid var(--line);box-shadow:var(--shadow-card);background:#0d1b2e}
 .related{padding:72px 0 24px}
 .related-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}
 .related-head h2{margin:0;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em;color:var(--text-1)}
 
 .toc .toc-sub{padding-left:14px;font-size:.92em;opacity:.9}
+/* "On this page" as a left rail (Microsoft Learn style): sticky, scrolls on its own, highlights the section in view. */
+.article-layout{grid-template-columns:220px minmax(0,1fr);gap:56px}
+.article-layout>.article-prose{max-width:none}
+.article-layout>.toc{order:-1;top:96px;align-self:start;max-height:calc(100vh - 120px);overflow-y:auto;gap:12px;padding-right:6px;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior:contain}
+.article-layout>.toc:hover,.article-layout>.toc:focus-within{scrollbar-color:var(--line-hover) transparent}
+.toc nav{gap:0;border-left:1px solid var(--line)}
+.toc nav a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--text-2);line-height:1.45;transition:color .15s,border-color .15s}
+.toc nav a:hover{color:var(--text-1);border-left-color:var(--line-hover)}
+/* Sections (h2) read as headings; subsections (h3) are smaller, muted, indented and marked with a short dash. */
+.toc nav a:not(.toc-sub){font-weight:600;color:var(--text-1)}
+.toc nav a:not(.toc-sub):not(:first-child){margin-top:8px}
+.toc nav a.toc-sub{position:relative;padding:4px 0 4px 34px;font-size:.88em;font-weight:400;color:var(--text-3);opacity:1}
+.toc nav a.toc-sub:before{content:"";position:absolute;left:18px;top:calc(4px + .72em);width:8px;height:1px;background:currentColor;opacity:.7}
+.toc nav a:hover{color:var(--cyan-strong)}
+.toc nav a.is-active{color:var(--cyan-strong);border-left-color:var(--cyan-strong)}
+.toc nav a.toc-sub.is-active{font-weight:600}
+@media(max-width:1050px){.article-layout{grid-template-columns:190px minmax(0,1fr);gap:36px}}
+@media(max-width:820px){.article-layout{grid-template-columns:1fr}}
+
+/* Article callouts, written as raw HTML in Markdown: <aside class="article-callout article-callout-warning" role="note">. */
+.article-prose .article-callout{margin:28px 0;padding:16px 20px 16px 18px;border:1px solid rgba(245,185,74,.4);border-left:4px solid #f5b94a;border-radius:10px;background:rgba(245,185,74,.08)}
+.article-prose .article-callout-title{display:flex;align-items:center;gap:9px;margin:0 0 6px;font-weight:700;color:#ffc95c}
+.article-prose .article-callout-title svg{width:20px;height:20px;flex:none}
+.article-prose .article-callout p:last-child{margin-bottom:0}
+:root[data-theme="light"] .article-prose .article-callout{background:#fff7e3;border-color:#efc56b;border-left-color:#d99a12}
+:root[data-theme="light"] .article-prose .article-callout-title{color:#8a5a00}
 
 /* Clickable roadmap in the article header: invisible links laid over the image (positions in % of the image). */
 .article-roadmap img{max-height:none;object-fit:contain;height:auto}
