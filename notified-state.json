@@ -1,12 +1,11 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-17T19:18:25.748Z",
- "liveCommit": "6d96f165cc109fcbe5df95fc5552a6a6fe0f1137",
+ "notifiedAt": "2026-12-17T20:00:52.964Z",
+ "liveCommit": "13d5be84d09343d948e8ca7d395e032fe029bb7c",
  "pages": {
-  "https://essamshaaban.com/": "cb002ce6f5f5f73737a7cae2ef3c6db7",
-  "https://essamshaaban.com/about/": "3fa1d22b0b08cdf83100703e23618a51",
-  "https://essamshaaban.com/about/technology-ecosystem/": "02519a8852659d8d6bb6634d13129ba0",
+  "https://essamshaaban.com/": "e8310d30ffdcdab1d6c83e0365543965",
+  "https://essamshaaban.com/about/": "6850a6318823504639c6097e6a59dbee",
   "https://essamshaaban.com/blog/": "4c709b12cf743f3518483b7dd3abc51f",
   "https://essamshaaban.com/blog/add-video-avatar-foundry-agent-power-apps-code-app/": "a826534063a7104ea2f1cd52f0de604b",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "28d0f05c07ac7c24f6903fbd1483c17b",
@@ -41,7 +40,7 @@
   "https://essamshaaban.com/blog/use-text-generation-model-in-power-apps/": "96514d202f900f8a812cf1dfd9013906",
   "https://essamshaaban.com/credentials/": "3fe133052d25f58d85482193eccdaabc",
   "https://essamshaaban.com/privacy/": "4710b59880169ec016bf2a866edddfdb",
-  "https://essamshaaban.com/tools/": "bf70ad0b54984066e1710dbc7d8d3763",
+  "https://essamshaaban.com/tools/": "fe57cbc92239e392112dae0cf7bb7740",
   "https://essamshaaban.com/tools/agent-orchestration/": "def012c3a1e50b1bfd36c0006d107a63",
   "https://essamshaaban.com/tools/agent-orchestration/concurrent/": "cfb8bbc6f3ebbc19b79f3cb2af280d18",
   "https://essamshaaban.com/tools/agent-orchestration/consensus/": "4756f736549ec03a6fa3d47200b555cf",
@@ -63,6 +62,7 @@
   "https://essamshaaban.com/tools/agent-orchestration/single-agent/": "b0e74ce230e28e3c6fbc5fc5f0d75bf0",
   "https://essamshaaban.com/tools/agent-orchestration/supervisor/": "25440f5086c915dfafbd19a253b0c08d",
   "https://essamshaaban.com/tools/agent-orchestration/swarm/": "6052ffc3ea3a04e968e5ac224e05c662",
-  "https://essamshaaban.com/tools/agentic-ai-patterns/": "50c95dc06fb65734eee97f138a792215"
+  "https://essamshaaban.com/tools/agentic-ai-patterns/": "50c95dc06fb65734eee97f138a792215",
+  "https://essamshaaban.com/tools/technology-ecosystem/": "6d1dfebb45f943cab5a5d3186849e2c6"
  }
 }
