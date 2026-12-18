@@ -1,11 +1,11 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-18T08:35:02.986Z",
- "liveCommit": "fe6f2308709aef5200e2f5edcfdf2d853745e34a",
+ "notifiedAt": "2026-12-18T08:41:44.395Z",
+ "liveCommit": "b1cf31a812185bfad2af5f91430c4416e28ee623",
  "pages": {
   "https://essamshaaban.com/": "88e2652a80087b5285d38952a0eab2cb",
-  "https://essamshaaban.com/about/": "671183d5a4e4ab23ce51edf150216f78",
+  "https://essamshaaban.com/about/": "d22a49e0c1db7e8f3b248b455f10b8c6",
   "https://essamshaaban.com/blog/": "eab6a316d59fc3b45ee09abc2f788dd7",
   "https://essamshaaban.com/blog/add-video-avatar-foundry-agent-power-apps-code-app/": "7f455d3410b123f1d956866ca0a7b67a",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "36654092aa48207098c2b9ecab9cc3f4",
