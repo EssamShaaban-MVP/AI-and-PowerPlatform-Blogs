@@ -217,11 +217,7 @@ Flows will run from top to bottom and by default will run in sequence.
 
 But you can build flows with branches of action that run in parallel when those actions are not dependent on each other. This can greatly decrease the run time of your flows.
 
-![Figure 9: 11. Add Parallel Branches in Flows](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Parallel-Branch-Run-1024x217.png.webp)
-
 You can see three branches above. Each has an action that takes 5 seconds to run. If these were sequential it would add 15 seconds to the flow run time, but since they are running in parallel it will only add 5 seconds in total to the run time.
-
-![Figure 10: 11. Add Parallel Branches in Flows](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Add-Parallel-Branch.png)
 
 To add a parallel branch, click the plus icon between two actions then select the Add a parallel branch option. This will add the branch and let you select an action to add to the empty part of the branch.
 
@@ -232,8 +228,6 @@ The apply to each action allows you to perform actions for each item in an array
 You can speed this run time up quite significantly by running these actions concurrently.
 
 Click on the three dots in your Apply to each action and then select Settings from the options.
-
-![Figure 11: 12. Apply to Each Concurrency Setting](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Turn-on-Concurrency-Control.png)
 
 Click on the toggle to turn On the Concurrency Control and then set the slider to set the Degree of Parallelism you want.
 
@@ -247,23 +241,15 @@ There is an option that will allow you to see the code behind the action.
 
 Some inputs will use a friendly name in the UI so Peek Code can be quite handy when you want to see what value an input is actually using behind the scene.
 
-![Figure 12: 13. Peek Code](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Peek-Code.png.webp)
-
 Click on the three dots in the action and select the Peek Code option.
-
-![Figure 13: 13. Peek Code](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Create-Event-Action.png)
 
 Here you can see an input labeled Calendar id and there is a friendly name for the input choices.
 
 If you try and use this friendly input via some dynamic content or expression the action will fail because this is not actually the id used behind the scene.
 
-![Figure 14: 13. Peek Code](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Peek-Code-Mode.png)
-
 Using the Peek Code option you can see the real id is a long text string.
 
 ## 14. Use the ? Character to Reference Items in an Object
-
-![Figure 15: 14. Use the ? Character to Reference Items in an Object](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Question-Mark-Character-in-Expressions.png)
 
 You might have noticed that sometimes there are question mark characters in expressions. What does it do?
 
@@ -274,8 +260,6 @@ In this example, the GivenName does not exist in the object it is referencing. A
 Actions will fail occasionally for a variety of reasons; this is a fact that you need to account for in your flow design. Fortunately, there are options to define what happens after an action fails.
 
 For the action you want to configure click on the three dots and select the Configure run after option.
-
-![Figure 16: 15. Add Error Handling with Configure Run After](https://cdn-5f6d6c33c1ac190fbc56a402.closte.com/wp-content/uploads/2021/03/Configure-Run-After-Options.png.webp)
 
 This will then let you pick one or more options for when the action should run.
 
@@ -292,7 +276,7 @@ If any action inside the Create Quote Documents Scope fails, then the entire Sco
 
 **
 
-![Figure 17: 16. Using Scopes to Organize Complex Flows](/blog-images/tips-and-tricks-enhance-your-power/10.webp)
+![Figure 9: 16. Using Scopes to Organize Complex Flows](/blog-images/tips-and-tricks-enhance-your-power/10.webp)
 
 **
 
@@ -351,7 +335,7 @@ copying and pasting actions is a handy feature that allows you to reuse existing
 
 ### 18. Connectors
 
-![Figure 18: 18. Connectors](/blog-images/tips-and-tricks-enhance-your-power/11.webp)
+![Figure 10: 18. Connectors](/blog-images/tips-and-tricks-enhance-your-power/11.webp)
 
 Let’s dive into the concept of connectors in Microsoft Power Automate and explore their benefits:
 
@@ -427,7 +411,7 @@ Remember, both Compose actions and variables have their place, and choosing the 
 
 ## 20. Hover to See Underlying Expressions
 
-![Figure 19: 20. Hover to See Underlying Expressions](/blog-images/tips-and-tricks-enhance-your-power/12.webp)
+![Figure 11: 20. Hover to See Underlying Expressions](/blog-images/tips-and-tricks-enhance-your-power/12.webp)
 
 When you add dynamic content to an input, you are really adding an expression. You can view the underlying expression for the dynamic content by hovering the mouse cursor over the dynamic content block.
 
