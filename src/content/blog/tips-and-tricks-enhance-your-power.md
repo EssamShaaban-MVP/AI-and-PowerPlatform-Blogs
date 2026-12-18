@@ -217,7 +217,7 @@ Flows will run from top to bottom and by default will run in sequence.
 
 But you can build flows with branches of action that run in parallel when those actions are not dependent on each other. This can greatly decrease the run time of your flows.
 
-You can see three branches above. Each has an action that takes 5 seconds to run. If these were sequential it would add 15 seconds to the flow run time, but since they are running in parallel it will only add 5 seconds in total to the run time.
+Picture a flow with three branches, each with an action that takes 5 seconds to run. If these were sequential it would add 15 seconds to the flow run time, but since they are running in parallel it will only add 5 seconds in total to the run time.
 
 To add a parallel branch, click the plus icon between two actions then select the Add a parallel branch option. This will add the branch and let you select an action to add to the empty part of the branch.
 
@@ -243,11 +243,11 @@ Some inputs will use a friendly name in the UI so Peek Code can be quite handy w
 
 Click on the three dots in the action and select the Peek Code option.
 
-Here you can see an input labeled Calendar id and there is a friendly name for the input choices.
+For example, an action may have an input labeled Calendar id that shows a friendly name for each choice.
 
 If you try and use this friendly input via some dynamic content or expression the action will fail because this is not actually the id used behind the scene.
 
-Using the Peek Code option you can see the real id is a long text string.
+Peek Code shows that the real id is a long text string.
 
 ## 14. Use the ? Character to Reference Items in an Object
 
