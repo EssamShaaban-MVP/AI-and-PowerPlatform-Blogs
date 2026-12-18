@@ -1,6 +1,6 @@
 ---
-// Home "Beyond the Technology" section: the section title, a short statement, the supporting
-// text and an About Me link (with an arrow, like View Credentials), beside the speaking photo. Static, no JavaScript; colours are the site's light/dark tokens.
+// Home "Beyond the technology" section: the section title (one word lit, as on the other pages), one short
+// paragraph and an About Me link (with an arrow, like View Credentials), beside the speaking photo. Static, no JavaScript; colours are the site's light/dark tokens.
 interface Props { id: string }
 const { id } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -16,9 +16,8 @@ const headingId = `${id}-title`;
         width="1600" height="1200" loading="lazy" decoding="async" />
     </figure>
     <div class="abf-copy">
-      <h2 class="abf-title" id={headingId}>Beyond the Technology</h2>
-      <p class="abf-big">I help organizations turn Power Platform and Microsoft AI into secure, governed solutions people actually use.</p>
-      <p class="abf-ld">Learn about my professional journey, approach to enterprise solution architecture, and contributions to the technology community through speaking, knowledge sharing, and community leadership.</p>
+      <h2 class="abf-title" id={headingId}>Beyond the <span class="lit">technology</span></h2>
+      <p class="abf-ld">I help organizations turn Power Platform and Microsoft AI into secure, governed solutions people actually use. Read about my journey, how I work and what I give back to the community as a speaker and organizer.</p>
       <div class="abf-ctl">
         <a class="abf-btn abf-btn--primary lg-btn lg-btn--tint" href={asset('/about/')}>About Me<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
@@ -36,8 +35,7 @@ const headingId = `${id}-title`;
   .abf-ph img{display:block;width:100%;height:auto;aspect-ratio:4/3.4;object-fit:cover}
 
   .abf-title{margin:0;font:700 clamp(34px,4vw,56px)/1.08 var(--font-display);letter-spacing:-.03em;color:var(--ed-ink);text-wrap:balance}
-  .abf-big{margin:20px 0 18px;font:400 clamp(20px,1.7vw,24px)/1.45 var(--font-display);letter-spacing:-.015em;color:var(--ed-ink);text-wrap:pretty}
-  .abf-ld{margin:0 0 30px;max-width:36em;font-size:17px;line-height:1.65;color:var(--ed-ink-2);text-wrap:pretty}
+  .abf-ld{margin:18px 0 30px;max-width:36em;font-size:17px;line-height:1.65;color:var(--ed-ink-2);text-wrap:pretty}
 
   .abf-ctl{display:flex;flex-wrap:wrap;gap:12px}
   /* Button shape and size; its liquid-glass look comes from glass.css (lg-btn lg-btn--tint). */
