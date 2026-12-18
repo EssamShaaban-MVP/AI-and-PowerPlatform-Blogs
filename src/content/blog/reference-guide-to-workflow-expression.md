@@ -4610,7 +4610,7 @@ And returns this result XML:
 <person>
   <name>Sophia Owen</name>
   <city>Seattle</city>
-<person>
+</person>
 ```
 
 **\- xpath**
