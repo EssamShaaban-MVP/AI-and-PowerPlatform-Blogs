@@ -9,6 +9,7 @@ export const articleSeoTitles: Record<string, string> = {
   'unlocking-business-potential': 'Introduction to Microsoft Power Platform',
   'configuration-and-development-of': 'Multilingual Chatbots in Copilot Studio: Setup Guide',
   'are-you-power-apps-maker-looking-to': 'Planning Your Next Power Apps Project',
+  'add-video-avatar-foundry-agent-power-apps-code-app': 'Foundry Agent Video Avatar in a Power Apps Code App',
 };
 
 const SUFFIX = ' | Essam Shaaban';
