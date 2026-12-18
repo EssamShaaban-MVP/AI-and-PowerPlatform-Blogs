@@ -145,13 +145,13 @@ If you use this numerical output where string input is expected, such as a URL, 
 
 Azure Logic Apps automatically or implicitly performs base64 encoding or decoding, so you don't have to manually perform these conversions by using the corresponding functions:
 
-- base64(<value>)
-- base64ToBinary(<value>)
-- base64ToString(<value>)
-- base64(decodeDataUri(<value>))
-- concat('data:;base64,',<value>)
-- concat('data:,',encodeUriComponent(<value>))
-- decodeDataUri(<value>)
+- `base64(<value>)`
+- `base64ToBinary(<value>)`
+- `base64ToString(<value>)`
+- `base64(decodeDataUri(<value>))`
+- `concat('data:;base64,',<value>)`
+- `concat('data:,',encodeUriComponent(<value>))`
+- `decodeDataUri(<value>)`
 
 **Note**
 
@@ -288,7 +288,7 @@ You can use the action() function only in these places:
 
 action()
 
-action().outputs.body.<property>
+`action().outputs.body.<property>`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -302,9 +302,9 @@ action().outputs.body.<property>
 
 **\- actionBody**
 
-Return an action's body output at runtime. Shorthand for actions('<actionName>').outputs.body.
+Return an action's body output at runtime. Shorthand for `actions('<actionName>').outputs.body`.
 
-actionBody('<actionName>')
+`actionBody('<actionName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -350,9 +350,9 @@ And returns this result:
 
 **\- actionOutputs**
 
-Return an action's output at runtime. and is shorthand for actions('<actionName>').outputs. The actionOutputs() function resolves to outputs() in the designer, so consider using outputs(), rather than actionOutputs(). Although both functions work the same way, outputs() is preferred.
+Return an action's output at runtime. and is shorthand for `actions('<actionName>').outputs`. The actionOutputs() function resolves to outputs() in the designer, so consider using outputs(), rather than actionOutputs(). Although both functions work the same way, outputs() is preferred.
 
-actionOutputs('<actionName>')
+`actionOutputs('<actionName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -440,9 +440,9 @@ The actions() function returns output as a string. If you need to work with a re
 
 Previously, you could use the actions() function or the conditions element when specifying that an action ran based on the output from another action. However, to declare explicitly dependencies between actions, you must now use the dependent action's runAfter property. To learn more about the runAfter property, see [**Catch and handle failures with the runAfter property**](https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-workflow-definition-language).
 
-actions('<actionName>')
+`actions('<actionName>')`
 
-actions('<actionName>').outputs.body.<property>
+`actions('<actionName>').outputs.body.<property>`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -491,7 +491,7 @@ And returns this result: 2.5
 
 Add days to a timestamp.
 
-addDays('<timestamp>', <days>, '<format>'?)
+`addDays('<timestamp>', <days>, '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -520,7 +520,7 @@ And returns this result: "2018-03-10T00:00:00.0000000Z"
 
 Add hours to a timestamp.
 
-addHours('<timestamp>', <hours>, '<format>'?)
+`addHours('<timestamp>', <hours>, '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -554,7 +554,7 @@ And returns this result: "2018-03-15T10:00:00.0000000Z"
 
 Add minutes to a timestamp.
 
-addMinutes('<timestamp>', <minutes>, '<format>'?)
+`addMinutes('<timestamp>', <minutes>, '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -588,7 +588,7 @@ And returns this result: "2018-03-15T00:15:00.0000000Z"
 
 Add a property and its value, or name-value pair, to a JSON object, and return the updated object. If the property already exists at runtime, the function fails and throws an error.
 
-addProperty(<object>, '<property>', <value>)
+`addProperty(<object>, '<property>', <value>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -604,7 +604,7 @@ addProperty(<object>, '<property>', <value>)
 
 To add a parent property to an existing property, use the setProperty() function, not the addProperty() function. Otherwise, the function returns only the child object as output.
 
-setProperty(<object>, '<parent-property>', addProperty(<object>\['<parent-property>'\], '<child-property>', <value>)
+`setProperty(<object>, '<parent-property>', addProperty(<object>['<parent-property>'], '<child-property>', <value>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -689,7 +689,7 @@ Here's the updated JSON object:
 
 Add seconds to a timestamp.
 
-addSeconds('<timestamp>', <seconds>, '<format>'?)
+`addSeconds('<timestamp>', <seconds>, '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -723,7 +723,7 @@ And returns this result: "2018-03-15T00:00:25.0000000Z"
 
 Add the specified time units to a timestamp.
 
-addToTime('<timestamp>', <interval>, '<timeUnit>', '<format>'?)
+`addToTime('<timestamp>', <interval>, '<timeUnit>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -758,7 +758,7 @@ And returns the result using the optional "D" format: "Tuesday, January 2, 2018"
 
 Check whether all expressions are true. Return true when all expressions are true, or return false when at least one expression is false.
 
-and(<expression1>, <expression2>, ...)
+`and(<expression1>, <expression2>, ...)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -806,7 +806,7 @@ And returns these results:
 
 Return an array from a single specified input. For multiple inputs.
 
-array('<value>')
+`array('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -836,7 +836,7 @@ Return the base64-encoded version for a string.
 
 Azure Logic Apps automatically or implicitly performs base64 encoding and decoding, so you don't have to manually perform these conversions by using the encoding and decoding functions. However, if you use these functions anyway, you might experience unexpected rendering behaviors in the designer. These behaviors affect only the functions' visibility and not their effect unless you edit the functions' parameter values, which removes the functions and their effects from your code.
 
-base64('<value>')
+`base64('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -864,7 +864,7 @@ Return the binary version for a base64-encoded string.
 
 Azure Logic Apps automatically or implicitly performs base64 encoding and decoding, so you don't have to manually perform these conversions by using the encoding and decoding functions. However, if you use these functions anyway in the designer, you might experience unexpected rendering behaviors in the designer. These behaviors affect only the functions' visibility and not their effect unless you edit the functions' parameter values, which removes the functions and their effects from your code.
 
-base64ToBinary('<value>')
+`base64ToBinary('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -892,7 +892,7 @@ Return the string version for a base64-encoded string, effectively decoding the 
 
 Azure Logic Apps automatically or implicitly performs base64 encoding and decoding, so you don't have to manually perform these conversions by using the encoding and decoding functions. However, if you use these functions anyway in the designer, you might experience unexpected rendering behaviors in the designer. These behaviors affect only the functions' visibility and not their effect unless you edit the functions' parameter values, which removes the functions and their effects from your code.
 
-base64ToString('<value>')
+`base64ToString('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -916,7 +916,7 @@ And returns this result: "hello"
 
 Return the base64-encoded binary version of a string.
 
-binary('<value>')
+`binary('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -934,9 +934,9 @@ For example, you're using an HTTP action that returns an image or video file. Yo
 
 **\- body**
 
-Return an action's body output at runtime. Shorthand for actions('<actionName>').outputs.body.
+Return an action's body output at runtime. Shorthand for `actions('<actionName>').outputs.body`.
 
-body('<actionName>')
+`body('<actionName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -984,7 +984,7 @@ And returns this result:
 
 Return the Boolean version of a value.
 
-bool(<value>)
+`bool(<value>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1016,9 +1016,9 @@ These examples show the different supported types of input for bool():
 
 Split a string or array into chunks of equal length.
 
-chunk('<collection>', '<length>')
+`chunk('<collection>', '<length>')`
 
-chunk(\[<collection>\], '<length>')
+`chunk([<collection>], '<length>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1083,7 +1083,7 @@ And returns these results:
 
 Combine two or more strings, and return the combined string.
 
-concat('<text1>', '<text2>', ...)
+`concat('<text1>', '<text2>', ...)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1099,8 +1099,8 @@ concat('<text1>', '<text2>', ...)
 
 Azure Logic Apps automatically or implicitly performs base64 encoding and decoding, so you don't have to manually perform these conversions when you use the concat() function with data that needs encoding or decoding:
 
-- concat('data:;base64,',<value>)
-- concat('data:,',encodeUriComponent(<value>))
+- `concat('data:;base64,',<value>)`
+- `concat('data:,',encodeUriComponent(<value>))`
 
 However, if you use this function anyway in the designer, you might experience unexpected rendering behaviors in the designer. These behaviors affect only the function's visibility and not the effect unless you edit the function's parameter values, which removes the function and the effect from your code.
 
@@ -1116,9 +1116,9 @@ And returns this result: "HelloWorld"
 
 Check whether a collection has a specific item. Return true when the item is found, or return false when not found. This function is case-sensitive.
 
-contains('<collection>', '<value>')
+`contains('<collection>', '<value>')`
 
-contains(\[<collection>\], '<value>')
+`contains([<collection>], '<value>')`
 
 Specifically, this function works on these collection types:
 
@@ -1153,7 +1153,7 @@ contains('hello world', 'universe')
 
 Convert a timestamp from Universal Time Coordinated (UTC) to the target time zone.
 
-convertFromUtc('<timestamp>', '<destinationTimeZone>', '<format>'?)
+`convertFromUtc('<timestamp>', '<destinationTimeZone>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1187,7 +1187,7 @@ And returns this result: "Monday, January 1, 2018"
 
 Convert a timestamp from the source time zone to the target time zone.
 
-convertTimeZone('<timestamp>', '<sourceTimeZone>', '<destinationTimeZone>', '<format>'?)
+`convertTimeZone('<timestamp>', '<sourceTimeZone>', '<destinationTimeZone>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1222,7 +1222,7 @@ And returns this result: "Monday, January 1, 2018"
 
 Convert a timestamp from the source time zone to Universal Time Coordinated (UTC).
 
-convertToUtc('<timestamp>', '<sourceTimeZone>', '<format>'?)
+`convertToUtc('<timestamp>', '<sourceTimeZone>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1256,7 +1256,7 @@ And returns this result: "Monday, January 1, 2018"
 
 Return an array from multiple inputs. For single input arrays.
 
-createArray('<object1>', '<object2>', ...)
+`createArray('<object1>', '<object2>', ...)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1282,7 +1282,7 @@ And returns this result: \["h", "e", "l", "l", "o"\]
 
 Return a data uniform resource identifier (URI) for a string.
 
-dataUri('<value>')
+`dataUri('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1306,7 +1306,7 @@ And returns this result: "data:text/plain;charset=utf-8;base64,aGVsbG8="
 
 Return the binary version for a data uniform resource identifier (URI). Use this function rather than decodeDataUri(). Although both functions work the same way, dataUriBinary() is preferred.
 
-dataUriToBinary('<value>')
+`dataUriToBinary('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1327,7 +1327,7 @@ And returns this result:
 
 Return the string version for a data uniform resource identifier (URI).
 
-dataUriToString('<value>')
+`dataUriToString('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1351,7 +1351,7 @@ And returns this result: "hello"
 
 Return the difference between two timestamps as a timespan. This function subtracts startDate from endDate, and returns the result as timestamp in string format.
 
-dateDifference('<startDate>', '<endDate>')
+`dateDifference('<startDate>', '<endDate>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1376,7 +1376,7 @@ And returns this result: "1268.00:00:00"
 
 Return the day of the month from a timestamp.
 
-dayOfMonth('<timestamp>')
+`dayOfMonth('<timestamp>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1400,7 +1400,7 @@ And returns this result: 15
 
 Return the day of the week from a timestamp.
 
-dayOfWeek('<timestamp>')
+`dayOfWeek('<timestamp>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1424,7 +1424,7 @@ And returns this result: 4
 
 Return the day of the year from a timestamp.
 
-dayOfYear('<timestamp>')
+`dayOfYear('<timestamp>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1452,7 +1452,7 @@ Returns a decimal number in a string as a decimal number. You can use this funct
 
 The decimal precision that's discussed in the context for this function and the Azure Logic Apps runtime is the same as the [**.NET decimal precision**](https://learn.microsoft.com/en-us/dotnet/api/system.decimal?view=netframework-4.7.1&preserve-view=true).
 
-decimal('<value>')
+`decimal('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1500,7 +1500,7 @@ Return the binary version for a data uniform resource identifier (URI). Consider
 
 Azure Logic Apps automatically or implicitly performs base64 encoding and decoding, so you don't have to manually perform these conversions by using the encoding and decoding functions. However, if you use these functions anyway in the designer, you might experience unexpected rendering behaviors in the designer. These behaviors affect only the functions' visibility and not their effect unless you edit the functions' parameter values, which removes the functions and their effects from your code.
 
-decodeDataUri('<value>')
+`decodeDataUri('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1526,7 +1526,7 @@ And returns this result:
 
 Return a string that replaces escape characters with decoded versions.
 
-decodeUriComponent('<value>')
+`decodeUriComponent('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1550,7 +1550,7 @@ And returns this result: `"https://contoso.com"`
 
 Return the result from dividing two numbers. To get the remainder result, see mod().
 
-div(<dividend>, <divisor>)
+`div(<dividend>, <divisor>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1589,7 +1589,7 @@ Return a uniform resource identifier (URI) encoded version for a string by repla
 
 Azure Logic Apps automatically or implicitly performs base64 encoding and decoding, so you don't have to manually perform these conversions by using the encoding and decoding functions. However, if you use these functions anyway in the designer, you might experience unexpected rendering behaviors in the designer. These behaviors affect only the functions' visibility and not their effect unless you edit the functions' parameter values, which removes the functions and their effects from your code.
 
-encodeUriComponent('<value>')
+`encodeUriComponent('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1613,9 +1613,9 @@ And returns this result: `"https%3A%2F%2Fcontoso.com"`
 
 Check whether a collection is empty. Return true when the collection is empty, or return false when not empty.
 
-empty('<collection>')
+`empty('<collection>')`
 
-empty(\[<collection>\])
+`empty([<collection>])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1644,7 +1644,7 @@ And returns these results:
 
 Check whether a string ends with a specific substring. Return true when the substring is found, or return false when not found. This function isn't case-sensitive.
 
-endsWith('<text>', '<searchText>')
+`endsWith('<text>', '<searchText>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1677,7 +1677,7 @@ And returns this result: false
 
 Check whether both values, expressions, or objects are equivalent. Return true when both are equivalent, or return false when they're not equivalent.
 
-equals('<object1>', '<object2>')
+`equals('<object1>', '<object2>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1708,9 +1708,9 @@ And returns these results:
 
 Return the first item from a string or array.
 
-first('<collection>')
+`first('<collection>')`
 
-first(\[<collection>\])
+`first([<collection>])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1739,7 +1739,7 @@ And return these results:
 
 Convert a string version for a floating-point number to an actual floating point number. You can use this function only when passing custom parameters to an app, for example, a logic app workflow or Power Automate flow. To convert floating-point strings represented in locale-specific formats, you can optionally specify an RFC 4646 locale code.
 
-float('<value>', '<locale>'?)
+`float('<value>', '<locale>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1772,7 +1772,7 @@ And returns this result: 10000.333
 
 Return a timestamp in the specified format.
 
-formatDateTime('<timestamp>', '<format>'?, '<locale>'?)
+`formatDateTime('<timestamp>', '<format>'?, '<locale>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1804,7 +1804,7 @@ formatDateTime('01/31/2016', 'dddd MMMM d', 'es-es') // Returns 'domingo enero 3
 
 Return an array with values that match a key name in an action's *form-data* or *form-encoded* output.
 
-formDataMultiValues('<actionName>', '<key>')
+`formDataMultiValues('<actionName>', '<key>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1829,7 +1829,7 @@ And returns the subject text in an array, for example: \["Hello world"\]
 
 Return a single value that matches a key name in an action's *form-data* or *form-encoded* output. If the function finds more than one match, the function throws an error.
 
-formDataValue('<actionName>', '<key>')
+`formDataValue('<actionName>', '<key>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1854,13 +1854,13 @@ And returns the subject text as a string, for example: "Hello world"
 
 Return a number as a string that's based on the specified format.
 
-formatNumber(<number>, <format>, <locale>?)
+`formatNumber(<number>, <format>, <locale>?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
 | <*number*\> | Yes | Integer or Double | The value that you want to format. |
-| <*format*\> | Yes | String | A composite format string that specifies the format that you want to use. For the supported numeric format strings, see [Standard numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings), which are supported by number.ToString(<format>, <locale>). |
-| <*locale*\> | No | String | The locale to use as supported by number.ToString(<format>, <locale>). If unspecified, the value is en-us. If *locale* isn't a valid value, an error is generated. |
+| <*format*\> | Yes | String | A composite format string that specifies the format that you want to use. For the supported numeric format strings, see [Standard numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings), which are supported by `number.ToString(<format>, <locale>)`. |
+| <*locale*\> | No | String | The locale to use as supported by `number.ToString(<format>, <locale>)`. If unspecified, the value is en-us. If *locale* isn't a valid value, an error is generated. |
 | | | | |
 
 | **Return value** | **Type** | **Description** |
@@ -1898,7 +1898,7 @@ formatNumber(17.35, 'C2', 'is-is')
 
 Return the current timestamp plus the specified time units.
 
-getFutureTime(<interval>, <timeUnit>, <format>?)
+`getFutureTime(<interval>, <timeUnit>, <format>?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1932,7 +1932,7 @@ And returns this result: "Tuesday, March 6, 2018"
 
 Return the current timestamp minus the specified time units.
 
-getPastTime(<interval>, <timeUnit>, <format>?)
+`getPastTime(<interval>, <timeUnit>, <format>?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1966,9 +1966,9 @@ And returns this result: "Saturday, January 27, 2018"
 
 Check whether the first value is greater than the second value. Return true when the first value is more, or return false when less.
 
-greater(<value>, <compareTo>)
+`greater(<value>, <compareTo>)`
 
-greater('<value>', '<compareTo>')
+`greater('<value>', '<compareTo>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -1993,9 +1993,9 @@ And return these results:
 
 Check whether the first value is greater than or equal to the second value. Return true when the first value is greater or equal, or return false when the first value is less.
 
-greaterOrEquals(<value>, <compareTo>)
+`greaterOrEquals(<value>, <compareTo>)`
 
-greaterOrEquals('<value>', '<compareTo>')
+`greaterOrEquals('<value>', '<compareTo>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2024,7 +2024,7 @@ guid()
 
 Also, you can specify a different format for the GUID other than the default format, "D", which is 32 digits separated by hyphens.
 
-guid('<format>')
+`guid('<format>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2050,7 +2050,7 @@ And returns this result: "(c2ecc88d-88c8-4096-912c-d6f2e2b138ce)"
 
 Check whether an expression is true or false. Based on the result, return a specified value. Parameters are evaluated from left to right.
 
-if(<expression>, <valueIfTrue>, <valueIfFalse>)
+`if(<expression>, <valueIfTrue>, <valueIfFalse>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2069,7 +2069,7 @@ if(equals(1, 1), 'yes', 'no')
 
 Return the starting position or index value for a substring. This function isn't case-sensitive, and indexes start with the number 0.
 
-indexOf('<text>', '<searchText>')
+`indexOf('<text>', '<searchText>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2094,7 +2094,7 @@ And returns this result: 6
 
 Convert the string version for an integer to an actual integer number.
 
-int('<value>')
+`int('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2118,7 +2118,7 @@ And returns this result: 10
 
 Return a boolean indicating whether a string is a floating-point number. By default, this function uses the invariant culture for the floating-point format. To identify floating-point numbers represented in other locale-specific formats, you can optionally specify an RFC 4646 locale code.
 
-isFloat('<string>', '<locale>'?)
+`isFloat('<string>', '<locale>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2150,7 +2150,7 @@ And returns this result: true
 
 Return a boolean that indicates whether a string is an integer.
 
-isInt('<string>')
+`isInt('<string>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2190,7 +2190,7 @@ item().body
 
 Return the current item from each cycle in a for-each loop. Use this function inside the for-each loop.
 
-items('<loopName>')
+`items('<loopName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2212,7 +2212,7 @@ items('myForEachLoopName')
 
 Return the index value for the current iteration inside an Until loop. You can use this function inside nested Until loops.
 
-iterationIndexes('<loopName>')
+`iterationIndexes('<loopName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2380,7 +2380,7 @@ iterationIndexes('Until\_Max\_Increment')
 
 Return the JavaScript Object Notation (JSON) type value, object, or array of objects for a string or XML.
 
-json('<value>')
+`json('<value>')`
 
 json(xml('value'))
 
@@ -2426,7 +2426,7 @@ And returns this result:
 
 This example uses the json() and xml() functions to convert XML that has a single child element in the root element into a JSON object named person for that child element:
 
-json(xml('<?xml version="1.0"?> <root> <person id="1"> <name>Sophia Owen</name> <occupation>Engineer</occupation> </person> </root>'))
+`json(xml('<?xml version="1.0"?> <root> <person id="1"> <name>Sophia Owen</name> <occupation>Engineer</occupation> </person> </root>'))`
 
 And returns this result:
 
@@ -2458,7 +2458,7 @@ And returns this result:
 
 This example uses the json() and xml() functions to convert XML that has multiple child elements in the root element into an array named person that contains JSON objects for those child elements:
 
-json(xml('<?xml version="1.0"?> <root> <person id="1"> <name>Sophia Owen</name> <occupation>Engineer</occupation> </person> <person id="2"> <name>John Doe</name> <occupation>Engineer</occupation> </person> </root>'))
+`json(xml('<?xml version="1.0"?> <root> <person id="1"> <name>Sophia Owen</name> <occupation>Engineer</occupation> </person> <person id="2"> <name>John Doe</name> <occupation>Engineer</occupation> </person> </root>'))`
 
 And returns this result:
 
@@ -2504,9 +2504,9 @@ And returns this result:
 
 Return a collection that has *only* the common items across the specified collections. To appear in the result, an item must appear in all the collections passed to this function. If one or more items have the same name, the last item with that name appears in the result.
 
-intersection(\[<collection1>\], \[<collection2>\], ...)
+`intersection([<collection1>], [<collection2>], ...)`
 
-intersection('<collection1>', '<collection2>', ...)
+`intersection('<collection1>', '<collection2>', ...)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2530,7 +2530,7 @@ And returns an array with *only* these items: \[1, 2\]
 
 Return a string that has all the items from an array and has each character separated by a *delimiter*.
 
-join(\[<collection>\], '<delimiter>')
+`join([<collection>], '<delimiter>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2557,9 +2557,9 @@ And returns this result: "a.b.c"
 
 Return the last item from a collection.
 
-last('<collection>')
+`last('<collection>')`
 
-last(\[<collection>\])
+`last([<collection>])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2583,7 +2583,7 @@ And returns these results:
 
 Return the starting position or index value for the last occurrence of a substring. This function isn't case-sensitive, and indexes start with the number 0.
 
-lastIndexOf('<text>', '<searchText>')
+`lastIndexOf('<text>', '<searchText>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2616,9 +2616,9 @@ lastIndexOf('hello world hello world', '')
 
 Return the number of items in a collection.
 
-length('<collection>')
+`length('<collection>')`
 
-length(\[<collection>\])
+`length([<collection>])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2644,9 +2644,9 @@ And return this result: 4
 
 Check whether the first value is less than the second value. Return true when the first value is less, or return false when the first value is more.
 
-less(<value>, <compareTo>)
+`less(<value>, <compareTo>)`
 
-less('<value>', '<compareTo>')
+`less('<value>', '<compareTo>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2676,9 +2676,9 @@ And return these results:
 
 Check whether the first value is less than or equal to the second value. Return true when the first value is less than or equal, or return false when the first value is more.
 
-lessOrEquals(<value>, <compareTo>)
+`lessOrEquals(<value>, <compareTo>)`
 
-lessOrEquals('<value>', '<compareTo>')
+`lessOrEquals('<value>', '<compareTo>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2727,9 +2727,9 @@ This example shows a sample callback URL that this function might return:
 
 Return the highest value from a list or array with numbers that is inclusive at both ends.
 
-max(<number1>, <number2>, ...)
+`max(<number1>, <number2>, ...)`
 
-max(\[<number1>, <number2>, ...\])
+`max([<number1>, <number2>, ...])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2751,9 +2751,9 @@ And return this result: 3
 
 Return the lowest value from a set of numbers or an array.
 
-min(<number1>, <number2>, ...)
+`min(<number1>, <number2>, ...)`
 
-min(\[<number1>, <number2>, ...\])
+`min([<number1>, <number2>, ...])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2780,7 +2780,7 @@ And return this result: 1
 
 Return the remainder from dividing two numbers.
 
-mod(<dividend>, <divisor>)
+`mod(<dividend>, <divisor>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2818,7 +2818,7 @@ The example returns these results:
 
 Return the product from multiplying two numbers.
 
-mul(<multiplicand1>, <multiplicand2>)
+`mul(<multiplicand1>, <multiplicand2>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2848,7 +2848,7 @@ And return these results:
 
 Return the body for a specific part in an action's output that has multiple parts.
 
-multipartBody('<actionName>', <index>)
+`multipartBody('<actionName>', <index>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2867,7 +2867,7 @@ multipartBody('<actionName>', <index>)
 
 Check whether an expression is false. Return true when the expression is false, or return false when true.
 
-not(<expression>)
+`not(<expression>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2909,7 +2909,7 @@ And return these results:
 
 Return the starting position or index value where the *n*th occurrence of a substring appears in a string.
 
-nthIndexOf('<text>', '<searchText>', <occurrence>)
+`nthIndexOf('<text>', '<searchText>', <occurrence>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2939,7 +2939,7 @@ nthIndexOf('123456789123465789', '6', 4) // Returns \`-1\`.
 
 Check whether at least one expression is true. Return true when at least one expression is true, or return false when all are false.
 
-or(<expression1>, <expression2>, ...)
+`or(<expression1>, <expression2>, ...)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -2981,7 +2981,7 @@ And return these results:
 
 Return an action's outputs at runtime. Use this function, rather than actionOutputs(), which resolves to outputs() in the designer. Although both functions work the same way, outputs() is preferred.
 
-outputs('<actionName>')
+`outputs('<actionName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3067,7 +3067,7 @@ And returns this result:
 
 Return the value for a parameter that is described in your workflow definition.
 
-parameters('<parameterName>')
+`parameters('<parameterName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3099,7 +3099,7 @@ And returns this result: "Sophia Owen"
 
 Return the timestamp from a string that contains a timestamp.
 
-parseDateTime('<timestamp>', '<locale>'?, '<format>'?)
+`parseDateTime('<timestamp>', '<locale>'?, '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3131,7 +3131,7 @@ parseDateTime('10/20/2014 15h', 'en-US', 'MM/dd/yyyy HH\\h') // Returns '2014-10
 
 Return a random integer from a specified range, which is inclusive only at the starting end.
 
-rand(<minValue>, <maxValue>)
+`rand(<minValue>, <maxValue>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3156,7 +3156,7 @@ And returns one of these numbers as the result: 1, 2, 3, or 4
 
 Return an integer array that starts from a specified integer.
 
-range(<startIndex>, <count>)
+`range(<startIndex>, <count>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3181,7 +3181,7 @@ And returns this result: \[1, 2, 3, 4\]
 
 Remove a property from an object and return the updated object. If the property that you try to remove doesn't exist, the function returns the original object.
 
-removeProperty(<object>, '<property>')
+`removeProperty(<object>, '<property>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3196,7 +3196,7 @@ removeProperty(<object>, '<property>')
 
 To remove a child property from an existing property, use this syntax:
 
-removeProperty(<object>\['<parent-property>'\], '<child-property>')
+`removeProperty(<object>['<parent-property>'], '<child-property>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3278,7 +3278,7 @@ Here's the updated JSON object:
 
 Replace a substring with the specified string, and return the result string. This function is case-sensitive.
 
-replace('<text>', '<oldText>', '<newText>')
+`replace('<text>', '<oldText>', '<newText>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3310,7 +3310,7 @@ This function returns information *only* from the first-level actions in the sco
 
 For example, you can use this function to get the results from failed actions so that you can diagnose and handle exceptions.
 
-result('<scopedActionName>')
+`result('<scopedActionName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3510,7 +3510,7 @@ Here's how the example returned array might look where the outer outputs object 
 
 Reverse the order of items in a collection. When you use this function with sort(), you can sort a collection in descending order.
 
-reverse(\[<collection>\])
+`reverse([<collection>])`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3536,7 +3536,7 @@ And returns this array: \[3,2,1,0\]
 
 Set the value for JSON object's property and return the updated object. If the property that you try to set doesn't exist, the property gets added to the object. To add a new property, use the addProperty() function.
 
-setProperty(<object>, '<property>', <value>)
+`setProperty(<object>, '<property>', <value>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3547,7 +3547,7 @@ setProperty(<object>, '<property>', <value>)
 
 To set the child property in a child object, use a nested setProperty() call instead. Otherwise, the function returns only the child object as output.
 
-setProperty(<object>, '<parent-property>', setProperty(<object>\['parentProperty'\], '<child-property>', <value>))
+`setProperty(<object>, '<parent-property>', setProperty(<object>['parentProperty'], '<child-property>', <value>))`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3626,7 +3626,7 @@ Here's the updated JSON object:
 
 Remove items from the front of a collection, and return *all the other* items.
 
-skip(\[<collection>\], <count>)
+`skip([<collection>], <count>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3651,7 +3651,7 @@ And returns this array with the remaining items: \[1,2,3\]
 
 Return a substring by specifying the starting and ending position or value.
 
-slice('<text>', <startIndex>, <endIndex>?)
+`slice('<text>', <startIndex>, <endIndex>?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3689,7 +3689,7 @@ slice('Hello World', 3, 3) // Returns ''.
 
 Sort items in a collection. You can sort the collection objects using any key that contains a simple type.
 
-sort(\[<collection>\], <sortBy>?)
+`sort([<collection>], <sortBy>?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3722,7 +3722,7 @@ And returns this array: \[{ "first": "Elise", "last": "Renee" }, {"first": "Amal
 
 Return an array that contains substrings, separated by commas, based on the specified delimiter character in the original string.
 
-split('<text>', '<delimiter>')
+`split('<text>', '<delimiter>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3755,7 +3755,7 @@ And returns this array as the result: \["a\_b\_c"\]
 
 Return the start of the day for a timestamp.
 
-startOfDay('<timestamp>', '<format>'?)
+`startOfDay('<timestamp>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3780,7 +3780,7 @@ And returns this result: "2018-03-15T00:00:00.0000000Z"
 
 Return the start of the hour for a timestamp.
 
-startOfHour('<timestamp>', '<format>'?)
+`startOfHour('<timestamp>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3805,7 +3805,7 @@ And returns this result: "2018-03-15T13:00:00.0000000Z"
 
 Return the start of the month for a timestamp.
 
-startOfMonth('<timestamp>', '<format>'?)
+`startOfMonth('<timestamp>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3838,7 +3838,7 @@ And returns this result: "2018-03-01"
 
 Check whether a string starts with a specific substring. Return true when the substring is found, or return false when not found. This function isn't case-sensitive.
 
-startsWith('<text>', '<searchText>')
+`startsWith('<text>', '<searchText>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3871,7 +3871,7 @@ And returns this result: false
 
 Return the string version for a value.
 
-string(<value>)
+`string(<value>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3903,7 +3903,7 @@ And returns this result: "{ \\\\"name\\\\": \\\\"Sophie Owen\\\\" }"
 
 Return the result from subtracting the second number from the first number.
 
-sub(<minuend>, <subtrahend>)
+`sub(<minuend>, <subtrahend>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3928,7 +3928,7 @@ And returns this result: 10
 
 Return characters from a string, starting from the specified position, or index. Index values start with the number 0. See also slice().
 
-substring('<text>', <startIndex>, <length>)
+`substring('<text>', <startIndex>, <length>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3958,7 +3958,7 @@ And returns this result: "world"
 
 Subtract a number of time units from a timestamp. See also getPastTime.
 
-subtractFromTime('<timestamp>', <interval>, '<timeUnit>', '<format>'?)
+`subtractFromTime('<timestamp>', <interval>, '<timeUnit>', '<format>'?)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -3995,9 +3995,9 @@ And returns this result using the optional "D" format: "Monday, January, 1, 2018
 
 Return items from the front of a collection.
 
-take('<collection>', <count>)
+`take('<collection>', <count>)`
 
-take(\[<collection>\], <count>)
+`take([<collection>], <count>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4027,7 +4027,7 @@ And return these results:
 
 Returns the number of ticks, which are 100-nanosecond intervals, since January 1, 0001 12:00:00 midnight (or DateTime.Ticks in C#) up to the specified timestamp.
 
-ticks('<timestamp>')
+`ticks('<timestamp>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4043,7 +4043,7 @@ ticks('<timestamp>')
 
 Return a string in lowercase format. If a character in the string doesn't have a lowercase version, that character stays unchanged in the returned string.
 
-toLower('<text>')
+`toLower('<text>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4067,7 +4067,7 @@ And returns this result: "hello world"
 
 Return a string in uppercase format. If a character in the string doesn't have an uppercase version, that character stays unchanged in the returned string.
 
-toUpper('<text>')
+`toUpper('<text>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4118,7 +4118,7 @@ triggerBody()
 
 Return an array with values that match a key name in a trigger's *form-data* or *form-encoded* output.
 
-triggerFormDataMultiValues('<key>')
+`triggerFormDataMultiValues('<key>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4142,7 +4142,7 @@ And returns this array as an example result: `["https://feeds.a.dj.com/rss/RSSMa
 
 Return a string with a single value that matches a key name in a trigger's *form-data* or *form-encoded* output. If the function finds more than one match, the function throws an error.
 
-triggerFormDataValue('<key>')
+`triggerFormDataValue('<key>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4166,7 +4166,7 @@ And returns this string as an example result: `"https://feeds.a.dj.com/rss/RSSMa
 
 Return the body for a specific part in a trigger's output that has multiple parts.
 
-triggerMultipartBody(<index>)
+`triggerMultipartBody(<index>)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4193,7 +4193,7 @@ triggerOutputs()
 
 Remove leading and trailing whitespace from a string, and return the updated string.
 
-trim('<text>')
+`trim('<text>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4219,9 +4219,9 @@ And returns this result: "Hello World"
 
 Return a collection that has *all* the items from the specified collections. To appear in the result, an item can appear in any collection passed to this function. If one or more items have the same name, the last item with that name appears in the result.
 
-union('<collection1>', '<collection2>', ...)
+`union('<collection1>', '<collection2>', ...)`
 
-union(\[<collection1>\], \[<collection2>\], ...)
+`union([<collection1>], [<collection2>], ...)`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4245,7 +4245,7 @@ And returns this result: \[1, 2, 3, 10, 101\]
 
 Return a uniform resource identifier (URI) encoded version for a string by replacing URL-unsafe characters with escape characters. Use this function rather than encodeUriComponent(). Although both functions work the same way, uriComponent() is preferred.
 
-uriComponent('<value>')
+`uriComponent('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4269,7 +4269,7 @@ And returns this result: `"https%3A%2F%2Fcontoso.com"`
 
 Return the binary version for a uniform resource identifier (URI) component.
 
-uriComponentToBinary('<value>')
+`uriComponentToBinary('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4295,7 +4295,7 @@ And returns this result:
 
 Return the string version for a uniform resource identifier (URI) encoded string, effectively decoding the URI-encoded string.
 
-uriComponentToString('<value>')
+`uriComponentToString('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4319,7 +4319,7 @@ And returns this result: `"https://contoso.com"`
 
 Return the host value for a uniform resource identifier (URI).
 
-uriHost('<uri>')
+`uriHost('<uri>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4343,7 +4343,7 @@ And returns this result: `"www.localhost.com"`
 
 Return the path value for a uniform resource identifier (URI).
 
-uriPath('<uri>')
+`uriPath('<uri>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4367,7 +4367,7 @@ And returns this result: "/catalog/shownew.htm"
 
 Return the path and query values for a uniform resource identifier (URI).
 
-uriPathAndQuery('<uri>')
+`uriPathAndQuery('<uri>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4391,7 +4391,7 @@ And returns this result: "/catalog/shownew.htm?date=today"
 
 Return the port value for a uniform resource identifier (URI).
 
-uriPort('<uri>')
+`uriPort('<uri>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4415,7 +4415,7 @@ And returns this result: 8080
 
 Return the query value for a uniform resource identifier (URI).
 
-uriQuery('<uri>')
+`uriQuery('<uri>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4439,7 +4439,7 @@ And returns this result: "?date=today"
 
 Return the scheme value for a uniform resource identifier (URI).
 
-uriScheme('<uri>')
+`uriScheme('<uri>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4463,7 +4463,7 @@ And returns this result: "http"
 
 Return the current timestamp.
 
-utcNow('<format>')
+`utcNow('<format>')`
 
 Optionally, you can specify a different format with the <*format*\> parameter.
 
@@ -4499,7 +4499,7 @@ And returns this result: "Sunday, April 15, 2018"
 
 Return the value for a specified variable.
 
-variables('<variableName>')
+`variables('<variableName>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4525,7 +4525,7 @@ And returns this result: 20
 
 Return all the details about the workflow itself during run time.
 
-workflow().<property>
+`workflow().<property>`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4552,7 +4552,7 @@ For example, you can send custom email notifications from the flow itself that l
 
 Return the XML version for a string that contains a JSON object.
 
-xml('<value>')
+`xml('<value>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4568,11 +4568,11 @@ xml('<value>')
 
 This example converts the string to XML:
 
-xml('<name>Sophia Owen</name>')
+`xml('<name>Sophia Owen</name>')`
 
 And returns this result XML:
 
-<name>Sophia Owen</name>
+`<name>Sophia Owen</name>`
 
 *Example 2*
 
@@ -4582,7 +4582,7 @@ xml(json('{ "name": "Sophia Owen" }'))
 
 And returns this result XML:
 
-<name>Sophia Owen</name>
+`<name>Sophia Owen</name>`
 
 *Example 3*
 
@@ -4606,13 +4606,12 @@ xml(json('{"person": {"name": "Sophia Owen", "city": "Seattle"}}'))
 
 And returns this result XML:
 
+```xml
 <person>
-
   <name>Sophia Owen</name>
-
   <city>Seattle</city>
-
 <person>
+```
 
 **\- xpath**
 
@@ -4622,7 +4621,7 @@ Check XML for nodes or values that match an XPath (XML Path Language) expression
 
 In Consumption and Standard logic apps, all function expressions use the [**.NET XPath library**](https://learn.microsoft.com/en-us/dotnet/api/system.xml.xpath). XPath expressions are compatible with the underlying .NET library and support only the expression that the underlying .NET library supports.
 
-xpath('<xml>', '<xpath>')
+`xpath('<xml>', '<xpath>')`
 
 | **Parameter** | **Required** | **Type** | **Description** |
 | --- | --- | --- | --- |
@@ -4641,39 +4640,29 @@ xpath('<xml>', '<xpath>')
 
 Suppose that you have this 'items' XML string:
 
+```xml
 <?xml version="1.0"?>
-
 <produce>
-
   <item>
-
     <name>Gala</name>
-
     <type>apple</type>
-
     <count>20</count>
-
   </item>
-
   <item>
-
     <name>Honeycrisp</name>
-
     <type>apple</type>
-
     <count>10</count>
-
   </item>
-
 </produce>
+```
 
-This example passes in the XPath expression, '/produce/item/name/text()', to find the nodes that match the <name></name> node in the 'items' XML string, and returns an array with those node values:
+This example passes in the XPath expression, '/produce/item/name/text()', to find the nodes that match the `<name></name>` node in the 'items' XML string, and returns an array with those node values:
 
 xpath(xml(parameters('items')), '/produce/item/name/text()')
 
 The example also uses the parameters() function to get the XML string from 'items' and convert the string to XML format by using the xml() function.
 
-Here's the result array populated with values of the nodes that match <name></name>:
+Here's the result array populated with values of the nodes that match `<name></name>`:
 
 \[ Gala, Honeycrisp \]
 
@@ -4697,31 +4686,21 @@ Here's the result: Honeycrisp
 
 In this example, suppose your items XML string also contains the attributes, expired='true' and expired='false':
 
+```xml
 <?xml version="1.0"?>
-
 <produce>
-
   <item>
-
     <name expired='true'>Gala</name>
-
     <type>apple</type>
-
     <count>20</count>
-
   </item>
-
   <item>
-
     <name expired='false'>Honeycrisp</name>
-
     <type>apple</type>
-
     <count>10</count>
-
   </item>
-
 </produce>
+```
 
 This example passes in the XPath expression, '//name\[@expired\]', to find all the name elements that have the expired attribute:
 
@@ -4733,31 +4712,21 @@ Here's the result: \[ Gala, Honeycrisp \]
 
 In this example, suppose your items XML string contains only this attribute, expired = 'true':
 
+```xml
 <?xml version="1.0"?>
-
 <produce>
-
   <item>
-
     <name expired='true'>Gala</name>
-
     <type>apple</type>
-
     <count>20</count>
-
   </item>
-
   <item>
-
     <name>Honeycrisp</name>
-
     <type>apple</type>
-
     <count>10</count>
-
   </item>
-
 </produce>
+```
 
 This example passes in the XPath expression, '//name\[@expired = 'true'\]', to find all the name elements that have the attribute, expired = 'true':
 
@@ -4772,31 +4741,21 @@ In this example, suppose your items XML string also contains these attributes:
 - expired='true' price='12'
 - expired='false' price='40'
 
+```xml
 <?xml version="1.0"?>
-
 <produce>
-
   <item>
-
     <name expired='true' price='12'>Gala</name>
-
     <type>apple</type>
-
     <count>20</count>
-
   </item>
-
   <item>
-
     <name expired='false' price='40'>Honeycrisp</name>
-
     <type>apple</type>
-
     <count>10</count>
-
   </item>
-
 </produce>
+```
 
 This example passes in the XPath expression, '//name\[@price>35\]', to find all the name elements that have price > 35:
 
@@ -4808,33 +4767,23 @@ Here's the result: Honeycrisp
 
 In this example, suppose your items XML string is the same as in Example 1:
 
+```xml
 <?xml version="1.0"?>
-
 <produce>
-
   <item>
-
     <name>Gala</name>
-
     <type>apple</type>
-
     <count>20</count>
-
   </item>
-
   <item>
-
     <name>Honeycrisp</name>
-
     <type>apple</type>
-
     <count>10</count>
-
   </item>
-
 </produce>
+```
 
-This example finds nodes that match the <count></count> node and adds those node values with the sum() function:
+This example finds nodes that match the `<count></count>` node and adds those node values with the sum() function:
 
 xpath(xml(parameters('items')), 'sum(/produce/item/count)')
 
@@ -4864,7 +4813,7 @@ If you work in code view, escape the double quotation mark (") by using the back
 
 *Example 9*
 
-Following on Example 8, this example uses the XPath expression, 'string(/\*\[name()="file"\]/\*\[name()="location"\])', to find the value in the <location></location> node:
+Following on Example 8, this example uses the XPath expression, 'string(/\*\[name()="file"\]/\*\[name()="location"\])', to find the value in the `<location></location>` node:
 
 xpath(xml(body('Http')), 'string(/\*\[name()="file"\]/\*\[name()="location"\])')
 
