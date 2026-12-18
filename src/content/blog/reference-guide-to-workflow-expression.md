@@ -1542,9 +1542,9 @@ decodeUriComponent('<value>')
 
 This example replaces the escape characters in this string with decoded versions:
 
-decodeUriComponent('https%3A%2F%2Fcontoso.com')
+`decodeUriComponent('https%3A%2F%2Fcontoso.com')`
 
-And returns this result: "https://contoso.com"
+And returns this result: `"https://contoso.com"`
 
 **\- div**
 
@@ -1605,9 +1605,9 @@ encodeUriComponent('<value>')
 
 This example creates a URI-encoded version for this string:
 
-encodeUriComponent('https://contoso.com')
+`encodeUriComponent('https://contoso.com')`
 
-And returns this result: "https%3A%2F%2Fcontoso.com"
+And returns this result: `"https%3A%2F%2Fcontoso.com"`
 
 **\- empty**
 
@@ -4261,9 +4261,9 @@ uriComponent('<value>')
 
 This example creates a URI-encoded version for this string:
 
-uriComponent('https://contoso.com')
+`uriComponent('https://contoso.com')`
 
-And returns this result: "https%3A%2F%2Fcontoso.com"
+And returns this result: `"https%3A%2F%2Fcontoso.com"`
 
 **\- uriComponentToBinary**
 
@@ -4285,7 +4285,7 @@ uriComponentToBinary('<value>')
 
 This example creates the binary version for this URI-encoded string:
 
-uriComponentToBinary('https%3A%2F%2Fcontoso.com')
+`uriComponentToBinary('https%3A%2F%2Fcontoso.com')`
 
 And returns this result:
 
@@ -4311,9 +4311,9 @@ uriComponentToString('<value>')
 
 This example creates the decoded string version for this URI-encoded string:
 
-uriComponentToString('https%3A%2F%2Fcontoso.com')
+`uriComponentToString('https%3A%2F%2Fcontoso.com')`
 
-And returns this result: "https://contoso.com"
+And returns this result: `"https://contoso.com"`
 
 **\- uriHost**
 
@@ -4842,18 +4842,18 @@ Here's the result: 30
 
 *Example 8*
 
-In this example, suppose you have this XML string, which includes the XML document namespace, xmlns="https://contoso.com":
+In this example, suppose you have this XML string, which includes the XML document namespace, `xmlns="https://contoso.com"`:
 
-<?xml version="1.0"?><file xmlns="https://contoso.com"><location>Paris</location></file>
+`<?xml version="1.0"?><file xmlns="https://contoso.com"><location>Paris</location></file>`
 
-These expressions use either XPath expression, /\*\[name()="file"\]/\*\[name()="location"\] or /\*\[local-name()="file" and namespace-uri()="https://contoso.com"\]/\*\[local-name()="location"\], to find nodes that match the <location></location> node. These examples show the syntax that you use in either the designer or in the expression editor:
+These expressions use either XPath expression, `/*[name()="file"]/*[name()="location"]` or `/*[local-name()="file" and namespace-uri()="https://contoso.com"]/*[local-name()="location"]`, to find nodes that match the `<location></location>` node. These examples show the syntax that you use in either the designer or in the expression editor:
 
-- xpath(xml(body('Http')), '/\*\[name()="file"\]/\*\[name()="location"\]')
-- xpath(xml(body('Http')), '/\*\[local-name()="file" and namespace-uri()="https://contoso.com"\]/\*\[local-name()="location"\]')
+- `xpath(xml(body('Http')), '/*[name()="file"]/*[name()="location"]')`
+- `xpath(xml(body('Http')), '/*[local-name()="file" and namespace-uri()="https://contoso.com"]/*[local-name()="location"]')`
 
-Here's the result node that matches the <location></location> node:
+Here's the result node that matches the `<location></location>` node:
 
-<location xmlns="https://contoso.com">Paris</location>
+`<location xmlns="https://contoso.com">Paris</location>`
 
 **Important**
 
