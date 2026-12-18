@@ -1,6 +1,6 @@
 ---
 title: "Power Apps - Patch function"
-description: "Power Apps, a part of the Microsoft Power Platform, empowers users to build custom business applications without the need for extensive coding knowledge. Among its many…"
+description: "The Power Apps Patch function explained, with basic and advanced examples, merging records, As and ThisRecord, and best practices."
 date: 2024-02-18
 category: "Power Apps"
 tags: ["Power Apps","Patch"]

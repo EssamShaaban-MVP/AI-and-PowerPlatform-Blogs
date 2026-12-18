@@ -1,6 +1,6 @@
 ---
 title: "Measuring the business value of Power Platform solutions"
-description: "Measuring business value in Power Platform is a critical aspect of ensuring success and return on investment. Power Platform provides a low-code/no-code platform for building…"
+description: "How to measure the business value of Power Platform solutions: cost savings, risk mitigation, business transformation and a worked scenario."
 date: 2024-03-14
 category: "Power Platform"
 tags: ["Power Platform","Business Value"]

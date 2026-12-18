@@ -1,6 +1,6 @@
 ---
 title: "Power Apps PDF Function: A Step-by-Step Guide"
-description: "In this post, I'll walk you through how I used the PDF function to send a certificate as an email attachment from Power Apps only. I'll share the steps I took and some handy…"
+description: "How I used the Power Apps PDF function to send a certificate as an email attachment from Power Apps alone, with steps, tips and current limitations."
 date: 2025-03-08
 category: "Power Apps"
 tags: ["Power Apps","PDF","Power Fx"]

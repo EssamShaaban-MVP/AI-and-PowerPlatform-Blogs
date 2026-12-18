@@ -1,6 +1,6 @@
 ---
 title: "Power Apps Canvas - Cascading Drop-down Menu"
-description: "When you create dependent (or cascading) drop-down lists, users select an option in a list to filter options in another list. Many organizations create dependent lists to…"
+description: "Create dependent (cascading) drop-down lists in a Power Apps canvas app, where the option picked in one list filters the next."
 date: 2024-04-16
 category: "Power Apps"
 tags: ["Power Apps","Canvas Apps"]

@@ -1,6 +1,6 @@
 ---
 title: "Converting Email Files in a SharePoint Library to PDF (Including Attachments)"
-description: "In one of our recent projects, we faced a challenging requirement: converting around 17,000 email files stored in a SharePoint document library into PDFs. The complexity was…"
+description: "How we converted around 17,000 email files in a SharePoint library to PDF, attachments included, with Power Automate and Encodian."
 date: 2025-08-08
 category: "Power Automate"
 tags: ["Power Automate","SharePoint","PDF"]

@@ -1,6 +1,6 @@
 ---
 title: "Unlocking Business Potential: An Introduction to Microsoft Power Platform"
-description: "In a world where businesses are constantly searching for ways to become more efficient, innovative, and adaptable, Microsoft Power Platform shines as a transformative…"
+description: "An introduction to Microsoft Power Platform: what it is, why organizations choose it, and how to get started."
 date: 2023-10-30
 category: "Power Platform"
 tags: ["Power Platform","Introduction"]

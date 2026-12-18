@@ -1,6 +1,6 @@
 ---
 title: "Reference guide to workflow expression functions in Power Automate and Azure Logic Apps"
-description: "For workflow definitions in Azure Logic Apps and Power Automate, some expressions get their values from runtime actions that might not yet exist when your workflow starts…"
+description: "A reference guide to the workflow expression functions in Power Automate and Azure Logic Apps, including functions whose values come from runtime actions."
 date: 2023-12-30
 category: "Power Automate"
 tags: ["Power Automate","Logic Apps","Expressions"]

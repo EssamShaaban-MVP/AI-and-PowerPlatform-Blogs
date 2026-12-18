@@ -1,6 +1,6 @@
 ---
 title: "Enhancing Customer Service with AI"
-description: "In today’s fast-paced digital world, customer service is a critical aspect of business operations. With the advent of artificial intelligence (AI), companies have the…"
+description: "Use AI to improve customer service: implement the AI Hub complaint response model in Power Apps with AI Builder."
 date: 2024-04-14
 category: "Power Apps"
 tags: ["Power Apps","AI Builder","Customer Service"]

@@ -1,6 +1,6 @@
 ---
 title: "Export and email a Power BI report with Power Automate"
-description: "With Power Automate, you can automate exporting and distributing Power BI reports in different formats and scenarios. In this article, you create your own flow from scratch.…"
+description: "Build a Power Automate flow from scratch that exports a Power BI report and emails it, including how row-level security applies."
 date: 2024-01-20
 category: "Power BI"
 tags: ["Power BI","Power Automate"]

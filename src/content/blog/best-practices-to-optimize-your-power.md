@@ -1,6 +1,6 @@
 ---
 title: "Best practices to optimize your Power Apps development"
-description: "Are you ready to take your Power Apps to the next level? As a passionate developer, I’m excited to share some proven strategies that will enhance your app-building journey.…"
+description: "Proven strategies to optimize Power Apps development, from using collections as a cache and saving them locally to applying themes."
 date: 2024-02-12
 category: "Power Apps"
 tags: ["Power Apps","Best Practices","Performance"]

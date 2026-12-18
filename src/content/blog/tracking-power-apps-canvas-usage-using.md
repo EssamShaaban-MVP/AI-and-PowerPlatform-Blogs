@@ -1,6 +1,6 @@
 ---
 title: "Tracking Power Apps Canvas Usage Using Power FX"
-description: "Monitoring user activity in Power Apps canvas apps can provide valuable insights for improving app performance and user experience. By implementing a custom usage tracking…"
+description: "Track who uses your Power Apps canvas app with a SharePoint list and a few lines of Power Fx in OnStart, step by step, with best practices."
 date: 2025-03-06
 category: "Power Apps"
 tags: ["Power Apps","Power Fx","Canvas Apps"]

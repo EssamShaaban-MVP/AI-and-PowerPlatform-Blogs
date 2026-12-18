@@ -1,6 +1,6 @@
 ---
 title: "Tips and tricks to enhance your Power Automate development experience"
-description: "Flow templates in Microsoft Power Automate are prebuilt or custom templates that allow you to automate tasks or processes between connectors. Here’s how you can use flow…"
+description: "Tips and tricks for Power Automate: flow templates, trigger conditions, renaming actions, run history, parallel branches, concurrency, Peek Code and more."
 date: 2024-02-14
 category: "Power Automate"
 tags: ["Power Automate","Best Practices"]

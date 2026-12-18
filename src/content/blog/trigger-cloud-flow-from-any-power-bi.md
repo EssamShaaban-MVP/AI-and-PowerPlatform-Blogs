@@ -1,6 +1,6 @@
 ---
 title: "Trigger a cloud flow from any Power BI report"
-description: "Empower your end-users to go from insight to action. With the Power Automate visual, end-users can run an automated flow all within a Power BI report. The executed flow can…"
+description: "Let users go from insight to action: run a Power Automate cloud flow from inside any Power BI report with the Power Automate visual."
 date: 2024-02-18
 category: "Power BI"
 tags: ["Power BI","Power Automate"]

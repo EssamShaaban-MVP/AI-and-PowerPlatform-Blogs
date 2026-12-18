@@ -1,6 +1,6 @@
 ---
 title: "Applying Row Number to Gallery Items"
-description: "Creating a row number sequence within a Power Apps gallery is a powerful technique. It ensures consistent numbering even when items are dynamically added or removed. Let’s…"
+description: "Add a row number sequence to a Power Apps gallery that stays consistent even when items are added or removed."
 date: 2024-02-27
 category: "Power Apps"
 tags: ["Power Apps","Gallery"]

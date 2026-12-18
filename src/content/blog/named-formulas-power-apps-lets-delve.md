@@ -1,6 +1,6 @@
 ---
 title: "Named Formulas in Power Apps"
-description: "Let’s delve into the fascinating world of Named Formulas in Power Apps. These powerful constructs allow you to simplify app development, enhance maintainability, and improve…"
+description: "What Named Formulas in Power Apps are and how to use them for calculations, data validation, transformation and conditional formatting."
 date: 2024-02-15
 category: "Power Apps"
 tags: ["Power Apps","Named Formulas","Power Fx"]

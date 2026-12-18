@@ -1,6 +1,6 @@
 ---
 title: "Send mobile notifications from Power Apps app"
-description: "You can send a push notification from one app to another or to the same app. In canvas apps, you can send notifications by using the Power Apps Notification connector."
+description: "Send a push notification from one Power Apps canvas app to another, or to the same app, with the Power Apps Notification connector."
 date: 2024-04-05
 category: "Power Apps"
 tags: ["Power Apps","Notifications","Power Automate"]

@@ -1,6 +1,6 @@
 ---
 title: "Power Apps - Patch, Update and Collect"
-description: "In the realm of programming, versatility is key. Just as there are numerous ways to accomplish tasks in any proficient programming language, Power Apps offers multiple…"
+description: "When to use Patch, Update, UpdateIf, SubmitForm, Collect and Table to create and modify records in Power Apps, with examples."
 date: 2024-02-18
 category: "Power Apps"
 tags: ["Power Apps","Patch","Power Fx"]

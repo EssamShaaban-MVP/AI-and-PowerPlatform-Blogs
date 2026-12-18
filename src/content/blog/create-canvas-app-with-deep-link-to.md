@@ -1,6 +1,6 @@
 ---
 title: "Create a canvas app with deep link to a specific screen"
-description: "A common scenario when building apps is the need to share a \"deep link\" to a specific screen. Deep links are useful when you want to get users straight to a specific screen…"
+description: "Build a canvas app with a deep link that takes users straight to a specific screen, for example from a link shared by email."
 date: 2024-02-15
 category: "Power Apps"
 tags: ["Power Apps","Canvas Apps","Deep Links"]
