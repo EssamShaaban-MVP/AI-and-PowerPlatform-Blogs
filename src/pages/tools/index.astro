@@ -40,7 +40,8 @@ const lab = LAB_AREAS.filter(a => !labFilledCategories.has(a.category));
 >
 <section class="container tl-page-head tl-landing-head tx-head" aria-labelledby="tl-title">
   <Breadcrumbs items={trail} />
-  <h1 id="tl-title">{TOOLS_PAGE.title}</h1>
+  {/* "AI Labs" is highlighted, like the highlighted word in the other page titles and the home section. */}
+  <h1 id="tl-title">{TOOLS_PAGE.title.replace(/AI Labs$/, '')}<span class="gradient-text">AI Labs</span></h1>
   <p>{TOOLS_PAGE.subtitle}</p>
   <ul class="tx-principles" aria-label="About these tools">
     {TOOLS_PAGE.promises.map(x => <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>{x}</li>)}
