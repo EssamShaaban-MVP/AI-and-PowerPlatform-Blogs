@@ -1,7 +1,8 @@
 ---
 // One compact tool card for the Developer Tools & AI Labs page (src/pages/tools/index.astro). Everything comes from the
 // tool registry (src/data/tools.ts), so new tools appear without touching this markup.
-// The card shows only what is needed to choose a tool: icon, category, name, one-line tagline and the "Open tool"
+// The card shows only what is needed to choose a tool: a preview of the tool (cardImage, light and dark, as on the home
+// page's tool cards; the icon stands in when there is none), category, name, one-line tagline and the "Open tool"
 // action. "Show details" reveals the description, what the tool
 // offers, who it is for, its technologies and, when the registry has one, a screenshot. The tools page shows them in a
 // dialog (so cards keep one size); the native <details> is the fallback without JavaScript.
@@ -17,8 +18,11 @@ const fill = (text: string) => text.replace(/\{(\w+)\}/g, (m, k) => (k in counts
 const points = (t.showcase?.capabilities ?? t.highlights ?? []).map(fill);
 const shot = t.showcase?.shot;
 const nameId = `tc-${t.id}`;
+const cover = t.cardImage;
 ---
-<article class="tc" aria-labelledby={nameId}>
+<article class:list={['tc', { 'tc--cover': cover }]} aria-labelledby={nameId}>
+  {/* A CSS background, not an <img>: it is decoration (the name and tagline describe the tool). */}
+  {cover && <span class="tc-cover" aria-hidden="true"><span style={`--tc-l:url('${base}${cover.light}');--tc-d:url('${base}${cover.dark}')`}></span></span>}
   <div class="tc-head">
     <span class="tl-icon" aria-hidden="true"><Icon name={t.icon} /></span>
     <div class="tc-titles">

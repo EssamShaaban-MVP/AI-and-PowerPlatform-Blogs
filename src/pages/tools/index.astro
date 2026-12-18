@@ -93,6 +93,7 @@ const lab = LAB_AREAS.filter(a => !labFilledCategories.has(a.category));
     <ul class="tx-lab">
       {lab.map(a => (
         <li class="tx-lab-card">
+          <span class="tx-lab-mark" aria-hidden="true"><Icon name={a.icon} /></span>
           <span class="tx-lab-ico" aria-hidden="true"><Icon name={a.icon} /></span>
           <h3>{a.category}</h3>
           <p>{a.summary}</p>

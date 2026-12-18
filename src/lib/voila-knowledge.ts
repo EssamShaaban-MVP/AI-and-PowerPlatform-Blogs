@@ -192,7 +192,7 @@ export async function buildKnowledge(): Promise<Knowledge> {
   const about = b.doc({ id: 'page:about', type: 'profile', title: `About ${site.name}`, url: '/about/', description: site.intro, tags: ['profile', 'experience', 'expertise'] });
   b.add(about, 'Profile', '', `${site.name}: ${site.positioning.replace(/\s*·\s*/g, ', ')}. Official title: ${site.role.replace(/\s*•\s*/g, ', ')}.\n${site.headline}\n${site.intro}`);
   b.add(about, 'Professional experience', '', `Public work history (company and dates only; responsibilities are not published on this website):\n${list(experience.map(j => `${j.company}: ${j.start} to ${j.end ?? 'present'}`))}`);
-  b.add(about, 'Expertise', 'expertise', [...areas.map(a => `${a.title}: ${a.summary} Capabilities: ${a.capabilities.map(c => c[0]).join(', ')}.`), `Technologies: ${tech.map(t => t[0]).join(', ')}.`].join('\n\n'));
+  b.add(about, 'Expertise', 'expertise', [...areas.map(a => `${a.title}: ${a.summary} Capabilities: ${a.capabilities.join(', ')}.`), `Technologies: ${tech.map(t => t[0]).join(', ')}.`].join('\n\n'));
 
   // ---- Credentials ----
   const cred = b.doc({ id: 'page:credentials', type: 'credentials', title: 'Credentials and certifications', url: '/credentials/', description: 'Certifications, professional recognitions and achievement badges, each with a verification link.', tags: ['certifications', 'credentials', 'MVP'] });

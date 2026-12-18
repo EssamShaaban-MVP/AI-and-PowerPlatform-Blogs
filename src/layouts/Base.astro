@@ -104,11 +104,11 @@ const verify = site.seo ?? {};
 (function () {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var types = [
-    ['headline', '.eh-copy h1, .ef-copy h2, .page-heading h1, .ab-hero h1, .section-heading h2'],
-    ['text', '.eh-intro, .eh-byline, .ef-copy p, .page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .tech-strip-title, .ab-hero-copy > .eyebrow, .ab-lead, .ab-jobs, .ab-quote, .ab-story-copy > *'],
-    ['badge', '.ab-facts > li, .cx-stat-mvp, .cx-stat-grid > li, .tech-strip li'],
-    ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cx-hl, .cx-year, .cx-card'],
-    ['image', '.eh-visual, .agent-stage'],
+    ['headline', '.eh-copy h1, .ef-copy h2, .page-heading h1, .ab-hero h1, .section-heading h2, .sh h2'],
+    ['text', '.eh-intro, .eh-byline, .ef-copy p, .page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .sh-sub, .ab-hero-copy > .eyebrow, .ab-lead, .ab-jobs, .ab-quote, .ab-story-copy > *'],
+    ['badge', '.ab-facts > li, .cx-stat-mvp, .cx-stat-grid > li'],
+    ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cx-hl, .cx-year, .cx-card, .ab-ms-item, .ab-cm-stat'],
+    ['image', '.eh-visual, .agent-stage, .ab-cm-photo'],
     ['block', '.eh-actions, .ef-copy .ed-btn, .blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cert-disclaimer, .cx-head, .cx-group-head']
   ];
   var all = types.map(function (t) { return t[1]; }).join(', ');
@@ -174,7 +174,7 @@ const verify = site.seo ?? {};
 // Liquid glass (src/styles/glass.css): move each glass surface's highlight to the pointer, and back when it leaves.
 // Mouse and pen only; nothing runs on touch screens.
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const GLASS = '.lg-btn, .lg-card, .button, .ed-btn, .bcard, .info-card, .cx-card, .cx-hl, .cx-stats, .ab-facts, .pp-card, .project-card, .tc, .expertise-card, .nl-card';
+  const GLASS = '.lg-btn, .lg-card, .button, .ed-btn, .bcard, .info-card, .cx-card, .cx-hl, .cx-stats, .ab-facts, .pp-card, .project-card, .tc, .expertise-card, .nl-card, .eng-form, .eng-consent, .tx-lab-card, .pp-facts, .pp-final, .ab-quote, .ag-goals, .recognition-banner';
   const glass = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(GLASS) : null);
   document.addEventListener('pointermove', e => {
     const el = glass(e.target);

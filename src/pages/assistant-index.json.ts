@@ -48,7 +48,7 @@ export async function GET() {
       url: url(`/blog/${p.id}/`),
     })),
     pages: pages.filter(p => !p.soon).map(p => ({ name: p.name, url: url(p.path), summary: p.summary, keywords: [...p.keywords] })),
-    expertise: areas.map(a => ({ title: a.title, summary: a.summary, items: a.capabilities.map(c => c[0]) })),
+    expertise: areas.map(a => ({ title: a.title, summary: a.summary, items: a.capabilities })),
     technologies: tech.map(t => t[0]),
     projects: projects.map(p => ({ title: p.title, type: p.type, description: p.description, tags: [...p.tags] })),
     certifications: certifications.map(c => ({ code: c.code!, title: c.name, prefix: '', issuer: c.issuer, level: c.level ?? '', status: c.status, earned: c.issued, expires: c.expires ?? null, retired: c.retired ?? null })),

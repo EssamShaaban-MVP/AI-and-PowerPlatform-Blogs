@@ -1,25 +1,71 @@
 ---
-// "How I work" timeline. Step wording is a draft — edit freely.
-import SectionHeading from './SectionHeading.astro';
+// About "How I work": five delivery steps as glass cards on a glowing line, each with its icon on a lit node and a
+// step number; the last step (Evolve) is lit. On narrow screens the line runs down the left. Step wording: edit freely.
+import StackHeading from './StackHeading.astro';
 import Icon from './Icon.astro';
 const steps = [
-  { icon: 'discover', title: 'Discover', text: 'Clarify the business problem, users, data and constraints before choosing technology.' },
-  { icon: 'design', title: 'Design', text: 'Shape the architecture, security model and user experience together.' },
-  { icon: 'build', title: 'Build', text: 'Deliver iteratively with Power Platform, Azure and Microsoft AI services.' },
-  { icon: 'govern', title: 'Govern', text: 'Build in ALM, identity, data protection and responsible-AI guardrails.' },
-  { icon: 'evolve', title: 'Evolve', text: 'Measure, improve, and share what I learn with the Microsoft community.' },
+  { icon: 'discover', title: 'Discover', text: 'Start with the problem, not the product: who uses it, what data it needs and which constraints apply.' },
+  { icon: 'design', title: 'Design', text: 'Shape the architecture, security model and user experience together, and choose low-code or pro-code deliberately.' },
+  { icon: 'build', title: 'Build', text: 'Deliver in small, testable increments with Power Platform, Azure and Microsoft AI services.' },
+  { icon: 'govern', title: 'Govern', text: 'Build in ALM, identity, data protection and responsible-AI guardrails from day one, not at the end.' },
+  { icon: 'evolve', title: 'Evolve', text: 'Measure adoption and value, keep improving, and share what I learn with the community.' },
 ];
 ---
-<section class="section" id="process"><div class="container">
-  <SectionHeading title="From idea to dependable solution." subtitle="A practical delivery approach that keeps security, governance and people in the loop." />
-  <ol class="process">
+<section class="section pt" id="process" aria-labelledby="process-title"><div class="container">
+  <StackHeading id="process-title" title="How I turn ideas into lasting value." accent="lasting value"
+    subtitle="Five steps I follow on every project, so security, governance and the people who will use the solution stay part of it from the first conversation to long after go-live." />
+  <ol class="pt-steps">
     {steps.map((s, i) => (
-      <li class="process-step">
-        <span class="process-icon"><Icon name={s.icon} /></span>
-        <span class="process-num">{String(i + 1).padStart(2, '0')}</span>
-        <h3>{s.title}</h3>
-        <p>{s.text}</p>
+      <li class="process-step pt-step">
+        <span class="pt-node" aria-hidden="true"><Icon name={s.icon} /></span>
+        <div class="pt-card">
+          <span class="pt-num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
       </li>
     ))}
   </ol>
 </div></section>
+
+<style>
+  .pt-steps{--node:56px;position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  /* the line through the nodes, brighter towards the last step, with a soft light travelling along it */
+  .pt-steps:before,.pt-steps:after{content:"";position:absolute;top:calc(var(--node) / 2 - 1px);height:2px;border-radius:2px;pointer-events:none}
+  .pt-steps:before{left:calc(10% - 8px);right:calc(10% - 8px);background:linear-gradient(90deg,color-mix(in srgb,var(--ed-accent) 25%,transparent),color-mix(in srgb,var(--ed-accent) 85%,transparent))}
+  .pt-steps:after{left:10%;width:110px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ed-accent) 45%,#fff),transparent);filter:drop-shadow(0 0 6px var(--ed-accent));animation:pt-run 6s cubic-bezier(.45,0,.55,1) infinite}
+  @keyframes pt-run{0%{left:10%;opacity:0}12%{opacity:1}85%{opacity:1}100%{left:calc(90% - 110px);opacity:0}}
+
+  .pt-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .pt-node{position:relative;z-index:1;display:grid;place-items:center;width:var(--node);height:var(--node);border-radius:50%;color:var(--ed-accent);
+    background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ed-accent) 22%,var(--ed-card)),var(--ed-card));
+    box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 45%,transparent),0 0 0 7px var(--ed-bg),0 0 24px -4px color-mix(in srgb,var(--ed-accent) 60%,transparent);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+  .pt-node :global(svg){width:24px;height:24px}
+  .pt-step:last-child .pt-node{color:var(--ed-btn-ink);background:linear-gradient(180deg,color-mix(in srgb,var(--ed-accent) 55%,#fff),var(--ed-accent));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 7px var(--ed-bg),0 0 30px color-mix(in srgb,var(--ed-accent) 70%,transparent)}
+  .pt-step:hover .pt-node{transform:translateY(-4px) scale(1.06)}
+
+  /* the card: the home page's glass (rims, frosted fill) */
+  .pt-card{position:relative;flex:1;width:100%;box-sizing:border-box;padding:22px 20px 22px;border-radius:20px;
+    background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--ed-card) 72%,transparent);
+    box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),var(--lg-drop);
+    -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+  .pt-step:hover .pt-card{transform:translateY(-4px);box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 50%,transparent),var(--lg-drop)}
+  .pt-num{display:block;margin-bottom:10px;font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.12em;color:color-mix(in srgb,var(--ed-accent) 75%,var(--ed-ink))}
+  .pt-card h3{margin:0 0 8px;font:700 20px/1.2 var(--font-display);letter-spacing:-.02em;color:var(--ed-ink)}
+  .pt-card p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ed-ink-2)}
+
+  @media(max-width:1000px){
+    .pt-steps{grid-template-columns:1fr;gap:14px}
+    .pt-steps:before{left:calc(var(--node) / 2 - 1px);right:auto;top:28px;bottom:28px;width:2px;height:auto;background:linear-gradient(180deg,color-mix(in srgb,var(--ed-accent) 25%,transparent),color-mix(in srgb,var(--ed-accent) 85%,transparent))}
+    .pt-steps:after{display:none}
+    .pt-step{flex-direction:row;align-items:flex-start}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .pt-steps:after{display:none}
+    .pt-node,.pt-card{transition:none}
+    .pt-step:hover .pt-node,.pt-step:hover .pt-card{transform:none}
+  }
+  @media(forced-colors:active){.pt-steps:before,.pt-steps:after{display:none}.pt-card{border:1px solid CanvasText}}
+</style>

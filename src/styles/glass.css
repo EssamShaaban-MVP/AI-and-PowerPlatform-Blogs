@@ -155,7 +155,97 @@ a.lg-card:hover:after{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 
   box-shadow:inset 0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(14,31,54,.08)}
 :root[data-theme="light"] .header-bar.is-scrolled{box-shadow:inset 0 -1px 0 rgba(255,255,255,.9),0 1px 0 rgba(14,31,54,.08),0 6px 24px -18px #0e1f3640}
 
+/* ---- Secondary controls and panels on the other pages: the home page's glass, applied to their own classes ----
+   Each component keeps its layout, size and text colours; only the surface changes. ":root:not(#_)" is always true:
+   it lifts these rules above the page stylesheets and their light-theme overrides (":root[data-theme] .x"), so the
+   glass wins in both themes without editing those files. */
+@property --lg-beam{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* Clear glass pills: article filters and pages, view switch, privacy buttons, explorer and ecosystem controls. */
+:root:not(#_) :is(.filter-button,.pg-btn,.view-toggle,.eng-btn-sm,.ag-copy,.ag-filter-toggle,.ag-ctl,.ag-howto-ok,.cmp-btn,.ag-tab,.ag-goal-go,.tx-tabs button,.tx-btns button){
+  border-color:transparent;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%),var(--lg-clear);
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  transition:box-shadow .25s,color .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+:root:not(#_) .ag-goal-go{border-radius:12px}
+:root:not(#_) :is(.filter-button,.pg-btn,.eng-btn-sm,.ag-copy,.ag-filter-toggle,.ag-ctl,.ag-howto-ok,.cmp-btn,.ag-tab,.ag-goal-go,.tx-tabs button,.tx-btns button):is(:hover,:focus-visible):not(:disabled){
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 60%,transparent),
+             0 10px 22px -14px color-mix(in srgb,var(--ed-accent) 70%,transparent)}
+:root:not(#_) :is(.filter-button,.pg-btn,.eng-btn-sm,.ag-copy,.ag-filter-toggle,.ag-ctl,.ag-howto-ok,.cmp-btn):hover:not(:disabled){transform:translateY(-1px)}
+/* Selected and main: the blue glass of the home page's main button. */
+:root:not(#_) :is(.filter-button.active,.pg-btn.active,.view-btn.active,.ag-tab[aria-selected="true"],.tx-tabs button[aria-pressed="true"],.ag-ctl-main){
+  border-color:transparent;color:var(--ed-btn-ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--ed-btn-bg) 92%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 24px -14px var(--ed-btn-bg)}
+:root:not(#_) :is(.view-btn.active svg,.ag-ctl-main .ag-ctl-svg){color:currentColor}
+:root:not(#_) .ag-tab[aria-selected="true"] .ag-tab-n{background:rgba(255,255,255,.35);color:var(--ed-btn-ink)}
+/* Select boxes: a glass field; the arrow image stays. */
+:root:not(#_) .cmp-select{border-color:transparent;background-color:color-mix(in srgb,var(--ed-card) 72%,transparent);
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+:root:not(#_) .cmp-select:is(:hover,:focus-visible){box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1.5px color-mix(in srgb,var(--ed-accent) 65%,transparent)}
+
+/* Frosted glass panels (the highlight follows the pointer; see GLASS in Base.astro). Rims are inset shadows, so the
+   panels' own :before/:after details (timeline connectors, accent bars) stay as they are. */
+:root:not(#_) :is(.eng-form,.eng-consent,.tx-lab-card,.pp-facts,.pp-final,.ab-quote,.nl-result,.ag-goals,.recognition-banner){
+  border-color:transparent;border-style:solid;
+  background:radial-gradient(340px circle at var(--lg-x) var(--lg-y),var(--lg-spec-card),transparent 62%),
+             linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--ed-card) 74%,transparent);
+  box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),inset 0 -24px 36px -30px var(--lg-glow),var(--lg-drop);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  transition:box-shadow .3s,--lg-x .3s,--lg-y .3s}
+:root:not(#_) :is(.eng-form,.eng-consent,.pp-final,.ab-quote){border-radius:20px}
+:root:not(#_) .recognition-banner{border-radius:24px}
+:root:not(#_) .recognition-banner :is(.mvp-facts,.mvp-facts div){border-color:var(--lg-edge)}
+:root:not(#_) .recognition-banner .mvp-facts div{background:color-mix(in srgb,var(--ed-bg) 40%,transparent)}
+/* In the light theme the MVP panel stays a dark badge panel (its text is light): dark navy glass. */
+:root[data-theme="light"]:not(#_) .recognition-banner{
+  background:radial-gradient(340px circle at var(--lg-x) var(--lg-y),rgba(255,255,255,.08),transparent 62%),
+             linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),linear-gradient(100deg,#142c48f0,#17243bf0 60%,#192147f0);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 0 1px #4cb8ff73,0 18px 40px -22px rgba(14,31,54,.5)}
+:root[data-theme="light"]:not(#_) .recognition-banner :is(.mvp-facts,.mvp-facts div){border-color:rgba(255,255,255,.12)}
+:root[data-theme="light"]:not(#_) .recognition-banner .mvp-facts div{background:#0b1a3166}
+:root:not(#_) .recognition-banner{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 45%,transparent),var(--lg-drop)}
+:root:not(#_) .nl-result[data-kind="ok"]{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px #3ecf8e80,var(--lg-drop)}
+:root:not(#_) .nl-result[data-kind="error"]{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px var(--nl-err,#ff8a9b),var(--lg-drop)}
+/* The architecture diagram keeps its solid canvas; only the frame turns to glass. */
+:root:not(#_) .tx-shell{border-color:transparent;box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px var(--lg-edge),var(--lg-drop)}
+/* Comment form fields: soft glass wells with a blue ring on focus. */
+:root:not(#_) .eng-field :is(input,textarea){border-color:transparent;border-radius:14px;background:color-mix(in srgb,var(--ed-bg) 62%,transparent);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px var(--lg-edge);transition:box-shadow .25s}
+:root:not(#_) .eng-field :is(input,textarea):focus{outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1.5px color-mix(in srgb,var(--ed-accent) 75%,transparent),0 0 0 4px color-mix(in srgb,var(--ed-accent) 16%,transparent)}
+/* MVP panel on Credentials: keeps its blue tint, gains the glass edge. */
+:root:not(#_) .cx-stat-mvp{border-color:transparent;box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px color-mix(in srgb,#38a8ff 45%,transparent),var(--lg-drop);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+
+/* Article callouts: tinted glass with the colour bar on the left (amber = warning, blue = tip). */
+:root:not(#_) .article-prose .article-callout{--co:#f5b94a;border:0;border-radius:16px;padding-left:24px;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--co) 10%,color-mix(in srgb,var(--ed-card) 70%,transparent));
+  box-shadow:inset 4px 0 0 var(--co),inset 0 1px 0 var(--lg-rim-top),inset 0 0 0 1px color-mix(in srgb,var(--co) 32%,transparent),var(--lg-drop);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+:root:not(#_) .article-prose .article-callout-tip{--co:#4cb8ff}
+:root[data-theme="light"]:not(#_) .article-prose .article-callout{--co:#d99a12}
+:root[data-theme="light"]:not(#_) .article-prose .article-callout-tip{--co:#1d7fd6}
+
+/* "In the Lab" areas on /tools/: grey, disabled-looking glass like the home page's "Soon" cards. */
+:root:not(#_) .tx-lab-card{--lg-alpha:45%;filter:grayscale(1);color:color-mix(in srgb,var(--ed-ink) 50%,var(--ed-bg))}
+:root:not(#_) .tx-lab-card h3{color:color-mix(in srgb,var(--ed-ink) 60%,var(--ed-bg))}
+
+/* A light beam round the edge of the available tools on /tools/ and the "open in the explorer" panel on each pattern
+   page, as on the home page's available tool cards. */
+:root:not(#_) .pp-final{position:relative}
+:root:not(#_) :is(.tc,.pp-final):before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--lg-beam),transparent 0 62%,color-mix(in srgb,var(--ed-accent) 70%,transparent) 76%,#c4b5fd 84%,transparent 92%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:lg-beam 8s linear infinite}
+:root:not(#_) li:nth-child(2n)>.tc:before{animation-delay:-4s}
+@keyframes lg-beam{to{--lg-beam:360deg}}
+
 @media(prefers-reduced-motion:reduce){
+  :root:not(#_) :is(.tc,.pp-final):before{animation:none;--lg-beam:200deg}
+  :root:not(#_) :is(.filter-button,.pg-btn,.eng-btn-sm,.ag-copy,.ag-filter-toggle,.ag-ctl,.ag-howto-ok,.cmp-btn):hover{transform:none}
   .lg-btn.lg-btn,.lg-card,.lg-card:after{transition:none}
   .lg-btn.lg-btn:hover,.lg-btn.lg-btn:active{transform:none}
   :is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn){transition:none}
@@ -163,6 +253,7 @@ a.lg-card:hover:after{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 
 }
 /* Windows high contrast: drop the effects, keep a plain outline. */
 @media(forced-colors:active){
+  :root:not(#_) :is(.tc,.pp-final):before{content:none}
   .lg-btn.lg-btn,.lg-card{background:Canvas;border:1px solid CanvasText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   :root .header-bar{border-bottom:1px solid CanvasText}
   .lg-btn.lg-btn--tint{background:ButtonText;color:ButtonFace}

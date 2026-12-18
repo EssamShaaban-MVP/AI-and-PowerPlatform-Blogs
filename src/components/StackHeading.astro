@@ -1,0 +1,23 @@
+---
+// A section heading with the subtitle stacked under the title: a display-size title with one phrase lit in the accent
+// colour (.lit, pages.css), then the subtitle. Used on the About page ("How I work", tools). `accent` must appear in
+// `title`; it is the part drawn in the gradient.
+interface Props { id: string; title: string; accent?: string; subtitle: string }
+const { id, title, accent, subtitle } = Astro.props;
+const at = accent ? title.indexOf(accent) : -1;
+const [before, lit, after] = at < 0 ? [title, '', ''] : [title.slice(0, at), accent!, title.slice(at + accent!.length)];
+---
+<header class="sh">
+  <h2 id={id}>{before}{lit && <span class="lit">{lit}</span>}{after}</h2>
+  <p class="sh-sub">{subtitle}</p>
+</header>
+
+<style>
+  .sh{max-width:820px;margin:0 0 clamp(34px,4vw,48px)}
+  .sh h2{margin:0;font:700 clamp(34px,4vw,56px)/1.08 var(--font-display);letter-spacing:-.03em;color:var(--ed-ink);text-wrap:balance}
+
+  .sh-sub{margin:18px 0 0;max-width:40em;font-size:17.5px;line-height:1.65;color:var(--ed-ink-2);text-wrap:pretty}
+
+
+  @media (max-width:560px){.sh-sub{font-size:16px}}
+</style>

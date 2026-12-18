@@ -1,79 +1,115 @@
 ---
-// Full expertise cards (illustration, capabilities) and the technology strip. Used on the About page (#expertise).
-import { areas, tech } from '../data/expertise';
+// "Tools of experience" on the About page (#expertise). Two full-width rows of tool cards drifting in opposite
+// directions with faded edges, in the same liquid glass as the home page's "Certified, recognized, still learning"
+// rows. Each card is lit in its own tool's colours: a soft halo behind the icon and a faint wash across the card, both
+// made from the official icon itself. Hovering a card lifts it and runs a light beam round its edge; hovering a row
+// pauses it. With reduced motion the rows stand still and scroll sideways instead.
+import { tools } from '../data/expertise';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const logo = (name: string) => `${base}/logos/${name}.svg`;
+const src = (name: string) => `${base}/${name.includes('/') ? name : `logos/${name}`}${/\.\w+$/.test(name) ? '' : '.svg'}`;
+// Single-colour marks, drawn black on a white plate with no colour glow. true = the file is white and is inverted.
+const MONO = new Map([['mcp', true], ['tech-icons/github-copilot', false]]);
+
+type Tool = { name: string; icon: string; what: string; mono: boolean; invert: boolean };
+const all: Tool[] = tools.map(([name, icon, what]) => ({ name, icon: src(icon), what, mono: MONO.has(icon), invert: MONO.get(icon) === true }));
+const half = Math.ceil(all.length / 2);
+// Each half of a track holds the row enough times to be wider than any screen, so the loop never shows a gap.
+const CARD = 288; // card width + gap
+const rows = [all.slice(0, half), all.slice(half)].map((cards, r) => {
+  const reps = Math.max(1, Math.ceil(2400 / (cards.length * CARD)));
+  return { cards, reps, dur: Math.round((cards.length * reps * CARD) / 40), rev: r === 1 };
+});
 ---
-<div class="xp-wrap">
-  <div class="xp-grid">
-    {areas.map(a => (
-      <article class="expertise-card xp-card">
-        <div class="xp-illus" aria-hidden="true">
-          {a.logo === 'foundry' && (
-            <svg viewBox="0 0 320 150">
-              <rect class="il-panel" x="10" y="44" width="92" height="62" rx="10"/>
-              <text class="il-cap" x="22" y="62">Prompt</text>
-              <rect class="il-line" x="22" y="72" width="64" height="5" rx="2.5"/><rect class="il-line" x="22" y="83" width="48" height="5" rx="2.5"/><rect class="il-line" x="22" y="94" width="56" height="5" rx="2.5"/>
-              <path class="il-wire" d="M102 75 C122 75 124 75 140 75"/>
-              <circle class="il-hub" cx="160" cy="75" r="24"/>
-              <path class="il-spark" d="M160 62l3.5 8.8 8.8 3.5-8.8 3.5L160 86.6l-3.5-8.8-8.8-3.5 8.8-3.5z"/>
-              <text class="il-cap il-c" x="160" y="114">Agent</text>
-              <path class="il-wire" d="M184 66 C205 40 214 34 228 34"/><path class="il-wire" d="M184 75 C205 75 214 75 228 75"/><path class="il-wire" d="M184 84 C205 110 214 116 228 116"/>
-              <rect class="il-pill" x="228" y="22" width="82" height="24" rx="12"/><text class="il-pt" x="269" y="38">MCP tools</text>
-              <rect class="il-pill" x="228" y="63" width="82" height="24" rx="12"/><text class="il-pt" x="269" y="79">Grounding</text>
-              <rect class="il-pill il-pill-ok" x="228" y="104" width="82" height="24" rx="12"/><text class="il-pt" x="269" y="120">Action</text>
-            </svg>
-          )}
-          {a.logo === 'power-platform' && (
-            <svg viewBox="0 0 320 150">
-              <rect class="il-panel" x="24" y="10" width="112" height="132" rx="12"/>
-              <rect class="il-bar" x="24" y="10" width="112" height="22" rx="12"/><rect class="il-bar" x="24" y="22" width="112" height="10"/>
-              <text class="il-cap" x="36" y="25">Request</text>
-              <rect class="il-field" x="36" y="42" width="88" height="14" rx="4"/><rect class="il-field" x="36" y="62" width="88" height="14" rx="4"/>
-              <rect class="il-chip-ok" x="36" y="86" width="56" height="16" rx="8"/><text class="il-ct" x="64" y="97">Approved</text>
-              <rect class="il-chip-wait" x="36" y="108" width="56" height="16" rx="8"/><text class="il-ct" x="64" y="119">Pending</text>
-              <path class="il-wire il-flow" d="M136 76 C170 76 176 76 196 76"/>
-              <circle class="il-node" cx="206" cy="76" r="10"/><path class="il-arrow" d="M202 72l6 4-6 4"/>
-              <path class="il-wire il-flow" d="M216 76 C228 76 230 76 238 76"/>
-              <rect class="il-panel" x="238" y="40" width="72" height="72" rx="10"/>
-              <rect class="il-grid" x="248" y="52" width="52" height="10" rx="2"/><rect class="il-grid" x="248" y="68" width="52" height="10" rx="2"/><rect class="il-grid" x="248" y="84" width="52" height="10" rx="2"/>
-              <text class="il-cap il-c" x="274" y="128">Dataverse</text>
-            </svg>
-          )}
-          {a.logo === 'azure' && (
-            <svg viewBox="0 0 320 150">
-              <path class="il-wire" d="M160 75 L70 34"/><path class="il-wire" d="M160 75 L70 116"/><path class="il-wire" d="M160 75 L250 34"/><path class="il-wire" d="M160 75 L250 116"/>
-              <polygon class="il-hub" points="160,47 184,61 184,89 160,103 136,89 136,61"/>
-              <text class="il-pt il-strong" x="160" y="79">API</text>
-              <path class="il-shield" d="M160 112l9 3.5v6c0 5.5-4 9.5-9 11-5-1.5-9-5.5-9-11v-6z"/>
-              <text class="il-cap il-c" x="160" y="146">Entra ID</text>
-              <rect class="il-pill" x="14" y="22" width="92" height="24" rx="12"/><text class="il-pt" x="60" y="38">Logic Apps</text>
-              <rect class="il-pill" x="14" y="104" width="92" height="24" rx="12"/><text class="il-pt" x="60" y="120">Functions</text>
-              <rect class="il-pill" x="214" y="22" width="92" height="24" rx="12"/><text class="il-pt" x="260" y="38">Azure SQL</text>
-              <rect class="il-pill" x="214" y="104" width="92" height="24" rx="12"/><text class="il-pt" x="260" y="120">Databricks</text>
-            </svg>
-          )}
-        </div>
-        <div class="xp-head">
-          <span class="xp-main-logo"><img src={logo(a.logo)} alt="" width="40" height="40" loading="lazy" /></span>
-          <div><h3>{a.title}</h3></div>
-        </div>
-        <p class="xp-summary">{a.summary}</p>
-        <ul class="xp-list">
-          {a.capabilities.map(([name, logos]) => (
-            <li>
-              <span class="xp-sub-logos">{logos.map(l => <img src={logo(l)} alt="" width="26" height="26" loading="lazy" />)}</span>
-              <span>{name}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
-    ))}
-  </div>
-  <div class="tech-strip">
-    <p class="tech-strip-title">Platforms &amp; technology I work with</p>
-    <ul>
-      {tech.map(([name, l]) => <li><img src={logo(l)} alt="" width="28" height="28" loading="lazy" /><span>{name}</span></li>)}
-    </ul>
-  </div>
+<div class="tx">
+  {rows.map((row, r) => (
+    <div class:list={['tx-row', { 'tx-row--rev': row.rev }]} style={`--dur:${row.dur}s`}>
+      <div class="tx-track">
+        {Array.from({ length: row.reps * 2 }, (_, copy) => (
+          <ul class="tx-set" aria-label={copy === 0 ? (r === 0 ? 'Tools I work with' : 'More tools I work with') : undefined} aria-hidden={copy > 0 ? 'true' : undefined}>
+            {row.cards.map(t => (
+              <li class:list={['tx-card lg-card', { 'is-mono': t.mono, 'is-invert': t.invert }]}>
+                {!t.mono && <img class="tx-wash" src={t.icon} alt="" width="34" height="34" loading="lazy" decoding="async" />}
+                <span class="tx-plate">
+                  {!t.mono && <img class="tx-glow" src={t.icon} alt="" width="34" height="34" loading="lazy" decoding="async" />}
+                  <img class="tx-icon" src={t.icon} alt="" width="34" height="34" loading="lazy" decoding="async" />
+                </span>
+                <span class="tx-t">{t.name}</span>
+                <span class="tx-s">{t.what}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  ))}
 </div>
+
+<style>
+  .tx{display:grid;gap:16px;margin-inline:calc(50% - 50vw);padding-block:6px 10px}
+  .tx-row{overflow:hidden;padding-block:8px;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+  .tx-track{display:flex;width:max-content;animation:tx-move var(--dur,80s) linear infinite}
+  .tx-row--rev .tx-track{animation-direction:reverse}
+  .tx-row:hover .tx-track{animation-play-state:paused}
+  @keyframes tx-move{to{transform:translateX(-50%)}}
+  .tx-set{display:flex;gap:16px;margin:0;padding:0 16px 0 0;list-style:none}
+
+  /* card: home-page glass (lg-card, glass.css) with the icon on a lit plate beside its name */
+  .tx-card{display:grid;grid-template-columns:62px 1fr;column-gap:16px;row-gap:3px;align-content:center;box-sizing:border-box;
+    width:272px;min-height:106px;padding:18px 18px 18px 16px;border-radius:20px;overflow:hidden;isolation:isolate;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1),--lg-x .3s,--lg-y .3s}
+  .tx-card > *{position:relative;z-index:1}
+
+  /* the card's own colours: its icon, blurred far out, washes across the left of the card */
+  .tx-card > .tx-wash{position:absolute;z-index:0;left:-34px;top:50%;width:150px;height:150px;margin-top:-75px;object-fit:contain;
+    filter:blur(38px) saturate(1.8);opacity:.2;pointer-events:none;transition:opacity .4s}
+
+  .tx-plate{grid-row:span 2;display:grid;place-items:center;width:62px;height:62px;border-radius:19px;
+    background:color-mix(in srgb,var(--ed-bg,#080e1b) 50%,transparent);
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--ed-ink,#fff) 9%,transparent)}
+  .tx-plate img{grid-area:1/1;object-fit:contain}
+  .tx-icon{position:relative;width:36px;height:36px;filter:drop-shadow(0 4px 8px #00000059);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .tx-glow{width:60px;height:60px;filter:blur(16px) saturate(1.7);opacity:.55;transition:opacity .4s}
+  .tx-t{align-self:end;font:650 15px/1.3 var(--font-display);letter-spacing:-.01em;color:var(--ed-ink)}
+  .tx-s{align-self:start;font-size:12.5px;line-height:1.4;color:var(--ed-ink-2)}
+
+  /* hover: the card lifts, its colours brighten and a beam of light runs round the edge */
+  .tx-card:before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;
+    background:conic-gradient(from var(--lg-beam),transparent 0 60%,color-mix(in srgb,var(--ed-accent) 80%,transparent) 76%,#9ee7ff 84%,transparent 92%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);transition:opacity .4s}
+  .tx-card:hover{transform:translateY(-6px)}
+  .tx-card:hover:before{opacity:1;animation:lg-beam 2.6s linear infinite}
+  .tx-card:hover .tx-icon{transform:scale(1.12) rotate(-3deg)}
+  .tx-card:hover .tx-glow{opacity:.9}
+  .tx-card:hover > .tx-wash{opacity:.34}
+
+  /* single-colour marks (MCP): black on a white plate, so they read in both themes */
+  .is-mono .tx-plate{background:#fff;box-shadow:inset 0 0 0 1px #0000001a,0 6px 16px #00000033}
+  .is-mono .tx-icon{filter:none}
+  .is-invert .tx-icon{filter:invert(1)}
+
+  :global(:root[data-theme="light"]) .tx-plate{background:#ffffffb3;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #0f2a4a14}
+  :global(:root[data-theme="light"]) .tx-icon{filter:drop-shadow(0 3px 6px #0e1f3622)}
+  :global(:root[data-theme="light"]) .tx-glow{opacity:.4}
+  :global(:root[data-theme="light"]) .tx-card > .tx-wash{opacity:.14}
+  :global(:root[data-theme="light"]) .is-mono .tx-plate{background:#fff;box-shadow:inset 0 0 0 1px #0f2a4a1f,0 6px 14px #0e1f361a}
+  :global(:root[data-theme="light"]) .is-mono .tx-icon{filter:none}
+  :global(:root[data-theme="light"]) .is-invert .tx-icon{filter:invert(1)}
+
+  @media (max-width:560px){
+    .tx{gap:12px}
+    .tx-card{width:240px;min-height:96px;grid-template-columns:54px 1fr;column-gap:13px;padding:15px 14px}
+    .tx-plate{width:54px;height:54px;border-radius:16px}
+    .tx-icon{width:31px;height:31px}
+    .tx-t{font-size:14px}.tx-s{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .tx-track{animation:none}
+    .tx-row{overflow-x:auto;-webkit-mask:none;mask:none}
+    .tx-set[aria-hidden]{display:none}
+    .tx-set{padding-left:16px}
+    .tx-card,.tx-icon{transition:none}
+    .tx-card:hover{transform:none}
+    .tx-card:hover:before{animation:none;--lg-beam:200deg}
+  }
+</style>

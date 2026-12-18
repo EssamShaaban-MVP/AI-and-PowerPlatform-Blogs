@@ -1,25 +1,39 @@
 ---
+// About (/about/): who Essam is and how he works, in five parts: hero (stage photo, experience, quick facts), my story
+// (philosophy and career milestones), the tools I work with (expertise), how I work (delivery approach) and community (speaking,
+// events, writing). Every figure comes from the site's data (src/data/site.ts, credentials.ts, impact.ts, about.ts),
+// so this page, Home and Credentials always agree.
 import Base from '../../layouts/Base.astro';
-import SectionHeading from '../../components/SectionHeading.astro';
+import StackHeading from '../../components/StackHeading.astro';
+import { tools } from '../../data/expertise';
 import ProcessTimeline from '../../components/ProcessTimeline.astro';
 import ExpertiseSection from '../../components/ExpertiseSection.astro';
-import { mvp, credentialStats } from '../../data/credentials';
 import ExperienceList from '../../components/ExperienceList.astro';
+import { mvp, credentialStats } from '../../data/credentials';
+import { experience } from '../../data/site';
+import { milestones, communityStats } from '../../data/about';
 import { abs, breadcrumbs, personRef } from '../../lib/seo';
 import { getCollection } from 'astro:content';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = (s: string) => base + s;
-// Quick facts come from the same data as the rest of the site, so they stay accurate.
 const articles = (await getCollection('blog', ({ data }) => !data.draft)).length;
+
+// Whole years since the first role (as on Home).
+const [startYear, startMonth] = experience.map(j => j.start).sort()[0].split('-').map(Number);
+const now = new Date();
+const years = Math.floor(((now.getFullYear() - startYear) * 12 + (now.getMonth() + 1 - startMonth)) / 12);
 const facts = [
-  { value: `${mvp.firstAwarded}`, label: `Microsoft MVP since`, sub: mvp.category },
-  { value: `${credentialStats.activeCertifications}`, label: 'Active certifications', sub: `${credentialStats.activeMicrosoftCertifications} Microsoft · ${credentialStats.activeGithubCertifications} GitHub` },
-  { value: `${articles}`, label: 'Technical articles', sub: 'Power Platform & agentic AI' },
+  { value: `${years}+`, label: 'Years of experience', sub: `Since ${startYear} · oil and gas, healthcare` },
+  { value: `${mvp.firstAwarded}`, label: 'Microsoft MVP since', sub: mvp.category },
+  // every Microsoft certification, GitHub Copilot (GH-300) included: GitHub is part of Microsoft
+  { value: `${credentialStats.certifications}`, label: 'Microsoft Certifications', sub: 'Power Platform and AI' },
 ];
+const community = communityStats(articles);
+const photo = (name: string, w: number) => url(`/editorial/${name}-${w}.webp`);
 ---
 <Base
   title="About Essam Shaaban | Power Platform Architect & Microsoft MVP"
-  description="Senior Software Engineer, Power Platform Solution Architect and Microsoft MVP building secure, human-centered solutions with Power Platform and agentic AI."
+  description="Senior Software Engineer at St. Jude Children's Research Hospital, Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP. My story, the tools I work with, how I work and my community work."
   image="/og/home.jpg"
   imageAlt="About Essam Shaaban — Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP"
   jsonLd={[
@@ -40,7 +54,7 @@ const facts = [
   <div class="container ab-hero-inner">
     <div class="ab-hero-copy">
       <h1>Engineering with <span class="gradient-text">purpose.</span></h1>
-      <p class="ab-lead">I'm a Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in Business Applications, working as a Senior Software Engineer. I turn business problems into secure, scalable solutions with Microsoft Power Platform and agentic AI.</p>
+      <p class="ab-lead">I'm a Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in {mvp.category}, working as a Senior Software Engineer. I turn complex business processes into secure, governed solutions that people actually use.</p>
       <ExperienceList />
     </div>
     <ul class="ab-facts" aria-label="Quick facts">
@@ -49,24 +63,67 @@ const facts = [
   </div>
 </section>
 
-<section class="section container ab-story" id="about">
+<section class="section container ab-story" id="about" aria-labelledby="ab-story-title">
   <div class="ab-story-grid">
     <div class="ab-story-side">
+      <h2 id="ab-story-title">My <span class="lit">story</span>.</h2>
+      <p class="ab-story-lead">From oil and gas to healthcare, with one aim: make complex work feel simple.</p>
+      <p class="ab-story-text">Since {startYear}, Microsoft Power Platform and, more recently, agentic AI have been the tools I use to turn slow, manual processes into solutions people rely on: first in the oil and gas sector, and now in healthcare at St. Jude Children's Research Hospital.</p>
       <blockquote class="ab-quote">
         <p>Technology should make complex work feel <em>simple.</em></p>
         <footer>My engineering philosophy</footer>
       </blockquote>
     </div>
-    <div class="ab-story-copy">
-      <p>My work focuses on <strong>secure architecture</strong>, <strong>thoughtful user experiences</strong>, data integration, and automation that supports real operational outcomes.</p>
-      <p>I specialize in the Microsoft Power Platform and the evolving agentic AI ecosystem: from Dataverse-backed business apps to grounded, governed agents built with Microsoft Foundry and Copilot Studio.</p>
-      <p>Outside delivery work, I share hands-on technical writing, architecture patterns, and lessons learned with the Microsoft community.</p>
-    </div>
+    {/* Career milestones on a glowing line, oldest first; the latest one is lit. */}
+    <ol class="ab-ms" aria-label="Career milestones">
+      {milestones.map((m, i) => {
+        const art = m.logo ? <img class="is-logo" src={url(`/logos/${m.logo}`)} alt="" width="28" height="28" loading="lazy" decoding="async" />
+          : m.badge ? <img src={url(m.badge)} alt="" width="40" height="40" loading="lazy" decoding="async" /> : null;
+        return (
+          <li class:list={['ab-ms-item', i === milestones.length - 1 && 'is-now']}>
+            <span class="ab-ms-node" aria-hidden="true"></span>
+            <div class="ab-ms-card">
+              {art && <span class:list={['ab-ms-art', m.logo && 'is-logo']} aria-hidden="true">{art}</span>}
+              <div class="ab-ms-body">
+                <span class="ab-ms-year">{m.year}</span>
+                <h3>{m.href ? <a href={url(m.href)}>{m.title}</a> : m.title}</h3>
+                <p>{m.text}</p>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   </div>
 </section>
 
-<section class="section container" id="expertise"><SectionHeading title="Built for the real world." subtitle="Architecture depth across agentic AI, Power Platform and Azure integration."/><ExpertiseSection /></section>
+<section class="section container" id="expertise" aria-labelledby="expertise-title">
+  <StackHeading id="expertise-title" title="The toolkit behind my work." accent="toolkit"
+    subtitle={`${tools.length} platforms and products I design, build and deliver with, from low-code apps and AI agents to the Azure services that connect them.`} />
+  <ExpertiseSection />
+</section>
 
 <ProcessTimeline />
+
+<section class="section container ab-cm" id="community" aria-labelledby="ab-cm-title">
+  <div class="ab-cm-grid">
+    <figure class="ab-cm-photo lg-card">
+      <img src={photo('sharing', 1200)} srcset={`${photo('sharing', 800)} 800w, ${photo('sharing', 1200)} 1200w, ${photo('sharing', 1600)} 1600w`} sizes="(max-width: 900px) calc(100vw - 40px), 540px"
+        alt="Essam Shaaban, wearing a Speaker badge, talking to the audience with a microphone at the Accelerate Digital Transformation event on Microsoft Power Platform and Fabric in Cairo"
+        width="1600" height="1200" loading="lazy" decoding="async" />
+    </figure>
+    <div class="ab-cm-copy">
+      <h2 id="ab-cm-title">Sharing what I <span class="lit">learn</span>.</h2>
+      <p class="ab-cm-lead">I learn best by sharing. I speak at Microsoft community events, help organize them, and turn the lessons from real projects into practical, step-by-step guides that anyone can follow.</p>
+      <ul class="ab-cm-stats" aria-label="Community work">
+        {community.map(s => <li class="ab-cm-stat"><strong>{s.value}</strong><span>{s.label}</span><small>{s.sub}</small></li>)}
+      </ul>
+      <div class="ab-cm-actions">
+        <a class="ab-cm-btn lg-btn lg-btn--tint" href={url('/blog/')}>Browse my guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+        <a class="ab-cm-btn lg-btn" href={url('/tools/')}>Explore the tools</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 </Base>

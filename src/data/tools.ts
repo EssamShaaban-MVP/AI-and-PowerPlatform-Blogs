@@ -21,6 +21,8 @@
 //   highlights  – optional: 3–5 short "what you get" points, shown in the card details ("{name}" placeholders are
 //                 replaced with live counts, see TOOL_COUNTS in src/pages/tools/index.astro)
 //   icon        – name of an icon in src/components/Icon.astro (keeps tool icons consistent)
+//   cardImage   – optional: a preview of the tool (light and dark, 640x492 webp in /public) across the top of its card
+//                 in the home page's Developer Tools & AI Labs section and on /tools/
 //   category    – one of TOOL_CATEGORIES (drives the landing page filters)
 //   status      – 'available'   : listed with an "Open tool" action; its page is built and indexed
 //                 'coming-soon' : listed as a disabled card (only when deliberately enabled); no page
@@ -45,7 +47,7 @@ export type ToolStatus = 'available' | 'coming-soon' | 'planned';
 export interface Tool {
   id: string; slug: string; href?: string; fillsLabArea?: boolean; name: string; tagline: string; intro?: string; description: string;
   audience?: string; tags?: string[]; highlights?: string[];
-  icon: string; category: ToolCategory; status: ToolStatus; featured?: boolean; order: number;
+  icon: string; cardImage?: { light: string; dark: string }; category: ToolCategory; status: ToolStatus; featured?: boolean; order: number;
   seo: { title: string; description: string; ogImage: string; ogAlt: string; ogSubtitle?: string };
   showcase?: { summary: string; action: string; capabilities: string[]; also?: { label: string; href: string }; shot?: { light: string; dark: string; alt: string } };
 }
@@ -60,7 +62,8 @@ export const tools: Tool[] = [
     audience: 'Architects, developers and technical leads deciding how AI agents should work together.',
     tags: ['Microsoft Agent Framework', 'Microsoft Foundry', 'Copilot Studio', 'Multi-agent', 'Python', 'C#'],
     highlights: ['20 patterns as step-by-step workflow simulations', 'Side-by-side comparison of any two patterns', 'Implementation guidance in Python, C#, Foundry and Copilot Studio', 'Downloadable PDF reports'],
-    icon: 'agentic', category: 'Agentic AI', status: 'available', featured: true, order: 1,
+    icon: 'agents', category: 'Agentic AI', status: 'available', featured: true, order: 1,
+    cardImage: { light: '/editorial/tool-card-patterns-light.webp', dark: '/editorial/tool-card-patterns.webp' },
     showcase: {
       summary: 'Explore and compare agentic AI architecture patterns through interactive workflow simulations, technical guidance, and implementation examples.',
       action: 'Open Pattern Explorer',
@@ -88,7 +91,8 @@ export const tools: Tool[] = [
     tags: ['Microsoft Foundry', 'Copilot Studio', 'Power Platform', 'Azure', 'Microsoft Fabric', 'Microsoft 365'],
     highlights: ['{diagrams} architecture diagrams with {techs} technologies and features', 'Details for every component, with its Microsoft Learn documentation', 'Related articles and tools from this site', 'Official Microsoft product icons, search, zoom and fullscreen'],
     // An architecture reference, not the agent and MCP design tools the "Architecture" lab area is about.
-    icon: 'network', category: 'Architecture', fillsLabArea: false, status: 'available', order: 2,
+    icon: 'ecosystem', category: 'Architecture', fillsLabArea: false, status: 'available', order: 2,
+    cardImage: { light: '/editorial/tool-card-ecosystem-light.webp', dark: '/editorial/tool-card-ecosystem.webp' },
     seo: {
       title: 'Technology Ecosystem Explorer | Tools | Essam Shaaban',
       description: 'Interactive architecture diagrams of the Microsoft cloud and AI ecosystem: how Foundry, Copilot Studio, Power Platform, Azure, Fabric and Microsoft 365 fit together.',
@@ -99,14 +103,14 @@ export const tools: Tool[] = [
   },
 
   // ---- Roadmap (status 'planned': not displayed, no page) ----
-  { id: 'ai-architecture-advisor', slug: 'ai-architecture-advisor', name: 'AI Architecture Advisor', tagline: '', description: 'Guidance for choosing an AI solution architecture.', icon: 'discover', category: 'Architecture', status: 'planned', order: 10, seo: { title: 'AI Architecture Advisor | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Architecture Advisor' } },
-  { id: 'agent-evaluation-designer', slug: 'agent-evaluation-designer', name: 'Agent Evaluation Designer', tagline: '', description: 'Design evaluation plans for AI agents.', icon: 'layers', category: 'Evaluation', status: 'planned', order: 20, seo: { title: 'Agent Evaluation Designer | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'Agent Evaluation Designer' } },
-  { id: 'power-platform-solution-advisor', slug: 'power-platform-solution-advisor', name: 'Power Platform Solution Advisor', tagline: '', description: 'Guidance for Power Platform solution design.', icon: 'workflow', category: 'Power Platform', status: 'planned', order: 30, seo: { title: 'Power Platform Solution Advisor | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'Power Platform Solution Advisor' } },
+  { id: 'ai-architecture-advisor', slug: 'ai-architecture-advisor', name: 'AI Architecture Advisor', tagline: '', description: 'Guidance for choosing an AI solution architecture.', icon: 'compass', category: 'Architecture', status: 'planned', order: 10, seo: { title: 'AI Architecture Advisor | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Architecture Advisor' } },
+  { id: 'agent-evaluation-designer', slug: 'agent-evaluation-designer', name: 'Agent Evaluation Designer', tagline: '', description: 'Design evaluation plans for AI agents.', icon: 'evaluate', category: 'Evaluation', status: 'planned', order: 20, seo: { title: 'Agent Evaluation Designer | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'Agent Evaluation Designer' } },
+  { id: 'power-platform-solution-advisor', slug: 'power-platform-solution-advisor', name: 'Power Platform Solution Advisor', tagline: '', description: 'Guidance for Power Platform solution design.', icon: 'low-code', category: 'Power Platform', status: 'planned', order: 30, seo: { title: 'Power Platform Solution Advisor | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'Power Platform Solution Advisor' } },
   { id: 'ai-security-governance-assessment', slug: 'ai-security-governance-assessment', name: 'AI Security & Governance Assessment', tagline: '', description: 'Assess AI security and governance readiness.', icon: 'govern', category: 'Security & Governance', status: 'planned', order: 40, seo: { title: 'AI Security & Governance Assessment | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Security & Governance Assessment' } },
-  { id: 'ai-cost-estimator', slug: 'ai-cost-estimator', name: 'AI Cost Estimator', tagline: '', description: 'Estimate the running cost of AI workloads.', icon: 'layers', category: 'Cost & Operations', status: 'planned', order: 50, seo: { title: 'AI Cost Estimator | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Cost Estimator' } },
+  { id: 'ai-cost-estimator', slug: 'ai-cost-estimator', name: 'AI Cost Estimator', tagline: '', description: 'Estimate the running cost of AI workloads.', icon: 'calculator', category: 'Cost & Operations', status: 'planned', order: 50, seo: { title: 'AI Cost Estimator | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Cost Estimator' } },
   { id: 'agent-architecture-builder', slug: 'agent-architecture-builder', name: 'Agent Architecture Builder', tagline: '', description: 'Sketch multi-agent architectures.', icon: 'build', category: 'Architecture', status: 'planned', order: 60, seo: { title: 'Agent Architecture Builder | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'Agent Architecture Builder' } },
-  { id: 'mcp-architecture-builder', slug: 'mcp-architecture-builder', name: 'MCP Architecture Builder', tagline: '', description: 'Design Model Context Protocol integrations.', icon: 'network', category: 'Architecture', status: 'planned', order: 70, seo: { title: 'MCP Architecture Builder | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'MCP Architecture Builder' } },
-  { id: 'ai-production-readiness-assessment', slug: 'ai-production-readiness-assessment', name: 'AI Production Readiness Assessment', tagline: '', description: 'Check AI solutions against production readiness criteria.', icon: 'evolve', category: 'Evaluation', status: 'planned', order: 80, seo: { title: 'AI Production Readiness Assessment | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Production Readiness Assessment' } },
+  { id: 'mcp-architecture-builder', slug: 'mcp-architecture-builder', name: 'MCP Architecture Builder', tagline: '', description: 'Design Model Context Protocol integrations.', icon: 'plug', category: 'Architecture', status: 'planned', order: 70, seo: { title: 'MCP Architecture Builder | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'MCP Architecture Builder' } },
+  { id: 'ai-production-readiness-assessment', slug: 'ai-production-readiness-assessment', name: 'AI Production Readiness Assessment', tagline: '', description: 'Check AI solutions against production readiness criteria.', icon: 'rocket', category: 'Evaluation', status: 'planned', order: 80, seo: { title: 'AI Production Readiness Assessment | Tools | Essam Shaaban', description: '', ogImage: '/og/tools.jpg', ogAlt: 'AI Production Readiness Assessment' } },
 ];
 
 // ---- Views ----
@@ -131,11 +135,11 @@ export const toolCategories = TOOL_CATEGORIES.map(name => ({ name, count: listed
  * An area is hidden automatically once a tool in its category is available (it then appears under Available Tools).
  */
 export const LAB_AREAS: { category: ToolCategory; summary: string; icon: string }[] = [
-  { category: 'Architecture', summary: 'Agent and MCP solution design.', icon: 'network' },
-  { category: 'Evaluation', summary: 'Agent quality, reliability, and readiness.', icon: 'evolve' },
-  { category: 'Power Platform', summary: 'Application design and automation utilities.', icon: 'workflow' },
+  { category: 'Architecture', summary: 'Agent and MCP solution design.', icon: 'compass' },
+  { category: 'Evaluation', summary: 'Agent quality, reliability, and readiness.', icon: 'evaluate' },
+  { category: 'Power Platform', summary: 'Application design and automation utilities.', icon: 'low-code' },
   { category: 'Security & Governance', summary: 'Responsible AI and enterprise security controls.', icon: 'govern' },
-  { category: 'Cost & Operations', summary: 'Resource, performance, and operational optimization.', icon: 'layers' },
+  { category: 'Cost & Operations', summary: 'Resource, performance, and operational optimization.', icon: 'calculator' },
 ];
 /** The landing page (/tools/). The main navigation keeps the short label "Tools" (src/data/nav.ts). */
 export const TOOLS_PAGE = {
