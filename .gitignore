@@ -20,6 +20,7 @@ Thumbs.db
 
 # Original/source photos kept out of the repository (optimized versions live in public/)
 public/badges/featured_hu_a02a2ca9ed4c3733.png
+public/thumbs/badges/featured_hu_*
 
 # Raw Nano Banana 3 originals: optimised copies go to public/
 design/nano-banana/

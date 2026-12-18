@@ -31,13 +31,12 @@ console.log(`thumbnails: ${made} written, ${skipped} up to date`);
 
 // Right-sized variants for images that are displayed much smaller than their files (pages pick them up only when the
 // file exists, via src/lib/images.ts):
-//   - raster credential badges: 48px (hero chips, shown at 22px) and 240px (credentials page, shown at up to 120px)
-//   - the hero portrait: an 800px step between the existing 600px and 1040px files (phones need about 770px)
+//   - raster credential badges: 240px (credentials page, shown at up to 120px). Files that are already small
+//     (-110 and -128, used as they are on the home page) need no variant.
 const variants = [];
-for (const f of fs.readdirSync(path.join(pub, 'badges')).filter(n => /\.(png|jpe?g|webp)$/i.test(n))) {
-  for (const size of [48, 240]) variants.push([`badges/${f}`, `thumbs/badges/${f.replace(/\.[a-z0-9]+$/i, '')}-${size}.webp`, { width: size, height: size, fit: 'inside' }]);
+for (const f of fs.readdirSync(path.join(pub, 'badges')).filter(n => /\.(png|jpe?g|webp)$/i.test(n) && !/-(110|128)\./.test(n))) {
+  variants.push([`badges/${f}`, `thumbs/badges/${f.replace(/\.[a-z0-9]+$/i, '')}-240.webp`, { width: 240, height: 240, fit: 'inside' }]);
 }
-variants.push(['essam-shaaban-cutout.webp', 'thumbs/essam-shaaban-cutout-800.webp', { width: 800 }]);
 let vMade = 0, vSkipped = 0;
 for (const [from, to, resize] of variants) {
   const src = path.join(pub, from), out = path.join(pub, to);

@@ -24,6 +24,7 @@
     "voila:eval": "node voila/tools/eval.ts"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.0.0",

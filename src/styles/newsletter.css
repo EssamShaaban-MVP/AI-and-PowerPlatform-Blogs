@@ -3,7 +3,7 @@
    follow automatically. No pop-ups, no animation beyond the loading spinner (off with reduced motion). */
 .nl{--nl-accent:var(--ed-accent,#4cb8ff);--nl-err:#ff8a9b}
 :root[data-theme="light"] .nl,:root[data-theme="light"] .nl-page{--nl-accent:var(--ed-accent,#0067b8);--nl-err:#b3261e}
-.nl-sr,.nl-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.nl-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .nl-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 48px;align-items:center}
 .nl-copy{display:flex;gap:16px;align-items:flex-start}
 .nl-ico,.nl-done-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card-b);color:var(--nl-accent)}

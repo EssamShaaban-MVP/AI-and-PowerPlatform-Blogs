@@ -94,9 +94,8 @@
 .eng-consent input{width:20px;height:20px;margin-top:3px;accent-color:var(--cyan-strong)}
 .eng-consent p{margin:8px 0 0;font-size:14px}
 .eng-consent button{margin-top:12px}
-.bcard .eng-card-foot,.tl-card .eng-card-foot{margin-top:auto;padding-top:8px}
+.bcard .eng-card-foot{margin-top:auto;padding-top:8px}
 .eng-card-foot .text-link,.is-list .bcard .eng-card-foot .text-link{margin-top:0;padding-top:0}
-.eng-card-foot .tl-open{margin-top:0}
 .is-list .bcard .eng-card-foot{margin-top:4px;padding-top:0}
 .tl-page-title .eng-bar{margin-top:14px}
 .eng-consent button+button{margin-left:8px}

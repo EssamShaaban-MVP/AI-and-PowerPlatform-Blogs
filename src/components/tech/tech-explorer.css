@@ -129,7 +129,6 @@
 .td-body h4{margin:14px 0 6px;font-size:13px;font-weight:650;letter-spacing:0;color:var(--tx-ink-2)}
 .td-body ul{margin:0;padding-left:18px}
 .td-body li{margin:2px 0}
-.td-note{padding:8px 10px;border-radius:8px;background:var(--tx-layer);color:var(--tx-ink-2);font-size:12.5px}
 .td-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0!important;list-style:none}
 .td-chips button{padding:5px 10px;border-radius:999px;border:1px solid var(--tx-card-line);background:var(--tx-layer);color:var(--tx-ink);font:500 12.5px var(--font-sans);cursor:pointer}
 .td-chips button:hover{border-color:var(--tx-accent)}

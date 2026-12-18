@@ -9,10 +9,6 @@
 /* Light theme: hand-tuned decorative gradients (soft tints instead of inverted glows).
    Selector specificity (:root[data-theme] + class) lets these win over global.css. */
 :root[data-theme="light"] #expertise:after,:root[data-theme="light"] #credentials:after{opacity:.35}
-:root[data-theme="light"] .cert-featured{background:radial-gradient(ellipse at 12% 50%,#e4defb99,transparent 60%),linear-gradient(120deg,#f6f4fe,#f8f9fd 55%,#fbfcfe)}
-:root[data-theme="light"] .cert-featured-badge.badge-plate{background:radial-gradient(circle at 50% 40%,#ffffff,#ece8fc 70%);border-color:#b9aff0}
-:root[data-theme="light"] .badge-plate{background:radial-gradient(circle at 50% 38%,#ffffff,#eef2f9 75%)}
-:root[data-theme="light"] .about-quote{background:linear-gradient(140deg,#eef4fc,#f7f8fd)}
 
 /* Light theme hero portrait: clean, grounded edge (no fade/shadow haze) and a defined blue circle */
 

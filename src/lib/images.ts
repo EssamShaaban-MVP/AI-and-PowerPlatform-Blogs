@@ -7,16 +7,13 @@ import sharp from 'sharp';
 const pub = path.join(process.cwd(), 'public');
 const exists = (p: string) => fs.existsSync(path.join(pub, p));
 
-/** A raster badge's square variant (48 or 240 px) when it exists; SVG and unknown files are returned unchanged. */
-export function badgeVariant(src: string, size: 48 | 240): string {
+/** A raster badge's 240px square variant when it exists; SVG and unknown files are returned unchanged. */
+export function badgeVariant(src: string, size: 240): string {
   const m = src.match(/^\/badges\/(.+)\.(png|jpe?g|webp)$/i);
   if (!m) return src;
   const v = `/thumbs/badges/${m[1]}-${size}.webp`;
   return exists(v) ? v : src;
 }
-
-/** The hero portrait's 800px step, when generated. */
-export const heroPortrait800 = exists('/thumbs/essam-shaaban-cutout-800.webp') ? '/thumbs/essam-shaaban-cutout-800.webp' : null;
 
 /**
  * srcset for an article cover: the 760px card thumbnail (already generated for every cover) plus the original at its

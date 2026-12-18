@@ -142,6 +142,8 @@ export const TOOLS_PAGE = {
   title: 'Developer Tools & AI Labs',
   subtitle: 'Interactive tools, architecture simulations, and experimental utilities for developers and architects building solutions with Microsoft Power Platform, agentic AI, and enterprise technologies.',
   seoTitle: 'Developer Tools & AI Labs | Essam Shaaban',
+  /** Search-result description (the subtitle is too long for one). */
+  seoDescription: 'Interactive tools and architecture simulations for developers and architects building with Microsoft Power Platform, agentic AI and enterprise technologies.',
   ogImage: '/og/tools.jpg',
   ogSubtitle: 'Interactive tools for AI agents and enterprise solutions',
   /** Short facts shown under the heading (true of every listed tool). */

@@ -1,6 +1,6 @@
 ---
 title: "Add a Talking Video Avatar to Your Foundry Agent in a Power Apps Code App"
-description: "A step-by-step guide to giving a Microsoft Foundry agent a real-time video avatar inside a Power Apps code app, using Dataverse, Power Automate and Azure AI Speech, without putting a single key in the browser."
+description: "Give a Microsoft Foundry agent a real-time video avatar in a Power Apps code app with Dataverse, Power Automate and Azure AI Speech, and no keys in the browser."
 date: 2026-12-16
 category: "Power Apps"
 tags: ["Power Apps","Code Apps","Microsoft Foundry","Azure AI Speech","Power Automate","Dataverse"]

@@ -56,8 +56,8 @@ const verify = site.seo ?? {};
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content={site.name} />
-<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
-<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+{!noindex && <link rel="canonical" href={canonical} />}
 <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
 <link rel="alternate" type="application/rss+xml" title={`${site.name} — Technical Blog`} href={abs('/rss.xml')} />
 <link rel="sitemap" type="application/xml" href={abs('/sitemap-index.xml')} />
@@ -68,7 +68,7 @@ const verify = site.seo ?? {};
 <meta property="og:type" content={type} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonical} />
+{!noindex && <meta property="og:url" content={canonical} />}
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
@@ -105,12 +105,12 @@ const verify = site.seo ?? {};
 (function () {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var types = [
-    ['headline', '.eh-copy h1, .ef-copy h2, .page-heading h1, .ab-hero h1, .section-heading h2, .hx-copy h1, .contact-copy h2, .cg-group-head h2'],
-    ['text', '.eh-mvp, .eh-intro, .eh-byline, .ef-eyebrow, .ef-copy p, .page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .hx-intro, .contact-copy .eyebrow, .contact-copy p, .cg-group-head > span, .about-quote, .about-copy > *, .tech-strip-title, .ab-hero-copy > .eyebrow, .ab-lead, .ab-jobs, .hx-jobs, .ab-quote, .ab-story-copy > *'],
-    ['badge', '.es-list > li, .ab-facts > li, .cx-stat-mvp, .cx-stat-grid > li, .hx-certs > li, .kpis > li, .cg-stats > li, .tech-strip li'],
-    ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cg-card, .cert-featured, .contact-ways > li, .cx-hl, .cx-year, .cx-card'],
-    ['image', '.eh-visual, .ef-media, .hx-visual, .agent-stage'],
-    ['block', '.eh-actions, .ef-copy .ed-btn, .ab-actions, .blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cred-stats, .mvp-pointer, .cert-disclaimer, .cx-head, .cx-group-head']
+    ['headline', '.eh-copy h1, .ef-copy h2, .page-heading h1, .ab-hero h1, .section-heading h2'],
+    ['text', '.eh-intro, .eh-byline, .ef-copy p, .page-heading > .eyebrow, .page-heading > p, .section-heading .eyebrow, .section-heading p, .tech-strip-title, .ab-hero-copy > .eyebrow, .ab-lead, .ab-jobs, .ab-quote, .ab-story-copy > *'],
+    ['badge', '.ab-facts > li, .cx-stat-mvp, .cx-stat-grid > li, .tech-strip li'],
+    ['card', '.bcard, .expertise-card, .project-card, .info-card, .process-step, .cx-hl, .cx-year, .cx-card'],
+    ['image', '.eh-visual, .agent-stage'],
+    ['block', '.eh-actions, .ef-copy .ed-btn, .blog-controls, .pager, .recognition-banner, .cert-actions, .center-action, .page-heading > .button, .cert-disclaimer, .cx-head, .cx-group-head']
   ];
   var all = types.map(function (t) { return t[1]; }).join(', ');
   var first = 0;
@@ -175,7 +175,7 @@ const verify = site.seo ?? {};
 // Liquid glass (src/styles/glass.css): move each glass surface's highlight to the pointer, and back when it leaves.
 // Mouse and pen only; nothing runs on touch screens.
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const GLASS = '.lg-btn, .lg-card, .button, .ed-btn, .bcard, .info-card, .cx-card, .cx-hl, .cx-stats, .ab-facts, .pp-card, .project-card, .tc, .fa-card, .expertise-card, .nl-card';
+  const GLASS = '.lg-btn, .lg-card, .button, .ed-btn, .bcard, .info-card, .cx-card, .cx-hl, .cx-stats, .ab-facts, .pp-card, .project-card, .tc, .expertise-card, .nl-card';
   const glass = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(GLASS) : null);
   document.addEventListener('pointermove', e => {
     const el = glass(e.target);

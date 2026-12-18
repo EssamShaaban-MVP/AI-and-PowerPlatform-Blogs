@@ -5,6 +5,8 @@ import { soonPaths } from './src/data/nav.ts';
 import { patternCatalog, specById } from './src/data/agentic-patterns.ts';
 import { patternPath } from './src/lib/pattern-pages.ts';
 import { readdirSync, readFileSync } from 'node:fs';
+import { satteri } from '@astrojs/markdown-satteri';
+import { markdownImageSize } from './scripts/markdown-image-size.mjs';
 
 // Sitemap <lastmod> from genuine, hand-maintained dates only (never the build time):
 //   articles      frontmatter `updated:` when the content was really changed, otherwise the publication `date:`
@@ -50,6 +52,8 @@ export default defineConfig({
   // so its large chunk never blocks page load; raise the warning threshold accordingly.
   vite: { build: { chunkSizeWarningLimit: 800 } },
   markdown: {
+    // Article images get their real width/height (no layout shift) and lazy loading.
+    processor: satteri({ hastPlugins: [await markdownImageSize()] }),
     // Dual syntax themes: dark is applied inline (unchanged default); light colours are exposed
     // as --shiki-light variables and switched on by [data-theme="light"] in global.css.
     shikiConfig: { themes: { dark: 'github-dark', light: 'github-light' }, defaultColor: 'dark' },

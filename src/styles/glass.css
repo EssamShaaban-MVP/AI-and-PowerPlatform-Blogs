@@ -111,21 +111,21 @@ a.lg-card:hover:after{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 
 :is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn):focus-visible{outline:3px solid var(--ed-accent);outline-offset:3px}
 
 /* Cards: article, tool, pattern, project, community and credential cards, plus the hero stat panels. */
-:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card){
+:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card){
   --lg-bg:radial-gradient(340px circle at var(--lg-x) var(--lg-y),var(--lg-spec-card),transparent 62%),
           linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),
           color-mix(in srgb,var(--ed-card) var(--lg-alpha,74%),transparent);
 }
-:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card){
+:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card):is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card){
   position:relative;border:0;border-radius:20px;background:var(--lg-bg);box-shadow:var(--lg-drop);
   -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .3s,--lg-x .3s,--lg-y .3s;
 }
-:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):after{
+:is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card):after{
   content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px var(--lg-edge),inset 0 -24px 36px -30px var(--lg-glow);
   transition:box-shadow .3s}
-:is(.bcard,.info-card,.cx-card,.cx-hl,.pp-card,.project-card,.tc,.fa-card,.expertise-card):is(:hover,:focus-within):after{
+:is(.bcard,.info-card,.cx-card,.cx-hl,.pp-card,.project-card,.tc,.expertise-card):is(:hover,:focus-within):after{
   box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 var(--lg-rim-bottom),inset 0 0 0 1px color-mix(in srgb,var(--ed-accent) 55%,transparent),inset 0 -24px 36px -30px var(--lg-glow)}
 .ab-hero-about .ab-facts.ab-facts{--lg-alpha:88%;-webkit-backdrop-filter:blur(22px) saturate(100%);backdrop-filter:blur(22px) saturate(100%)}   /* over the photo: mostly solid, so its colours do not tint the panel */
 .cx-stats.cx-stats{border-radius:24px}
@@ -168,6 +168,6 @@ a.lg-card:hover:after{box-shadow:inset 0 1px 0 var(--lg-rim-top),inset 0 -1px 0 
   .lg-btn.lg-btn--tint{background:ButtonText;color:ButtonFace}
   .lg-card:after{content:none}
   :is(.button,.ed-btn):is(.button,.ed-btn):not(.lg-btn){background:ButtonFace;color:ButtonText;border:1px solid ButtonText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card){background:Canvas;border:1px solid CanvasText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.fa-card,.expertise-card,.nl-card):after{content:none}
+  :is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card):is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card){background:Canvas;border:1px solid CanvasText;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :is(.bcard,.info-card,.cx-card,.cx-hl,.cx-stats,.ab-facts,.pp-card,.project-card,.tc,.expertise-card,.nl-card):after{content:none}
 }
