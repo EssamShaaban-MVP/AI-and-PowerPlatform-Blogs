@@ -114,7 +114,7 @@ The Chabot control is also available in [custom pages for model-driven apps](htt
 
 You can use an AI bot or AI boosted conversations bot:
 
-- With AI chatbots, you can create an extended tree of answers to support your users. More information: [Power Virtual Agents quickstart](https://learn.microsoft.com/en-us/power-virtual-agents/quickstart-preview)
+- With AI chatbots, you can create an extended tree of answers to support your users. More information: [Copilot Studio quickstart](https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-get-started)
 - With AI boosted conversations Copilot Studio bot your bot can have a higher ability to respond to the user by using a number of prompts or generating a response based on provided "fallback" website, which you set. The "fallback" website can include internal documents or publicly available websites. More information: [AI-based boosted conversations overview (preview)](https://learn.microsoft.com/en-us/power-virtual-agents/nlu-gpt-overview)
 
 You can design the Chabot control by giving it a name, change the size of the control window, and position it anywhere on the screen.

@@ -344,7 +344,7 @@ And returns this result:
 
   "FavouritesCount": 46,
 
-  "ProfileImageUrl": "https://pbs.twimg.com/profile\_images/908820389907722240/gG9zaHcd\_400x400.jpg"
+  `"ProfileImageUrl": "https://pbs.twimg.com/profile_images/908820389907722240/gG9zaHcd_400x400.jpg"`
 
 }
 
@@ -426,7 +426,7 @@ And returns this result:
 
     "FavouritesCount": 46,
 
-    "ProfileImageUrl": "https://pbs.twimg.com/profile\_images/908820389907722240/gG9zaHcd\_400x400.jpg"
+    "ProfileImageUrl": "https://pbs.twimg.com/profile_images/908820389907722240/gG9zaHcd_400x400.jpg"
 
   }
 
@@ -976,7 +976,7 @@ And returns this result:
 
     "FavouritesCount": 46,
 
-    "ProfileImageUrl": "https://pbs.twimg.com/profile\_images/908820389907722240/gG9zaHcd\_400x400.jpg"
+    "ProfileImageUrl": "https://pbs.twimg.com/profile_images/908820389907722240/gG9zaHcd_400x400.jpg"
 
 }
 
@@ -2719,7 +2719,7 @@ listCallbackUrl()
 
 This example shows a sample callback URL that this function might return:
 
-"https://prod-01.westus.logic.azure.com:443/workflows/<\*workflow-ID\*>/triggers/manual/run?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=<\*signature-ID\*>"
+`"https://prod-01.westus.logic.azure.com:443/workflows/<*workflow-ID*>/triggers/manual/run?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=<*signature-ID*>"`
 
 **M**
 
@@ -3055,7 +3055,7 @@ And returns this result:
 
     "FavouritesCount": 46,
 
-    "ProfileImageUrl": "https://pbs.twimg.com/profile\_images/908820389907722240/gG9zaHcd\_400x400.jpg"
+    "ProfileImageUrl": "https://pbs.twimg.com/profile_images/908820389907722240/gG9zaHcd_400x400.jpg"
 
   }
 
@@ -4136,7 +4136,7 @@ This example creates an array from the "feedUrl" key value in an RSS trigger's f
 
 triggerFormDataMultiValues('feedUrl')
 
-And returns this array as an example result: \["https://feeds.a.dj.com/rss/RSSMarketsMain.xml"\]
+And returns this array as an example result: `["https://feeds.a.dj.com/rss/RSSMarketsMain.xml"]`
 
 **\- triggerFormDataValue**
 
@@ -4160,7 +4160,7 @@ This example creates a string from the "feedUrl" key value in an RSS trigger's f
 
 triggerFormDataValue('feedUrl')
 
-And returns this string as an example result: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
+And returns this string as an example result: `"https://feeds.a.dj.com/rss/RSSMarketsMain.xml"`
 
 **\- triggerMultipartBody**
 
@@ -4335,9 +4335,9 @@ uriHost('<uri>')
 
 This example finds the host value for this URI:
 
-uriHost('https://www.localhost.com:8080')
+`uriHost('https://www.localhost.com:8080')`
 
-And returns this result: "www.localhost.com"
+And returns this result: `"www.localhost.com"`
 
 **\- uriPath**
 
@@ -4359,7 +4359,7 @@ uriPath('<uri>')
 
 This example finds the path value for this URI:
 
-uriPath('https://www.contoso.com/catalog/shownew.htm?date=today')
+`uriPath('https://www.contoso.com/catalog/shownew.htm?date=today')`
 
 And returns this result: "/catalog/shownew.htm"
 
@@ -4383,7 +4383,7 @@ uriPathAndQuery('<uri>')
 
 This example finds the path and query values for this URI:
 
-uriPathAndQuery('https://www.contoso.com/catalog/shownew.htm?date=today')
+`uriPathAndQuery('https://www.contoso.com/catalog/shownew.htm?date=today')`
 
 And returns this result: "/catalog/shownew.htm?date=today"
 
@@ -4407,7 +4407,7 @@ uriPort('<uri>')
 
 This example returns the port value for this URI:
 
-uriPort('https://www.localhost:8080')
+`uriPort('https://www.localhost:8080')`
 
 And returns this result: 8080
 
@@ -4431,7 +4431,7 @@ uriQuery('<uri>')
 
 This example returns the query value for this URI:
 
-uriQuery('https://www.contoso.com/catalog/shownew.htm?date=today')
+`uriQuery('https://www.contoso.com/catalog/shownew.htm?date=today')`
 
 And returns this result: "?date=today"
 
@@ -4455,7 +4455,7 @@ uriScheme('<uri>')
 
 This example returns the scheme value for this URI:
 
-uriScheme('https://www.contoso.com/catalog/shownew.htm?date=today')
+`uriScheme('https://www.contoso.com/catalog/shownew.htm?date=today')`
 
 And returns this result: "http"
 
