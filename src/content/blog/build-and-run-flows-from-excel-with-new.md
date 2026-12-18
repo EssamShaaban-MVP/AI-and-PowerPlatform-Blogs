@@ -8,7 +8,7 @@ readingMinutes: 1
 cover: "/blog-images/build-and-run-flows-from-excel-with-new/01.webp"
 ---
 
-## You can create and trigger automations from Microsoft Flow on your table data in Microsoft Office Excel (Excel) to automate data processing or the copying/importing of data. You can create and run on-demand flows for selected rows in any Excel table in spreadsheets hosted in SharePoint or OneDrive for Business.
+## You can create and trigger automations from Microsoft Flow on your table data in Microsoft Office Excel (Excel) to automate data processing or the copying/importing of data. You can create and run on-demand flows for selected rows in any Excel table in spreadsheets hosted in SharePoint or OneDrive for Business
 
 To get started, select the Insert tab from the Excel ribbon, and then select Store from Add-ins. Next, search for *Microsoft Flow*, and then select the Add button.
 

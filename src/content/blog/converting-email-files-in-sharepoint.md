@@ -159,7 +159,7 @@ At this point, your flow should be ready to run.
 - Folder structure is preserved
 - The process is stable, fast, and scalable
 
-## This is the complete flow with all action.
+## This is the complete flow with all action
 
 ![Figure 11: This is the complete flow with all action.](/blog-images/converting-email-files-in-sharepoint/12.webp)
 

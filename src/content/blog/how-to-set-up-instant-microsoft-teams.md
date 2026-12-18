@@ -8,7 +8,7 @@ readingMinutes: 1
 cover: "/blog-images/how-to-set-up-instant-microsoft-teams/01.webp"
 ---
 
-## Do you regularly receive a ton of emails and want to be notified immediately over Teams when you receive an email with negative sentiment.
+## Do you regularly receive a ton of emails and want to be notified immediately over Teams when you receive an email with negative sentiment
 Learn in this blog how you can easily automate it in just 1 minute with AI Builder and Power Automate! No advanced technical knowledge required.
 
 - Go to the [Power Automate](https://flow.microsoft.com/) page. Click on the **“Templates”** tab located on the left-hand side of the page.

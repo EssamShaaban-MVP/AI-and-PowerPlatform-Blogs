@@ -10,7 +10,7 @@ cover: "/blog-images/use-text-generation-model-in-power-apps/01.webp"
 
 Text generation is powered by Azure OpenAI Service, which is built on Generative Pre-trained Transformer (GPT) technology. GPT models are a type of natural language processing model. GPT models are trained on a large body of content to generate human-like text from a prompt. Use them in your apps to interactively fill in forms or questionnaires, generate reports and summaries from a dataset, create automated chatbot conversations, and more. GPT models are especially helpful in generating responses for customer service teams that need to quickly reply to customer inquiries.
 
-## Add an AI model as a data source.
+## Add an AI model as a data source
 
 The following example creates a simple app that answers a question entered in a text box.
 
@@ -27,7 +27,7 @@ The following example creates a simple app that answers a question entered in a 
 
 If you don’t see your model in the list, you might not have permission to use it in Power Apps. Contact your administrator to resolve this problem.
 
-## Bind the model prediction to a control.
+## Bind the model prediction to a control
 
 Next, bind the model prediction with a control or an event to trigger the model response. The screenshot in this section shows a simple application to answer any question specified in the instruction text box.
 

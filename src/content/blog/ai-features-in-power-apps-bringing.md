@@ -72,7 +72,7 @@ If you want to make changes, use the Copilot panel to describe what you want to 
 
 \------------------------------------------------------------------------------
 
-## 2- Continue editing your app with Copilot.
+## 2- Continue editing your app with Copilot
 
 Build and continue editing your app with the help of Copilot powered by AI. Tell Copilot what changes you want to make to your app in simple language, and let AI do the work for you.
 
@@ -106,7 +106,7 @@ AI Copilot supports the following commands:
 
 \----------------------------------------------------------------------------------
 
-#### 3- Add Chatbot control to a canvas app.
+#### 3- Add Chatbot control to a canvas app
 
 Add Chatbot control to your canvas apps and embed a published [Copilot Studio](https://web.powerva.microsoft.com/) chatbot to assist your end-users with a variety of requests—from providing simple answers to common questions to resolving issues requiring complex conversations.
 
@@ -165,7 +165,7 @@ The following are the main properties for Chatbot control:
 
 \----------------------------------------------------------------------
 
-## 4- Add Copilot control to a canvas app.
+## 4- Add Copilot control to a canvas app
 
 The Copilot control is a next-generation AI assistant that makers can add to their canvas apps for end-users. This is an AI-powered experience for app users to get insights about the data in their apps through conversation in natural language. Makers can add this control to any canvas app and choose what data it can answer questions about.
 
@@ -229,7 +229,7 @@ Admins can disable the option for apps users to provide feedback to Microsoft fr
 
 \----------------------------------------------------------------------
 
-## 5- Add copilot for app users in model-driven apps.
+## 5- Add copilot for app users in model-driven apps
 
 Copilot for model-driven apps in Power Apps is a next-generation AI assistant for app users to get insights about the data in their apps through conversation in natural language. Copilot helps app users boost their productivity through AI-powered insights and intuitive app navigation.
 
@@ -333,7 +333,7 @@ If you want to disable the ability for users to submit feedback about copilot in
 
 \---------------------------------------------------------------------
 
-## 6- Leverage Azure OpenAI Service in AI Builder.
+## 6- Leverage Azure OpenAI Service in AI Builder
 
 Text generation model overview
 
