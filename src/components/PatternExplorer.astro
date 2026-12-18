@@ -2,6 +2,9 @@
 // Agentic AI Pattern Explorer on its tool page (/tools/agentic-ai-patterns/). The page's ToolLayout provides the h1
 // and the description; the simulation itself lives in AboutRobot.astro.
 import AboutRobot from './AboutRobot.astro';
+// Pattern Explorer styles load only on the pages that show it (see src/styles/explorer.css).
+import '../styles/explorer.css';
+import '../styles/explorer-light.css';
 import { getTool, toolPath } from '../data/tools';
 import { patternCatalog } from '../data/agentic-patterns';
 import { GOALS } from '../data/pattern-goals';

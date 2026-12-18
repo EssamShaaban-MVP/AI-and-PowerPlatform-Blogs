@@ -7,6 +7,9 @@
 // The selection is kept in the URL (?compare=<slug>,<slug>[,<slug>]) so a comparison can be shared. Pattern C is optional.
 // Differences never rely on colour alone: columns carry A/B/C letters, differing rows say "Differs", ratings show a
 // 3-step meter, the level in words and, when levels differ, a text marker such as "Slowest" or "Least costly".
+// Pattern Explorer styles load only on the pages that show it (see src/styles/explorer.css).
+import '../styles/explorer.css';
+import '../styles/explorer-light.css';
 import { PATTERN_FAMILIES, patternCatalog } from '../data/agentic-patterns';
 import { site } from '../data/site';
 const A0 = 'sequential', B0 = 'concurrent';                                   // default pair (also what Reset restores)

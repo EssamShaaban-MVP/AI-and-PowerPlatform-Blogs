@@ -5,6 +5,9 @@
 // The workflow diagram uses the explorer's own renderer (src/lib/pattern-diagrams.ts).
 import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+// Pattern Explorer styles load only on the pages that show it (see src/styles/explorer.css).
+import '../../../styles/explorer.css';
+import '../../../styles/explorer-light.css';
 import { patternCatalog, specById, catalogById, PATTERN_FAMILIES, SUPPORT_LABEL, PARALLEL_PATTERNS } from '../../../data/agentic-patterns';
 import { PATTERN_HUB, PATTERN_HUB_TITLE, patternPath, explorerPath, patternOgImage, patternDescription } from '../../../lib/pattern-pages';
 import { abs, breadcrumbs, personRef } from '../../../lib/seo';

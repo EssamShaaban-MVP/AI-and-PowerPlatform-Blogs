@@ -339,25 +339,6 @@ code,kbd,samp,pre{font-family:var(--font-mono)}
 .footer{width:100%;padding:28px clamp(16px,4vw,56px) 32px;border-top:1px solid var(--line);position:relative;z-index:1}
 @media(min-width:1001px){.process:before{right:calc((100% - 80px) / 5 - 28px)}}
 
-/* About section: 3D robot (WebGL canvas, decorative) */
-.about-robot{position:relative;height:clamp(210px,20vw,260px);margin-top:28px;pointer-events:none}
-.about-robot canvas{display:block;width:100%;height:100%}
-.about-robot[hidden]{display:none}
-/* Robot team: interactive overlay (buttons over each robot + speech bubble) */
-.about-robot{height:clamp(280px,26vw,340px);pointer-events:auto}
-.about-robot canvas{position:absolute;inset:0;pointer-events:none}
-.rb-hit{position:absolute;z-index:1;padding:0;border:0;border-radius:20px;background:transparent;cursor:pointer}
-.rb-hit:focus-visible{outline:2px solid var(--cyan-strong);outline-offset:2px}
-.rb-bubble{position:absolute;z-index:2;max-width:280px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card-a);box-shadow:var(--shadow-hover);color:var(--text-1);font-size:var(--fs-small);line-height:1.5;transform:translate(-50%,calc(-100% - 12px));animation:rb-pop .25s ease-out}
-.rb-bubble:after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--card-a);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
-.rb-bubble strong{color:var(--cyan-strong);font-weight:700}
-.rb-bubble[hidden]{display:none}
-@keyframes rb-pop{from{opacity:0;transform:translate(-50%,calc(-100% - 4px)) scale(.96)}to{opacity:1;transform:translate(-50%,calc(-100% - 12px))}}
-@media(prefers-reduced-motion:reduce){.rb-bubble{animation:none}}
-@media(max-width:600px){.about-robot{height:240px}}
-.rb-bubble{max-width:none;width:min(280px,calc(100% - 16px))}
-.rb-bubble:after{left:var(--ax,50%)}
-
 /* External-link icon ("opens a new page"): a box with an arrow pointing out, drawn as an SVG mask, so it renders the same in every font and takes the
    surrounding text colour. Use <span class="ext-ico" aria-hidden="true"></span> after the link text. */
 .ext-ico{display:inline-block;flex:none;width:.9em;height:.9em;margin-left:.15em;vertical-align:-.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s ease}

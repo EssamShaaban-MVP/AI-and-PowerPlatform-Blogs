@@ -3,6 +3,9 @@
 // from the central dataset (src/data/agentic-patterns.ts). Each card links to the pattern's own page.
 import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+// Pattern Explorer styles load only on the pages that show it (see src/styles/explorer.css).
+import '../../../styles/explorer.css';
+import '../../../styles/explorer-light.css';
 import { patternCatalog, specById, PATTERN_FAMILIES, SUPPORT_LABEL } from '../../../data/agentic-patterns';
 import { getTool, toolPath } from '../../../data/tools';
 import { PATTERN_HUB, PATTERN_HUB_TITLE, patternPath } from '../../../lib/pattern-pages';
