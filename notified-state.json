@@ -1,8 +1,8 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-18T01:25:29.197Z",
- "liveCommit": "df4c8bcb9970a55fa891c8006b24bcd948ac32c7",
+ "notifiedAt": "2026-12-18T01:32:59.366Z",
+ "liveCommit": "eb844f4df6cc323119f2717707c348b3362e5e1f",
  "pages": {
   "https://essamshaaban.com/": "80edff4d6273e66dfd3249ef977b1354",
   "https://essamshaaban.com/about/": "4c750bf1a0408e25be538825a1410380",
@@ -33,7 +33,7 @@
   "https://essamshaaban.com/blog/power-apps-pdf-function-step-by-step/": "7b04f940ae8cc306d8722eba77a5df37",
   "https://essamshaaban.com/blog/reference-guide-to-workflow-expression/": "63e7efb111ccabdce2826bf0d3bae8a5",
   "https://essamshaaban.com/blog/send-notification-from-app-you-can-send/": "be3f1978eeb80e44519f3e083c9634f2",
-  "https://essamshaaban.com/blog/tips-and-tricks-enhance-your-power/": "220abe1780197296d49601989c0bc758",
+  "https://essamshaaban.com/blog/tips-and-tricks-enhance-your-power/": "277fb0a2f96a37eea1ef75767c973c19",
   "https://essamshaaban.com/blog/tracking-power-apps-canvas-usage-using/": "25784623f647e5c72ebb2caa8687d267",
   "https://essamshaaban.com/blog/trigger-cloud-flow-from-any-power-bi/": "7847caf2f2eae2b97af73fa6f160678c",
   "https://essamshaaban.com/blog/unlocking-business-potential/": "a387686187f686654f67c5edb1c93c08",
