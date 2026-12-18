@@ -1,8 +1,8 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-18T03:46:45.933Z",
- "liveCommit": "37d170e032e8f6a472961210da42d59a401a7f4d",
+ "notifiedAt": "2026-12-18T03:51:08.486Z",
+ "liveCommit": "635664e66040680d601b62d46c51a832471a76a3",
  "pages": {
   "https://essamshaaban.com/": "e36821b9e73b0399af989b0a3ce2e135",
   "https://essamshaaban.com/about/": "4c750bf1a0408e25be538825a1410380",
@@ -31,7 +31,7 @@
   "https://essamshaaban.com/blog/power-apps-patch-function/": "adf3d4b1000f430a5e2e9121cec8334c",
   "https://essamshaaban.com/blog/power-apps-patch-update-and-collect-in/": "b80398536f90eb99c49d92e348348c7b",
   "https://essamshaaban.com/blog/power-apps-pdf-function-step-by-step/": "be1e5b45c7942a7e53292bbc03d851e1",
-  "https://essamshaaban.com/blog/reference-guide-to-workflow-expression/": "c81529e8f3969b543e4ea216ea9f69ef",
+  "https://essamshaaban.com/blog/reference-guide-to-workflow-expression/": "3eacf17d02c71ee8461b30fb4fdec1a7",
   "https://essamshaaban.com/blog/send-notification-from-app-you-can-send/": "8769787171f40113a71890ac0e75cfb2",
   "https://essamshaaban.com/blog/tips-and-tricks-enhance-your-power/": "333627ab452550047321e5acd9a1e3e1",
   "https://essamshaaban.com/blog/tracking-power-apps-canvas-usage-using/": "7ddcac061cbe94d091ab18241bac3ff3",
