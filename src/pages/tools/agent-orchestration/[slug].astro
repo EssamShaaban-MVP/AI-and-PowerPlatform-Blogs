@@ -135,7 +135,7 @@ const pageTitle = fullTitle.length <= 65 ? fullTitle : `${p.title} | Agentic AI 
         <h3>Security and governance</h3>
         <ul class="pp-list">{s.security.map(x => <li>{x}</li>)}</ul>
         <h3>Human oversight</h3>
-        <p><strong>{s.human.level}.</strong> {s.human.note}</p>
+        <p><strong>{s.human.level}</strong> · {s.human.note}</p>
         <h3>Failure handling and recovery</h3>
         <ul class="pp-list">{s.failure.map(x => <li>{x}</li>)}</ul>
       </section>
@@ -155,7 +155,7 @@ const pageTitle = fullTitle.length <= 65 ? fullTitle : `${p.title} | Agentic AI 
           <Fragment>
             <h3>Availability notes</h3>
             <ul class="pp-avail">
-              {s.freshness.availability.map(a => <li><span class="pp-avail-s">{a.status}</span> <strong>{a.tech}.</strong> {a.note} <a href={a.source.url} target="_blank" rel="noopener" aria-label={`Source: ${a.source.label} (opens Microsoft documentation)`}>Source</a></li>)}
+              {s.freshness.availability.map(a => <li><span class="pp-avail-s">{a.status}</span> <strong>{a.tech}</strong> · {a.note} <a href={a.source.url} target="_blank" rel="noopener" aria-label={`Source: ${a.source.label} (opens Microsoft documentation)`}>Source</a></li>)}
             </ul>
           </Fragment>
         )}
