@@ -53,7 +53,7 @@ const photo = (name: string, w: number) => url(`/editorial/${name}-${w}.webp`);
   </div>
   <div class="container ab-hero-inner">
     <div class="ab-hero-copy">
-      <h1>Engineering with <span class="gradient-text">purpose.</span></h1>
+      <h1>Engineering with <span class="gradient-text">purpose</span></h1>
       <p class="ab-lead">I'm a Power Platform Solution Architect, Agentic AI Engineer and Microsoft MVP in {mvp.category}, working as a Senior Software Engineer. I turn complex business processes into secure, governed solutions that people actually use.</p>
       <ExperienceList />
     </div>
@@ -66,7 +66,7 @@ const photo = (name: string, w: number) => url(`/editorial/${name}-${w}.webp`);
 <section class="section container ab-story" id="about" aria-labelledby="ab-story-title">
   <div class="ab-story-grid">
     <div class="ab-story-side">
-      <h2 id="ab-story-title">My <span class="lit">story</span>.</h2>
+      <h2 id="ab-story-title">My <span class="lit">story</span></h2>
       <p class="ab-story-lead">From oil and gas to healthcare, with one aim: make complex work feel simple.</p>
       <p class="ab-story-text">Since {startYear}, Microsoft Power Platform and, more recently, agentic AI have been the tools I use to turn slow, manual processes into solutions people rely on: first in the oil and gas sector, and now in healthcare at St. Jude Children's Research Hospital.</p>
       <blockquote class="ab-quote">
@@ -98,7 +98,7 @@ const photo = (name: string, w: number) => url(`/editorial/${name}-${w}.webp`);
 </section>
 
 <section class="section container" id="expertise" aria-labelledby="expertise-title">
-  <StackHeading id="expertise-title" title="The toolkit behind my work." accent="toolkit"
+  <StackHeading id="expertise-title" title="The toolkit behind my work" accent="toolkit"
     subtitle={`${tools.length} platforms and products I design, build and deliver with, from low-code apps and AI agents to the Azure services that connect them.`} />
   <ExpertiseSection />
 </section>
@@ -113,7 +113,7 @@ const photo = (name: string, w: number) => url(`/editorial/${name}-${w}.webp`);
         width="1600" height="1200" loading="lazy" decoding="async" />
     </figure>
     <div class="ab-cm-copy">
-      <h2 id="ab-cm-title">Sharing what I <span class="lit">learn</span>.</h2>
+      <h2 id="ab-cm-title">Sharing what I <span class="lit">learn</span></h2>
       <p class="ab-cm-lead">I learn best by sharing. I speak at Microsoft community events, help organize them, and turn the lessons from real projects into practical, step-by-step guides that anyone can follow.</p>
       <ul class="ab-cm-stats" aria-label="Community work">
         {community.map(s => <li class="ab-cm-stat"><strong>{s.value}</strong><span>{s.label}</span><small>{s.sub}</small></li>)}
