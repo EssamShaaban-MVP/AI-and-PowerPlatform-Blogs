@@ -19,6 +19,9 @@ import { site } from '../data/site';
 import { engagement } from '../data/engagement';
 import { pages } from '../data/nav';
 import { abs, graph, website, personRef } from '../lib/seo';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
 interface Props {
   title?: string; description?: string;
   image?: string; imageAlt?: string;          // site-relative path of a 1200x630 image
@@ -40,7 +43,11 @@ const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base.replace(/\/$/, '')}${path}`;
 const links = pages.filter(p => !p.hidden).map(p => [p.name, p.path, !!p.soon, p.icon] as [string, string, boolean, string]);   // hidden pages stay off the menu
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
-const ogImage = abs(image);
+// The share image's address carries a short hash of the file, so when the image is regenerated (npm run og) LinkedIn,
+// Teams and others see a new address and fetch it again instead of reusing their cached copy of the old one.
+const ogFile = path.join(process.cwd(), 'public', image.split('?')[0]);
+const ogImage = abs(image) + (!image.includes('?') && fs.existsSync(ogFile)
+  ? '?v=' + createHash('sha1').update(fs.readFileSync(ogFile)).digest('hex').slice(0, 8) : '');
 const current = Astro.url.pathname.replace(base.replace(/\/$/, ''), '') || '/';
 const isCurrent = (path: string) => path === '/' ? current === '/' : current.startsWith(path);
 // Every page carries the WebSite entity; pages add their own entities through `jsonLd`.
