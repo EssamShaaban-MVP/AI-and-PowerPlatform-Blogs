@@ -20,6 +20,8 @@ const API = 'http://127.0.0.1:8787';
 const ADMIN = `${API}/admin`;
 const SITE = 'http://localhost:4321';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+// A real reader who opened a shared link inside the LinkedIn iPhone app (its in-app browser names the app).
+const LINKEDIN_APP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.4612';
 const TEAM = 'dev.cloudflareaccess.test', AUD = 'dev-audience', ADMIN_EMAIL = 'admin@example.test';
 
 // ---------- results ----------
@@ -225,6 +227,10 @@ async function main() {
   check('Reusing an event id for different content -> not counted', r.data?.counted === false, r.text);
   r = await view(A, randomUUID(), {}, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' } });
   check('Crawler user agent -> accepted but not counted', r.status === 202 && r.data.counted === false, r.text);
+  r = await view(A, randomUUID(), {}, { headers: { 'User-Agent': 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)' } });
+  check('LinkedIn link-preview robot -> not counted', r.status === 202 && r.data.counted === false, r.text);
+  r = await view(A, randomUUID(), {}, { headers: { 'User-Agent': LINKEDIN_APP } });
+  check('LinkedIn in-app browser (a real reader) -> counted', r.status === 201 && r.data.counted === true, r.text);
   r = await view(A, randomUUID(), {}, { headers: { 'Sec-Purpose': 'prefetch;prerender' } });
   check('Prefetch/prerender request -> not counted', r.status === 202 && r.data.counted === false, r.text);
   r = await view(A, randomUUID(), {}, { headers: { 'User-Agent': 'Mozilla/5.0 HeadlessChrome/131.0 Safari/537.36 (X11; Linux x86_64)' } });
@@ -285,6 +291,11 @@ async function main() {
   r = await love(loveNoStats, true, T);
   check('Love works without visitor statistics and creates no visitor record', r.status === 200 && r.data.loved && sqlRow('SELECT COUNT(*) AS n FROM visitors')?.n === visitorsBeforeLove, r.text);
   await love(shared, false, T); await love(loveNoStats, false, T);
+  const fromLinkedIn = randomUUID();
+  const lovesT = (await love(fromLinkedIn, false, T)).data?.loves;
+  r = await pub('/v1/reactions/love', { method: 'PUT', body: { contentId: T, browserId: fromLinkedIn, active: true }, headers: { 'User-Agent': LINKEDIN_APP } });
+  check('Love from the LinkedIn in-app browser -> saved', r.status === 200 && r.data.loved === true && r.data.loves === lovesT + 1, r.text);
+  await love(fromLinkedIn, false, T);
   r = await pub('/v1/reactions/love', { method: 'PUT', body: { contentId: A, browserId: 'nope', active: true } });
   check('Invalid browser id -> 400', r.status === 400, r.status);
   r = await pub('/v1/reactions/love', { method: 'PUT', body: { contentId: A, browserId: b1, active: 'yes' } });

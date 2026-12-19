@@ -191,7 +191,10 @@ export async function rateLimit(env: Env, req: Request, limit: Limit): Promise<b
 }
 
 // ---------- bots and prefetch ----------
-const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|scrap|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|skype|linkedin|curl\/|wget|python-|httpclient|okhttp|go-http|java\/|axios|node-fetch|undici|postman/i;
+// App names alone are not matched: LinkedIn, Telegram, Discord and Slack open links in in-app browsers whose user agent
+// carries the app's name ("[LinkedInApp]", "Telegram-Android"), and those are real readers. Their link-preview robots
+// all name themselves bots (LinkedInBot/1.0, TelegramBot, Discordbot/2.0, Slackbot-LinkExpanding), so bot\b|bot\/ catch them.
+const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|scrap|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|whatsapp|skype|curl\/|wget|python-|httpclient|okhttp|go-http|java\/|axios|node-fetch|undici|postman/i;
 
 export function isAutomated(req: Request): boolean {
   const ua = req.headers.get('User-Agent') ?? '';
