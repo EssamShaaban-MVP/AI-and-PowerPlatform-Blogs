@@ -9,7 +9,8 @@ export const engagement = {
   // Activated 2026-12-07. Set to false (or build with PUBLIC_ENGAGEMENT_ENABLED=false) to remove every engagement
   // element, script and style from the site again.
   enabled: env.PUBLIC_ENGAGEMENT_ENABLED ? env.PUBLIC_ENGAGEMENT_ENABLED === 'true' : true,
-  apiBase: (env.PUBLIC_ENGAGEMENT_API || 'https://api.essamshaaban.com').replace(/\/+$/, ''),
+  // `npm run dev` reads the live numbers through the read-only dev proxy in astro.config.mjs; builds use the real API.
+  apiBase: (env.PUBLIC_ENGAGEMENT_API || (env.DEV ? '/__eng' : 'https://api.essamshaaban.com')).replace(/\/+$/, ''),
   // Production Cloudflare Turnstile site key (public by design) of the existing widget "Essam Website Engagement"
   // (hostname essamshaaban.com, Managed mode). Local test builds override it with PUBLIC_TURNSTILE_SITE_KEY
   // (1x00000000000000000000AA = Cloudflare's always-pass test key); the matching secret lives only in the Worker.

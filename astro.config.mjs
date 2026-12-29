@@ -50,7 +50,29 @@ export default defineConfig({
   },
   // three.js (~185 KB gzip) is only loaded on demand by the About-section robot (dynamic import),
   // so its large chunk never blocks page load; raise the warning threshold accordingly.
-  vite: { build: { chunkSizeWarningLimit: 800 } },
+  vite: {
+    build: { chunkSizeWarningLimit: 800 },
+    // Dev only: the production engagement API answers browsers on essamshaaban.com only, so on localhost the Home
+    // "Content reach" would stay at the build-time baseline. The dev server forwards read requests (GET) to it, so
+    // local pages show the same live numbers as production. Anything that writes (a view, Love, a comment) is
+    // refused here, so testing locally never changes the real counts. See src/data/engagement.ts (apiBase).
+    server: {
+      proxy: {
+        '/__eng': {
+          target: 'https://api.essamshaaban.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/__eng/, ''),
+          bypass: (req, res) => {
+            if (req.method === 'GET' || req.method === 'HEAD') return undefined;
+            res.statusCode = 403;
+            res.setHeader('content-type', 'application/json');
+            res.end('{"error":"read_only_in_dev"}');
+            return false;
+          },
+        },
+      },
+    },
+  },
   markdown: {
     // Article images get their real width/height (no layout shift) and lazy loading.
     processor: satteri({ hastPlugins: [await markdownImageSize()] }),
