@@ -6,6 +6,7 @@ category: "Agentic AI & Architecture"
 tags: ["Microsoft AI","Copilot Studio","Microsoft Foundry","Agent Framework","Logic Apps","Microsoft 365 Copilot","Power Platform","AI Costs"]
 readingMinutes: 3
 draft: false
+coverCardOnly: true
 cover: "/blog-images/which-microsoft-ai-tool-should-you-use/table-cover.webp"
 ---
 
