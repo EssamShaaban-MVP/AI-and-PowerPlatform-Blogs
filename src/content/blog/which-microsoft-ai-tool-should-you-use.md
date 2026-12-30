@@ -6,6 +6,7 @@ category: "Agentic AI & Architecture"
 tags: ["Microsoft AI","Copilot Studio","Microsoft Foundry","Agent Framework","Logic Apps","Microsoft 365 Copilot","Power Platform","AI Costs"]
 readingMinutes: 3
 draft: false
+cover: "/blog-images/which-microsoft-ai-tool-should-you-use/cover.webp"
 ---
 
 Microsoft has many tools for building AI, and they sound alike. Find your goal, then pick a tool: each row shows when to use it, how complex it is, and what the license or cost looks like. Click a tool name for its official Microsoft page, or the cost for the official pricing source.
