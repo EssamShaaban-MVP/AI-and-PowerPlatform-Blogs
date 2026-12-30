@@ -1,8 +1,8 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-30T18:06:42.299Z",
- "liveCommit": "5b8d208a545ae28a17212835e1af2fede5589fe0",
+ "notifiedAt": "2026-12-30T18:13:53.637Z",
+ "liveCommit": "5b28934823f46e31e87327d8b665a2d281a40d62",
  "pages": {
   "https://essamshaaban.com/": "098f0be892da1dc5e17760971a54d4b1",
   "https://essamshaaban.com/about/": "9b50db0623aef204d028865596dd0cff",
@@ -38,7 +38,7 @@
   "https://essamshaaban.com/blog/trigger-cloud-flow-from-any-power-bi/": "b48a29f562cde39f6932a261408577e4",
   "https://essamshaaban.com/blog/unlocking-business-potential/": "7266cab2e6b209e3c8e40c3027c1ae73",
   "https://essamshaaban.com/blog/use-text-generation-model-in-power-apps/": "d1cdb1d4e9f0db3ee60d0a430342b924",
-  "https://essamshaaban.com/blog/which-microsoft-ai-tool-should-you-use/": "0e64c87ef465041fb5de901e768d010d",
+  "https://essamshaaban.com/blog/which-microsoft-ai-tool-should-you-use/": "8e17823a897cc90d13344193fedf3b1a",
   "https://essamshaaban.com/credentials/": "935e7edca7d8199ce511c1221f9e6e0d",
   "https://essamshaaban.com/privacy/": "0c061097415c85504ad7924e0087376d",
   "https://essamshaaban.com/tools/": "5995440e3731e0f9775699ea6f9b4511",
