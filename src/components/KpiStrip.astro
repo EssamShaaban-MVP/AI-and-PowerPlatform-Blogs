@@ -15,8 +15,8 @@ const split = (v: string) => { const m = v.match(/^([\d,]+)(.*)$/); return m ? [
       {stats.map(s => (
         <li class:list={['ks-item', { 'is-live': s.live }]}>
           {s.live
-            ? <strong class="ks-n" data-ks-count {...liveAttrs}>{s.value}</strong>
-            : <strong class="ks-n"><span data-ks-count>{split(s.value)[0]}</span>{split(s.value)[1] && <span class="ks-s">{split(s.value)[1]}</span>}</strong>}
+            ? <strong class="ks-n" style={`min-width:${s.value.length}ch`} data-ks-count {...liveAttrs}>{s.value}</strong>
+            : <strong class="ks-n" style={`min-width:${split(s.value)[0].length}ch`}><span data-ks-count>{split(s.value)[0]}</span>{split(s.value)[1] && <span class="ks-s">{split(s.value)[1]}</span>}</strong>}
           <span class="ks-l">{s.label}{s.live && <i class="ks-live" title="Updated live" aria-hidden="true"></i>}</span>
         </li>
       ))}
@@ -30,6 +30,12 @@ const split = (v: string) => { const m = v.match(/^([\d,]+)(.*)$/); return m ? [
   .ks-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0;list-style:none}
   .ks-item{display:grid;gap:6px;align-content:start;min-width:0;padding:4px 6px 4px 24px;border-left:1px solid var(--ed-line)}
   .ks-item:first-child{border-left:0;padding-left:0}
+  /* Wide screens: each column is as wide as its own content (number or label) and the spare space is shared out evenly, so a five-digit
+     Content reach total (10,000+) gets the room it needs without making the row bigger. Each number reserves its final width, so the count-up does not shift the layout. */
+  @media(min-width:1101px){
+    .ks-strip{display:flex}
+    .ks-item{flex:1 1 auto;padding-right:16px}
+  }
   .ks-n{display:block;font:750 clamp(40px,3.9vw,56px)/1 var(--font-display);letter-spacing:-.04em;color:var(--ed-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
   .ks-s{margin-left:2px;font-size:.62em;font-weight:700;vertical-align:.34em;color:var(--ed-accent)}
   .ks-l{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14.5px;font-weight:500;line-height:1.35;color:var(--ed-ink-2)}
