@@ -1,0 +1,76 @@
+---
+// Terms of Use, published at /terms/. Written in plain language on purpose. Sections about optional features
+// (comments, newsletter, the Voilà assistant) appear only while those features are live, so the page
+// never describes something the site isn't doing. Keep it in sync with src/data/{engagement,newsletter,assistant}.ts.
+import Base from '../layouts/Base.astro';
+import { engagement } from '../data/engagement';
+import { site } from '../data/site';
+import { assistant } from '../data/assistant';
+import { newsletter } from '../data/newsletter';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const updated = 'January 1, 2027';
+const email = site.links.email;
+const privacy = engagement.enabled ? `${base}${engagement.privacyPath}` : undefined;
+---
+<Base title="Terms of Use | Essam Shaaban" description="Simple, friendly terms for using essamshaaban.com: what you can do with the content, how the optional features work and what to expect." contact={false}>
+<article class="container terms section">
+  <h1>Terms of Use</h1>
+  <p class="terms-date">Last updated: {updated}</p>
+  <p class="terms-lead">Welcome! This is my personal website, where I share what I learn about the Microsoft Power Platform, AI agents and related technology. These terms are short and in plain language. By using the site you agree to them; if you don't, that's fine, please just don't use it.</p>
+
+  <h2>About this website</h2>
+  <p>This is an independent personal website. It isn't an official site of Microsoft or of my employer, and it isn't reviewed or endorsed by either. Everything here is my own view and experience.</p>
+
+  <h2>Using the site</h2>
+  <p>The site is free, and you don't need an account to read it. Please use it in good faith. That means no attempts to break, overload or gain unauthorized access to it, no spam, and no automated requests at a rate that affects other visitors.</p>
+
+  <h2>Articles, diagrams and designs</h2>
+  <p>The articles, diagrams, images and designs are © {new Date().getFullYear()} Essam Shaaban. You're welcome to read them, share links and quote short excerpts with a link back. Please don't republish whole articles or reuse diagrams and designs commercially without asking me first.</p>
+
+  <h2>Code samples</h2>
+  <p>Code samples are there to help you. Feel free to use and adapt them in your own projects, personal or professional. A credit is appreciated but not required. They come without warranty, so please review and test them before using them in production.</p>
+
+  <h2>Developer tools and guidance</h2>
+  <p>The tools, simulations, recommendations and generated reports on this site are educational. They're meant to help you think and decide, not to replace your own judgement. Technology changes quickly, so please check the official Microsoft documentation and your own requirements before acting on anything.</p>
+
+  {assistant.enabled && (
+    <>
+      <h2>Voilà, the website assistant</h2>
+      <p>Voilà is an AI assistant, and AI can get things wrong. Check the sources it links to before relying on an answer, and please don't type passwords, personal data or confidential information into it.{privacy && <> More detail is in the <a href={`${privacy}#voila`}>Privacy Notice</a>.</>}</p>
+    </>
+  )}
+
+  {engagement.enabled && (
+    <>
+      <h2>Comments</h2>
+      <p>Comments are welcome. Be kind, stay on topic and don't share confidential information or anything you wouldn't want made public. Comments are reviewed before they appear, and I may edit or remove any comment that is spam, abusive or off topic. You're responsible for what you write.</p>
+    </>
+  )}
+
+  {newsletter.enabled && (
+    <>
+      <h2>Newsletter</h2>
+      <p>The newsletter is optional. You're subscribed only after you confirm by email, and you can unsubscribe at any time with the link in every message.</p>
+    </>
+  )}
+
+  <h2>Third-party services and links</h2>
+  <p>The site relies on other services such as GitHub Pages, Cloudflare, and it links to external websites. Those are run by others under their own terms and policies, and I'm not responsible for them.</p>
+
+  <h2>Trademarks</h2>
+  <p>Microsoft, Power Platform, Azure, Copilot and other product names mentioned here belong to their owners. Mentioning them doesn't mean they endorse this site.</p>
+
+  <h2>Disclaimer and liability</h2>
+  <p>I do my best to keep things accurate and available, but the site and its content are provided “as is”, without guarantees. Pages may have mistakes, go out of date or be briefly unavailable. To the extent the law allows, I'm not liable for any loss that results from using the site or acting on its content.</p>
+
+  <h2>Changes and contact</h2>
+  <p>I may update these terms from time to time; the date at the top shows the latest version. Questions or feedback? Email me at <a href={`mailto:${email}`}>{email}</a>.</p>
+</article>
+</Base>
+<style>
+  .terms{max-width:760px}
+  .terms h2{margin-top:32px}
+  .terms p{color:var(--text-2);line-height:1.75}
+  .terms .terms-date{font-size:14px;margin-top:-4px}
+  .terms .terms-lead{font-size:1.06em;color:var(--text-1)}
+</style>
