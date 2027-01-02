@@ -1,11 +1,11 @@
 {
  "version": 1,
  "site": "https://essamshaaban.com",
- "notifiedAt": "2026-12-31T19:50:58.083Z",
- "liveCommit": "0487dfbf98589ecb7fc003a32de899c9e3c8449a",
+ "notifiedAt": "2027-01-02T01:29:11.511Z",
+ "liveCommit": "36fed2306a8af2eb0818b1fc0ae22c6073efe671",
  "pages": {
   "https://essamshaaban.com/": "efe00b123ce4bb888c92effed76b7afc",
-  "https://essamshaaban.com/about/": "42f25172a6593a27332986fa34c2dbba",
+  "https://essamshaaban.com/about/": "e3483ec3495fb680194022014afb5f1c",
   "https://essamshaaban.com/blog/": "1eb599f0d100c143f1fd5ebfecda5e88",
   "https://essamshaaban.com/blog/add-video-avatar-foundry-agent-power-apps-code-app/": "a4b425f1632968d3db0911864c97f6f8",
   "https://essamshaaban.com/blog/ai-features-in-power-apps-bringing/": "269df713742376e328a45657f13c5263",
@@ -42,6 +42,7 @@
   "https://essamshaaban.com/blog/which-microsoft-ai-tool-should-you-use/": "745732a6261b78633805d56e0e322291",
   "https://essamshaaban.com/credentials/": "935e7edca7d8199ce511c1221f9e6e0d",
   "https://essamshaaban.com/privacy/": "0c061097415c85504ad7924e0087376d",
+  "https://essamshaaban.com/terms/": "a1274792ca06387b631a5eada6a1d579",
   "https://essamshaaban.com/tools/": "5995440e3731e0f9775699ea6f9b4511",
   "https://essamshaaban.com/tools/agent-orchestration/": "e7926005799faa79db3cdc2d2dcfb4e9",
   "https://essamshaaban.com/tools/agent-orchestration/concurrent/": "af68d235115d83841fb9d104a22b7b84",
